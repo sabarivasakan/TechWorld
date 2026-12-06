@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.vite/
+*.log
+
+.env
+.env.*
+!.env.example
+
+.aws/
+.codex/
+.agents/
+skills-lock.json
+
+screenshots/
+Codex Audit/
+TECHWORLD_MASTER_PROMPT*.md
+TECHWORLD_PLAN.md
+TECHWORLD_UI_AUDIT.md

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#E9EAE5"/>
+  <rect x="250" y="190" width="300" height="190" rx="6" fill="none" stroke="#B9BDB5" stroke-width="2"/>
+  <path d="M250 380h300l30 34H220z" fill="#D3D6CF"/>
+  <circle cx="400" cy="285" r="22" fill="#D3D6CF"/>
+  <text x="400" y="510" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#8B9089">TechWorld</text>
+</svg>
