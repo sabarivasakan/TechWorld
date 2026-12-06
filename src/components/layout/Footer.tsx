@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
+import { BrandLogo } from '../ui/BrandLogo'
 
 export function Footer() {
   return (
@@ -8,7 +9,7 @@ export function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <Link className="brand" to="/" aria-label="TechWorld home">
-              <span className="brand__mark" aria-hidden="true" />
+              <BrandLogo className="brand__mark" />
               <span className="brand__word" translate="no">TECHWORLD</span>
             </Link>
             <p className="footer-blurb">

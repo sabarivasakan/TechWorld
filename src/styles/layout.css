@@ -51,26 +51,17 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   flex-shrink: 0;
+  color: var(--ink);
 }
 
 .brand__mark {
-  width: 22px;
-  height: 22px;
-  background: var(--ink);
-  position: relative;
+  width: 54px;
+  height: 32px;
+  display: block;
   flex-shrink: 0;
-}
-
-.brand__mark::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  right: 8px;
-  bottom: 4px;
-  height: 3px;
-  background: var(--accent);
+  color: var(--ink);
 }
 
 .brand__word {
@@ -429,11 +420,9 @@
 }
 
 .footer-brand .brand__mark {
-  background: var(--paper);
-}
-
-.footer-brand .brand__mark::after {
-  background: var(--accent);
+  width: 60px;
+  height: 36px;
+  color: var(--paper-raised);
 }
 
 .footer-brand .brand__word {
@@ -621,8 +610,8 @@
   }
 
   .brand__mark {
-    width: 18px;
-    height: 18px;
+    width: 44px;
+    height: 26px;
   }
 
   .brand__word {

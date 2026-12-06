@@ -1,5 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#15181B"/>
-  <path d="M14 18h36v7H37v23h-9V25H14z" fill="#F2F3EF"/>
-  <rect x="14" y="52" width="10" height="3" fill="#E9A319"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0B0F17" />
+  <g transform="translate(4 15.2) scale(0.077)">
+    <defs>
+      <linearGradient id="fb" x1="11" y1="247" x2="211" y2="247" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#003BB8" />
+        <stop offset="45%" stop-color="#007BFF" />
+        <stop offset="100%" stop-color="#4EE2FF" />
+      </linearGradient>
+      <linearGradient id="fs" x1="230" y1="220" x2="485" y2="75" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#002370" />
+        <stop offset="52%" stop-color="#005CE6" />
+        <stop offset="100%" stop-color="#22B8FF" />
+      </linearGradient>
+      <linearGradient id="fw" x1="265" y1="288" x2="705" y2="40" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#002F8F" />
+        <stop offset="42%" stop-color="#0078F8" />
+        <stop offset="78%" stop-color="#2AC5FF" />
+        <stop offset="100%" stop-color="#005AD6" />
+      </linearGradient>
+      <linearGradient id="ft" x1="230" y1="305" x2="295" y2="406" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#002578" />
+        <stop offset="55%" stop-color="#0076F2" />
+        <stop offset="100%" stop-color="#24C0FF" />
+      </linearGradient>
+      <mask id="flm">
+        <rect width="728" height="432" fill="#fff" />
+        <path d="M 622 92 C 580 144, 514 192, 438 228 C 372 260, 308 274, 264 278 C 338 285, 434 268, 526 218 C 584 186, 632 146, 666 102 Z" fill="#000" stroke="#000" stroke-width="24" stroke-linejoin="round" />
+      </mask>
+      <mask id="fsm">
+        <rect width="728" height="432" fill="#fff" />
+        <path d="M 218 64 L 481 56 C 490 56 495 62 498 72 L 516 142 L 256 218 Z" fill="#000" />
+        <path d="M 608 202 C 626 195, 643 187, 653 182 C 660 179, 664 185, 659 194 L 591 308 C 586 315, 579 318, 569 318 H 532 L 550 282 Z" fill="#000" stroke="#000" stroke-width="18" stroke-linejoin="round" />
+      </mask>
+    </defs>
+    <rect x="56" y="206" width="124" height="19" rx="9.5" fill="url(#fb)" />
+    <rect x="11" y="237" width="185" height="22" rx="11" fill="url(#fb)" />
+    <rect x="71" y="273" width="140" height="22" rx="11" fill="url(#fb)" />
+    <path d="M 232 299 C 194 328, 184 358, 206 382 C 224 401, 260 408, 301 403 C 254 419, 194 415, 174 385 C 154 355, 178 318, 232 299 Z" fill="url(#ft)" />
+    <g mask="url(#flm)">
+      <path d="M 219 65 L 478 57 C 488 57 494 62 497 72 L 524 172 C 527 182 522 189 512 192 L 265 244 C 255 246 248 240 245 230 L 208 79 C 206 70 210 65 219 65 Z" fill="#ffffff" />
+      <path d="M 231 80 L 470 72 C 475 72 478 75 480 80 L 504 166 C 505 171 502 175 497 177 L 270 225 C 264 226 261 223 259 217 L 225 88 C 224 83 226 80 231 80 Z" fill="url(#fs)" />
+    </g>
+    <path d="M 426 52 C 528 8, 668 -2, 706 38 C 736 70, 686 142, 576 206 C 480 264, 366 286, 264 278 C 350 266, 456 220, 538 154 C 618 92, 658 50, 628 31 C 596 11, 512 22, 426 52 Z" fill="url(#fw)" mask="url(#fsm)" />
+    <path d="M 122 152 H 206 C 214 152, 220 156, 223 165 L 264 297 H 565 C 571 297, 575 294, 579 288 L 622 212 C 618 206, 610 202, 608 201 C 626 196, 642 187, 653 182 C 660 179, 664 185, 659 194 L 592 306 C 587 314, 580 318, 569 318 H 272 L 281 341 H 536 C 543 341, 548 345, 548 351 C 548 357, 543 361, 536 361 H 272 C 264 361, 259 356, 256 347 L 202 175 H 122 C 114 175, 109 170, 109 163.5 C 109 157, 114 152, 122 152 Z" fill="#ffffff" />
+    <circle cx="353.5" cy="393" r="28" fill="#ffffff" />
+    <circle cx="492" cy="393" r="28" fill="#ffffff" />
+  </g>
 </svg>

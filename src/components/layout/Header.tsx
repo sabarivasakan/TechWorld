@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useStore } from '../../store/StoreProvider'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
+import { BrandLogo } from '../ui/BrandLogo'
 import { MegaMenu, type MegaKind } from './MegaMenu'
 import { cx } from '../../lib/format'
 
@@ -77,7 +78,7 @@ export function Header({
     <header className="site-header" ref={headerRef}>
       <div className="wrap header-inner">
         <Link className="brand" to="/" aria-label="TechWorld home">
-          <span className="brand__mark" aria-hidden="true" />
+          <BrandLogo className="brand__mark" />
           <span className="brand__word" translate="no">TECHWORLD</span>
         </Link>
 
