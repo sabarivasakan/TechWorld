@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X } from 'lucide-react'
-import { categories, getCategory, products } from '../data/products'
+import { categories, getCategory } from '../data/products'
+import { useStore } from '../store/StoreProvider'
 import {
   filterProducts,
   parseList,
@@ -20,7 +21,7 @@ import { ProductCard } from '../components/shop/ProductCard'
 import { QuickView } from '../components/shop/QuickView'
 import type { Product } from '../types'
 
-const MAX_PRICE = 2000
+const MAX_PRICE = 300_000
 
 const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'featured', label: 'Featured' },
@@ -30,6 +31,7 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
 ]
 
 export function Shop() {
+  const { products } = useStore()
   const [searchParams, setSearchParams] = useSearchParams()
   const [quickView, setQuickView] = useState<Product | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -63,7 +65,7 @@ export function Shop() {
     [inStockOnly, maxPrice, query, selectedBrands, selectedCategories, sort],
   )
 
-  const results = useMemo(() => filterProducts(products, filters), [filters])
+  const results = useMemo(() => filterProducts(products, filters), [products, filters])
 
   const activeCount =
     selectedCategories.length +

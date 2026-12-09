@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
-import { getProductById } from '../data/products'
 import { formatPrice } from '../lib/format'
+import { useAuth } from '../store/AuthProvider'
 import { useStore } from '../store/StoreProvider'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { Breadcrumbs } from '../components/ui/Breadcrumbs'
@@ -11,7 +11,9 @@ import { ProductImage } from '../components/shop/ProductCard'
 
 export function Cart() {
   useDocumentTitle('Cart')
-  const { cart, subtotal, setQuantity, removeFromCart, clearCart, pushToast } = useStore()
+  const { cart, subtotal, setQuantity, removeFromCart, clearCart, getProductById } = useStore()
+  const { user } = useAuth()
+  const navigate = useNavigate()
 
   const lines = cart
     .map((line) => ({ line, product: getProductById(line.productId) }))
@@ -34,7 +36,7 @@ export function Cart() {
           </div>
           <p className="lede">
             {lines.length
-              ? 'Review your selected hardware below. Adjust quantities or proceed to the checkout preview.'
+              ? 'Review your selected hardware below. Adjust quantities, then continue to checkout when you are ready.'
               : 'Nothing in your cart yet. Browse our laptops, gaming gear and accessories to begin.'}
           </p>
         </div>
@@ -46,7 +48,7 @@ export function Cart() {
                 <p className="shop-count">
                   <strong>{lines.length}</strong> {lines.length === 1 ? 'item' : 'items'}
                 </p>
-                <button type="button" className="filter-clear" onClick={clearCart}>
+                <button type="button" className="filter-clear" onClick={() => clearCart()}>
                   Clear cart
                 </button>
               </div>
@@ -126,7 +128,7 @@ export function Cart() {
               </div>
               <div className="summary-row">
                 <span>Shipping</span>
-                <span>Preview ($0)</span>
+                <span>Preview ({formatPrice(0)})</span>
               </div>
               <div className="summary-row summary-row--total">
                 <span>Total</span>
@@ -136,19 +138,16 @@ export function Cart() {
               <Button
                 block
                 onClick={() =>
-                  pushToast(
-                    'info',
-                    'Checkout preview',
-                    'This is a frontend-only storefront. No payment or real order is submitted.',
-                  )
+                  navigate(user ? '/checkout' : '/login?next=%2Fcheckout')
                 }
               >
-                Proceed to checkout
+                {user ? 'Proceed to checkout' : 'Sign in to checkout'}
                 <ArrowRight size={16} aria-hidden="true" />
               </Button>
               <p className="cart-note">
-                Frontend demonstration store: cart contents stay saved in local browser storage and
-                no payment processing is active.
+                {user
+                  ? 'Demo checkout: your order is saved to your account, but no payment is collected.'
+                  : 'You can browse and build a cart as a guest. Signing in is only required when you place the order.'}
               </p>
             </aside>
           </div>

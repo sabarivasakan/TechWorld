@@ -7,8 +7,10 @@ import {
   Menu,
   Search,
   ShoppingBag,
+  UserRound,
   X,
 } from 'lucide-react'
+import { useAuth } from '../../store/AuthProvider'
 import { useStore } from '../../store/StoreProvider'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { BrandLogo } from '../ui/BrandLogo'
@@ -34,6 +36,7 @@ export function Header({
   const hoverTimerRef = useRef<number | null>(null)
   const headerRef = useRef<HTMLElement>(null)
   const { cartCount, wishlist } = useStore()
+  const { user } = useAuth()
   const location = useLocation()
 
   const clearHoverTimer = () => {
@@ -173,6 +176,14 @@ export function Header({
             <ShoppingBag size={19} strokeWidth={1.6} aria-hidden="true" />
             {cartCount ? <span className="icon-btn__count">{cartCount}</span> : null}
           </Link>
+          <Link
+            className="account-link"
+            to={user ? '/account' : '/login'}
+            aria-label={user ? `Account for ${user.name}` : 'Sign in'}
+          >
+            <UserRound size={17} strokeWidth={1.6} aria-hidden="true" />
+            <span>{user ? user.name.split(' ')[0] : 'Sign in'}</span>
+          </Link>
           <button
             type="button"
             className="icon-btn menu-toggle"
@@ -198,6 +209,7 @@ export function MobileMenu({
 }) {
   const [query, setQuery] = useState('')
   const { cartCount, wishlist } = useStore()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const sheetRef = useRef<HTMLDivElement | null>(null)
   useFocusTrap(sheetRef, open, onClose)
@@ -339,6 +351,9 @@ export function MobileMenu({
       </nav>
 
       <div className="mobile-menu__foot">
+        <Link to={user ? '/account' : '/login'} onClick={onClose}>
+          {user ? `Account · ${user.name.split(' ')[0]}` : 'Sign in'}
+        </Link>
         <Link to="/wishlist" onClick={onClose}>
           Wishlist {wishlist.length ? `(${wishlist.length})` : ''}
         </Link>

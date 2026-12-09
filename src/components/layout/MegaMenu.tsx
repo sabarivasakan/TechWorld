@@ -39,8 +39,8 @@ function columnsFor(kind: MegaKind): Column[] {
       {
         title: 'By budget',
         links: [
-          { label: 'Under $700', to: '/shop?category=laptops&max=700' },
-          { label: 'Under $1,200', to: '/shop?category=laptops,gaming-laptops&max=1200' },
+          { label: 'Under ₹60,000', to: '/shop?category=laptops&max=60000' },
+          { label: 'Under ₹1,00,000', to: '/shop?category=laptops,gaming-laptops&max=100000' },
           { label: 'Workstations', to: '/shop?category=laptops&sort=price-desc' },
           { label: 'Featured laptops', to: '/shop?category=laptops' },
         ],

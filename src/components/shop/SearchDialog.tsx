@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Search, X } from 'lucide-react'
-import { categories, products } from '../../data/products'
+import { categories } from '../../data/products'
 import { formatPrice } from '../../lib/format'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
+import { useStore } from '../../store/StoreProvider'
 import { ProductImage } from './ProductCard'
 
 export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { products } = useStore()
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
@@ -36,7 +38,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           .includes(trimmed),
       )
       .slice(0, 6)
-  }, [trimmed])
+  }, [products, trimmed])
 
   const matchedCategories = useMemo(() => {
     if (!trimmed) return []
@@ -45,7 +47,10 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     )
   }, [trimmed])
 
-  const featuredProducts = useMemo(() => products.filter((product) => product.featured).slice(0, 4), [])
+  const featuredProducts = useMemo(
+    () => products.filter((product) => product.featured).slice(0, 4),
+    [products],
+  )
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

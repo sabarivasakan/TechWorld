@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Heart, ShoppingBag, Trash2 } from 'lucide-react'
-import { getProductById } from '../data/products'
 import { useStore } from '../store/StoreProvider'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { Breadcrumbs } from '../components/ui/Breadcrumbs'
@@ -12,7 +11,7 @@ import type { Product } from '../types'
 
 export function Wishlist() {
   useDocumentTitle('Wishlist')
-  const { wishlist, moveWishlistToCart, removeFromWishlist } = useStore()
+  const { wishlist, moveWishlistToCart, removeFromWishlist, getProductById } = useStore()
   const [quickView, setQuickView] = useState<Product | null>(null)
 
   const products = wishlist

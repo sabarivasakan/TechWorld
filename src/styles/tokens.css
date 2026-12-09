@@ -38,7 +38,6 @@
   --gap: clamp(16px, 2vw, 28px);
   --section-y: clamp(64px, 8vw, 120px);
   --header-h: 76px;
-  --announce-h: 38px;
   --radius: 2px;
 
   /* motion */

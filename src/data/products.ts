@@ -1,4 +1,5 @@
 import type { Category, Product } from '../types'
+import extraProducts from './extraProducts.json'
 import { categoryImages, commons, detailImages, pexels, unsplash } from './images'
 
 const primary = (src: string, alt: string) => ({ src, alt })
@@ -10,7 +11,7 @@ const products: Product[] = [
     name: 'ASUS Zenbook 14 OLED',
     brand: 'ASUS',
     category: 'laptops',
-    price: 1299,
+    price: 124990,
     stock: 'in-stock',
     summary: 'A 14-inch OLED ultraportable built for focused work through a full day.',
     description:
@@ -36,7 +37,7 @@ const products: Product[] = [
     name: 'Lenovo IdeaPad Slim 5',
     brand: 'Lenovo',
     category: 'laptops',
-    price: 749,
+    price: 69990,
     stock: 'in-stock',
     summary: 'A balanced 15-inch laptop for study, documents and everyday multitasking.',
     description:
@@ -61,7 +62,7 @@ const products: Product[] = [
     name: 'HP Pavilion 15',
     brand: 'HP',
     category: 'laptops',
-    price: 699,
+    price: 64990,
     stock: 'in-stock',
     summary: 'An everyday 15.6-inch laptop with a full-size keyboard and anti-glare panel.',
     description:
@@ -86,7 +87,7 @@ const products: Product[] = [
     name: 'Dell Inspiron 15',
     brand: 'Dell',
     category: 'laptops',
-    price: 649,
+    price: 54990,
     stock: 'low-stock',
     summary: 'A practical 15-inch workstation with accessible memory and storage slots.',
     description:
@@ -111,7 +112,7 @@ const products: Product[] = [
     name: 'Dell XPS 13',
     brand: 'Dell',
     category: 'laptops',
-    price: 1399,
+    price: 129990,
     stock: 'in-stock',
     badge: 'Featured',
     summary: 'A compact 13.4-inch aluminium ultrabook built for travel and long writing sessions.',
@@ -138,7 +139,7 @@ const products: Product[] = [
     name: 'Acer Aspire 5',
     brand: 'Acer',
     category: 'laptops',
-    price: 549,
+    price: 44990,
     stock: 'in-stock',
     summary: 'A straightforward 15.6-inch laptop for web workflows, study and daily tasks.',
     description:
@@ -163,7 +164,7 @@ const products: Product[] = [
     name: 'Apple MacBook Air 13 (M3)',
     brand: 'Apple',
     category: 'laptops',
-    price: 1099,
+    price: 114900,
     stock: 'in-stock',
     summary: 'Fanless M3 performance with a Liquid Retina display in a slim 1.24kg frame.',
     description:
@@ -189,7 +190,7 @@ const products: Product[] = [
     name: 'Apple MacBook Pro 14 (M4 Pro)',
     brand: 'Apple',
     category: 'laptops',
-    price: 1999,
+    price: 249900,
     stock: 'in-stock',
     badge: 'Featured',
     summary: 'A 14.2-inch Liquid Retina XDR workstation built for sustained creative workloads.',
@@ -216,7 +217,7 @@ const products: Product[] = [
     name: 'ASUS TUF Gaming A15',
     brand: 'ASUS',
     category: 'gaming-laptops',
-    price: 1099,
+    price: 94990,
     stock: 'in-stock',
     badge: 'Featured',
     summary: 'A 144Hz RTX 4060 gaming machine engineered for high-frame-rate play and durability.',
@@ -243,7 +244,7 @@ const products: Product[] = [
     name: 'Lenovo Legion 5 Pro 16',
     brand: 'Lenovo',
     category: 'gaming-laptops',
-    price: 1449,
+    price: 149990,
     stock: 'in-stock',
     summary: 'A 16-inch QHD+ 165Hz powerhouse with RTX 4070 graphics and 32GB DDR5.',
     description:
@@ -269,7 +270,7 @@ const products: Product[] = [
     name: 'HP Victus 16',
     brand: 'HP',
     category: 'gaming-laptops',
-    price: 899,
+    price: 99990,
     stock: 'low-stock',
     summary: 'A 16.1-inch 144Hz RTX 4050 gaming laptop that focuses value on frame rate.',
     description:
@@ -294,7 +295,7 @@ const products: Product[] = [
     name: 'Acer Nitro V 15',
     brand: 'Acer',
     category: 'gaming-laptops',
-    price: 949,
+    price: 79990,
     stock: 'in-stock',
     summary: 'A 165Hz RTX 4060 gaming notebook built for fast 1080p play and study.',
     description:
@@ -319,7 +320,7 @@ const products: Product[] = [
     name: 'Dell UltraSharp 27 4K USB-C',
     brand: 'Dell',
     category: 'monitors',
-    price: 529,
+    price: 55990,
     stock: 'in-stock',
     badge: 'Featured',
     summary: 'A 27-inch 4K IPS hub monitor delivering 90W USB-C power over a single cable.',
@@ -345,7 +346,7 @@ const products: Product[] = [
     name: 'LG UltraWide 34 Curved',
     brand: 'LG',
     category: 'monitors',
-    price: 649,
+    price: 46990,
     stock: 'in-stock',
     summary: 'A 34-inch 100Hz curved ultrawide built for side-by-side windows and timelines.',
     description:
@@ -369,7 +370,7 @@ const products: Product[] = [
     name: 'Keychron K2 Pro',
     brand: 'Keychron',
     category: 'keyboards',
-    price: 99,
+    price: 9999,
     stock: 'in-stock',
     summary: 'A wireless 75% hot-swappable mechanical keyboard with QMK/VIA support.',
     description:
@@ -393,7 +394,7 @@ const products: Product[] = [
     name: 'Apple Magic Keyboard',
     brand: 'Apple',
     category: 'keyboards',
-    price: 149,
+    price: 10900,
     stock: 'in-stock',
     summary: 'A low-profile wireless scissor keyboard with full numeric keypad.',
     description:
@@ -417,7 +418,7 @@ const products: Product[] = [
     name: 'Logitech MX Master 3S',
     brand: 'Logitech',
     category: 'mice',
-    price: 99,
+    price: 9995,
     stock: 'in-stock',
     summary: 'Ergonomic 8000 DPI wireless mouse with MagSpeed electromagnetic scroll.',
     description:
@@ -442,7 +443,7 @@ const products: Product[] = [
     name: 'Razer DeathAdder V3',
     brand: 'Razer',
     category: 'mice',
-    price: 69,
+    price: 7999,
     stock: 'in-stock',
     summary: 'An ultralight 59g wired gaming mouse with a 30,000 DPI optical sensor.',
     description:
@@ -466,7 +467,7 @@ const products: Product[] = [
     name: 'Sony WH-1000XM5',
     brand: 'Sony',
     category: 'headphones',
-    price: 349,
+    price: 29990,
     stock: 'in-stock',
     summary: 'Adaptive multi-microphone noise cancelling headphones with 30-hour battery.',
     description:
@@ -490,7 +491,7 @@ const products: Product[] = [
     name: 'Apple AirPods Pro 2 (USB-C)',
     brand: 'Apple',
     category: 'headphones',
-    price: 249,
+    price: 24900,
     stock: 'in-stock',
     summary: 'Pocketable USB-C noise cancelling earbuds with adaptive transparency.',
     description:
@@ -514,7 +515,7 @@ const products: Product[] = [
     name: 'SanDisk Extreme Portable SSD 1TB',
     brand: 'SanDisk',
     category: 'storage',
-    price: 129,
+    price: 9999,
     stock: 'in-stock',
     summary: 'Rugged 1050MB/s NVMe pocket SSD built for editing and fast transfers.',
     description:
@@ -538,7 +539,7 @@ const products: Product[] = [
     name: 'WD My Passport SSD 2TB',
     brand: 'WD',
     category: 'storage',
-    price: 149,
+    price: 14999,
     stock: 'in-stock',
     summary: 'A slim 2TB metal NVMe drive with hardware AES-256 encryption.',
     description:
@@ -562,7 +563,7 @@ const products: Product[] = [
     name: 'Seagate Portable Hard Drive 2TB',
     brand: 'Seagate',
     category: 'storage',
-    price: 79,
+    price: 6499,
     stock: 'in-stock',
     summary: 'High-capacity 2TB portable USB 3.0 hard drive for automatic system backups.',
     description:
@@ -586,7 +587,7 @@ const products: Product[] = [
     name: 'Anker 555 USB-C Hub',
     brand: 'Anker',
     category: 'accessories',
-    price: 79,
+    price: 5999,
     stock: 'in-stock',
     badge: 'Featured',
     summary: 'An 8-in-1 aluminium USB-C hub with 4K 60Hz HDMI, Ethernet and 100W PD.',
@@ -611,7 +612,7 @@ const products: Product[] = [
     name: 'TechWorld 7-Port USB Hub',
     brand: 'TechWorld',
     category: 'accessories',
-    price: 39,
+    price: 2499,
     stock: 'in-stock',
     summary: 'A powered 7-port USB 3.0 desktop hub for keyboards, drives and peripherals.',
     description:
@@ -634,7 +635,7 @@ const products: Product[] = [
     name: 'TechWorld Aluminium Laptop Stand',
     brand: 'TechWorld',
     category: 'accessories',
-    price: 49,
+    price: 3499,
     stock: 'in-stock',
     summary: 'A raised machined aluminium stand that lifts screens 14cm to eye level.',
     description:
@@ -657,7 +658,7 @@ const products: Product[] = [
     name: 'TechWorld Dual-Fan Cooling Pad',
     brand: 'TechWorld',
     category: 'accessories',
-    price: 45,
+    price: 2999,
     stock: 'in-stock',
     summary: 'A low-noise dual-fan mesh cooling pad with angled ergonomic tilt for laptops.',
     description:
@@ -684,7 +685,7 @@ const products: Product[] = [
     name: 'TechWorld Everyday Backpack 22L',
     brand: 'TechWorld',
     category: 'accessories',
-    price: 89,
+    price: 4999,
     stock: 'in-stock',
     summary: 'A 22-litre weather-resistant commuter backpack with a suspended 16-inch sleeve.',
     description:
@@ -707,7 +708,7 @@ const products: Product[] = [
     name: 'TechWorld Studio Webcam 4K',
     brand: 'TechWorld',
     category: 'accessories',
-    price: 99,
+    price: 7999,
     stock: 'out-of-stock',
     summary: 'A wide-angle 4K USB-C webcam with dual microphones and privacy cover.',
     description:
@@ -731,6 +732,7 @@ const products: Product[] = [
     ],
     releasedAt: '2026-01-30',
   },
+  ...(extraProducts as Product[]),
 ]
 
 export { products }

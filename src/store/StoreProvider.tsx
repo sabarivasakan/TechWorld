@@ -6,10 +6,14 @@ import {
   useMemo,
   useReducer,
   useRef,
+  useState,
   type ReactNode,
 } from 'react'
-import type { CartLine, Toast, ToastKind } from '../types'
-import { getProductById } from '../data/products'
+import type { CartLine, Product, Toast, ToastKind } from '../types'
+import {
+  products as staticProducts,
+} from '../data/products'
+import { apiRequest } from '../lib/api'
 import { loadStored, saveStored } from '../lib/storage'
 
 type State = {
@@ -38,7 +42,7 @@ function readInitialState(): State {
           (line) =>
             line &&
             typeof line.productId === 'string' &&
-            getProductById(line.productId) &&
+            line.productId.trim().length > 0 &&
             Number.isFinite(line.quantity) &&
             line.quantity > 0,
         )
@@ -52,7 +56,7 @@ function readInitialState(): State {
     ? Array.from(
         new Set(
           savedWishlist.filter(
-            (id): id is string => typeof id === 'string' && Boolean(getProductById(id)),
+            (id): id is string => typeof id === 'string' && id.trim().length > 0,
           ),
         ),
       )
@@ -118,7 +122,24 @@ function reducer(state: State, action: Action): State {
   }
 }
 
+type ApiProductShape = Omit<Product, 'releasedAt'> & {
+  released_at?: string | null
+  releasedAt?: string
+}
+
+function normalizeApiProduct(raw: ApiProductShape): Product {
+  return {
+    ...raw,
+    badge: raw.featured ? 'Featured' : undefined,
+    releasedAt: raw.releasedAt ?? raw.released_at ?? '',
+  }
+}
+
 type StoreValue = {
+  products: Product[]
+  getProduct: (slug: string) => Product | undefined
+  getProductById: (id: string) => Product | undefined
+  refreshCatalog: () => Promise<void>
   cart: CartLine[]
   wishlist: string[]
   toasts: Toast[]
@@ -127,7 +148,7 @@ type StoreValue = {
   addToCart: (productId: string, quantity?: number) => void
   setQuantity: (productId: string, quantity: number) => void
   removeFromCart: (productId: string) => void
-  clearCart: () => void
+  clearCart: (options?: { silent?: boolean }) => void
   toggleWishlist: (productId: string) => void
   removeFromWishlist: (productId: string) => void
   moveWishlistToCart: (productId: string) => void
@@ -140,9 +161,45 @@ const StoreContext = createContext<StoreValue | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, readInitialState)
+  const [products, setProducts] = useState<Product[]>(staticProducts)
   const toastSeq = useRef(0)
   const wishlistRef = useRef(state.wishlist)
   wishlistRef.current = state.wishlist
+
+  const refreshCatalog = useCallback(async () => {
+    try {
+      const response = await apiRequest<{ products: ApiProductShape[] }>(
+        '/api/products?limit=200',
+      )
+      if (Array.isArray(response.products) && response.products.length > 0) {
+        setProducts(response.products.map(normalizeApiProduct))
+      }
+    } catch {
+      // Static fallback stays active when the Python backend is not running.
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshCatalog()
+  }, [refreshCatalog])
+
+  const productByIdMap = useMemo(
+    () => new Map(products.map((product) => [product.id, product])),
+    [products],
+  )
+  const productBySlugMap = useMemo(
+    () => new Map(products.map((product) => [product.slug, product])),
+    [products],
+  )
+
+  const getProductById = useCallback(
+    (id: string) => productByIdMap.get(id),
+    [productByIdMap],
+  )
+  const getProduct = useCallback(
+    (slug: string) => productBySlugMap.get(slug),
+    [productBySlugMap],
+  )
 
   useEffect(() => {
     saveStored('cart', state.cart)
@@ -162,12 +219,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(
     (productId: string, quantity = 1) => {
-      const product = getProductById(productId)
+      const product = productByIdMap.get(productId)
       if (!product || product.stock === 'out-of-stock') return
       dispatch({ type: 'cart/add', productId, quantity })
       pushToast('cart', `${product.name} added to cart`, `${product.brand} · quantity ${quantity}`)
     },
-    [pushToast],
+    [productByIdMap, pushToast],
   )
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
@@ -176,21 +233,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback(
     (productId: string) => {
-      const product = getProductById(productId)
+      const product = productByIdMap.get(productId)
       dispatch({ type: 'cart/remove', productId })
       if (product) pushToast('info', `${product.name} removed`, 'It is no longer in your cart.')
+    },
+    [productByIdMap, pushToast],
+  )
+
+  const clearCart = useCallback(
+    (options?: { silent?: boolean }) => {
+      dispatch({ type: 'cart/clear' })
+      if (!options?.silent) {
+        pushToast('info', 'Cart cleared', 'Everything has been removed from your cart.')
+      }
     },
     [pushToast],
   )
 
-  const clearCart = useCallback(() => {
-    dispatch({ type: 'cart/clear' })
-    pushToast('info', 'Cart cleared', 'Everything has been removed from your cart.')
-  }, [pushToast])
-
   const toggleWishlist = useCallback(
     (productId: string) => {
-      const product = getProductById(productId)
+      const product = productByIdMap.get(productId)
       if (!product) return
       const saved = wishlistRef.current.includes(productId)
       dispatch({ type: 'wishlist/toggle', productId })
@@ -200,27 +262,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         saved ? undefined : 'Find it any time under Wishlist.',
       )
     },
-    [pushToast],
+    [productByIdMap, pushToast],
   )
 
   const removeFromWishlist = useCallback(
     (productId: string) => {
-      const product = getProductById(productId)
+      const product = productByIdMap.get(productId)
       dispatch({ type: 'wishlist/remove', productId })
       if (product) pushToast('wishlist', `${product.name} removed`, 'Removed from your wishlist.')
     },
-    [pushToast],
+    [productByIdMap, pushToast],
   )
 
   const moveWishlistToCart = useCallback(
     (productId: string) => {
-      const product = getProductById(productId)
+      const product = productByIdMap.get(productId)
       if (!product || product.stock === 'out-of-stock') return
       dispatch({ type: 'cart/add', productId, quantity: 1 })
       dispatch({ type: 'wishlist/remove', productId })
       pushToast('cart', `${product.name} moved to cart`, 'Added to your cart and removed from wishlist.')
     },
-    [pushToast],
+    [productByIdMap, pushToast],
   )
 
   const wishlistSet = useMemo(() => new Set(state.wishlist), [state.wishlist])
@@ -242,14 +304,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const subtotal = useMemo(
     () =>
       state.cart.reduce((total, line) => {
-        const product = getProductById(line.productId)
+        const product = productByIdMap.get(line.productId)
         return product ? total + product.price * line.quantity : total
       }, 0),
-    [state.cart],
+    [productByIdMap, state.cart],
   )
 
   const value = useMemo<StoreValue>(
     () => ({
+      products,
+      getProduct,
+      getProductById,
+      refreshCatalog,
       cart: state.cart,
       wishlist: state.wishlist,
       toasts: state.toasts,
@@ -267,6 +333,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       dismissToast,
     }),
     [
+      products,
+      getProduct,
+      getProductById,
+      refreshCatalog,
       state.cart,
       state.wishlist,
       state.toasts,

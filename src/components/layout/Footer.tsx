@@ -49,6 +49,7 @@ export function Footer() {
             <ul>
               <li><Link to="/wishlist">Wishlist</Link></li>
               <li><Link to="/cart">Cart</Link></li>
+              <li><Link to="/account">Your account</Link></li>
               <li><Link to="/shop">Featured technology</Link></li>
               <li><Link to="/shop?sort=newest">New releases</Link></li>
             </ul>
@@ -56,7 +57,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>© 2026 TechWorld. Frontend storefront experience; no real orders are processed.</p>
+          <p>© 2026 TechWorld. Demo storefront; orders are stored locally and no payment is processed.</p>
           <p className="footer-credit">
             Photography via Unsplash, Pexels and Wikimedia Commons under their respective licences.
           </p>

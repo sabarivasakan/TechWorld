@@ -1,12 +1,12 @@
-const currency = new Intl.NumberFormat('en-US', {
+const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
   maximumFractionDigits: 0,
 })
 
-const currencyPrecise = new Intl.NumberFormat('en-US', {
+const currencyPrecise = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
   minimumFractionDigits: 2,
 })
 
@@ -20,6 +20,17 @@ export function formatPricePrecise(value: number): string {
 
 export function formatCount(value: number): string {
   return value > 999 ? `${(value / 1000).toFixed(1)}k` : String(value)
+}
+
+export function formatDate(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(date)
 }
 
 export function cx(...values: Array<string | false | null | undefined>): string {

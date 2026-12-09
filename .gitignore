@@ -2,6 +2,7 @@ node_modules/
 dist/
 .vite/
 *.log
+.idea/
 
 .env
 .env.*
@@ -11,9 +12,9 @@ dist/
 .codex/
 .agents/
 skills-lock.json
-
 screenshots/
 Codex Audit/
 TECHWORLD_MASTER_PROMPT*.md
 TECHWORLD_PLAN.md
 TECHWORLD_UI_AUDIT.md
+TECHWORLD_BACKEND_PLAN.md

@@ -1,11 +1,10 @@
-import { useId } from 'react'
-import { categories, products, brands } from '../../data/products'
+import { useId, useMemo } from 'react'
+import { categories } from '../../data/products'
 import { countBy, toggleValue } from '../../lib/filters'
 import { formatPrice } from '../../lib/format'
+import { useStore } from '../../store/StoreProvider'
 
-const MAX_PRICE = 2000
-const categoryCounts = countBy(products, (product) => product.category)
-const brandCounts = countBy(products, (product) => product.brand)
+const MAX_PRICE = 300_000
 
 type Props = {
   selectedCategories: string[]
@@ -32,7 +31,14 @@ export function FilterPanel({
   onClear,
   activeCount,
 }: Props) {
+  const { products } = useStore()
   const priceId = useId()
+  const categoryCounts = useMemo(() => countBy(products, (product) => product.category), [products])
+  const brandCounts = useMemo(() => countBy(products, (product) => product.brand), [products])
+  const brands = useMemo(
+    () => Array.from(new Set(products.map((product) => product.brand))).sort((a, b) => a.localeCompare(b)),
+    [products],
+  )
 
   return (
     <div className="filters">
@@ -92,12 +98,12 @@ export function FilterPanel({
       <div className="filter-group">
         <h3 id={`${priceId}-label`}>Price</h3>
         <div className="price-range">
-          <span>$0</span>
+          <span>{formatPrice(0)}</span>
           <input
             type="range"
             min={0}
             max={MAX_PRICE}
-            step={50}
+            step={5_000}
             value={maxPrice}
             aria-labelledby={`${priceId}-label`}
             aria-valuetext={maxPrice >= MAX_PRICE ? 'Any price' : `Up to ${formatPrice(maxPrice)}`}

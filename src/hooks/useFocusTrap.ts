@@ -7,6 +7,7 @@ export function useFocusTrap(
   ref: RefObject<HTMLElement | null>,
   active: boolean,
   onClose?: () => void,
+  initialFocusRef?: RefObject<HTMLElement | null>,
 ) {
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -23,8 +24,8 @@ export function useFocusTrap(
       )
 
     const focusTimer = window.setTimeout(() => {
-      const [first] = getFocusable()
-      if (first) first.focus()
+      const target = initialFocusRef?.current ?? getFocusable()[0]
+      if (target) target.focus()
       else node.focus()
     }, 30)
 
@@ -57,5 +58,5 @@ export function useFocusTrap(
       document.removeEventListener('keydown', onKeyDown)
       previouslyFocused?.focus?.()
     }
-  }, [active, ref])
+  }, [active, initialFocusRef, ref])
 }

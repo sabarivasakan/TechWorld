@@ -8,7 +8,8 @@ import {
   Plus,
   ShoppingBag,
 } from 'lucide-react'
-import { getCategory, getProduct, relatedProducts } from '../data/products'
+import { getCategory } from '../data/products'
+import { apiRequest } from '../lib/api'
 import { useStore } from '../store/StoreProvider'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { Breadcrumbs } from '../components/ui/Breadcrumbs'
@@ -18,16 +19,21 @@ import { ProductCard, ProductImage } from '../components/shop/ProductCard'
 import { Price } from '../components/shop/Price'
 import { Stock } from '../components/shop/Stock'
 import { QuickView } from '../components/shop/QuickView'
+import { ProductComments } from '../components/shop/ProductComments'
 import { NotFound } from './NotFound'
 import type { Product } from '../types'
 
 export function ProductDetail() {
   const { slug } = useParams<{ slug: string }>()
-  const product = slug ? getProduct(slug) : undefined
+  const { products, getProduct, addToCart, toggleWishlist, isWishlisted } = useStore()
+  const storeProduct = slug ? getProduct(slug) : undefined
+  const [fetchedProduct, setFetchedProduct] = useState<Product | null>(null)
+  const [checkingRemote, setCheckingRemote] = useState(false)
   const [imageIndex, setImageIndex] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [quickView, setQuickView] = useState<Product | null>(null)
-  const { addToCart, toggleWishlist, isWishlisted } = useStore()
+
+  const product = storeProduct ?? fetchedProduct ?? undefined
 
   useDocumentTitle(product ? product.name : 'Product not found')
 
@@ -36,13 +42,63 @@ export function ProductDetail() {
     setQuantity(1)
   }, [product?.id])
 
+  useEffect(() => {
+    if (!slug || storeProduct) {
+      setFetchedProduct(null)
+      setCheckingRemote(false)
+      return
+    }
+    let active = true
+    setCheckingRemote(true)
+    apiRequest<Omit<Product, 'releasedAt'> & { released_at?: string | null }>(
+      `/api/products/${encodeURIComponent(slug)}`,
+    )
+      .then((raw) => {
+        if (active) {
+          setFetchedProduct({
+            ...raw,
+            badge: raw.featured ? 'Featured' : undefined,
+            releasedAt: raw.released_at ?? '',
+          })
+        }
+      })
+      .catch(() => {
+        if (active) setFetchedProduct(null)
+      })
+      .finally(() => {
+        if (active) setCheckingRemote(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [slug, storeProduct])
+
+  if (!product && checkingRemote) {
+    return (
+      <div className="page">
+        <div className="wrap">
+          <div className="page-loader" aria-live="polite">
+            <p>Loading product…</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!product) return <NotFound />
 
   const category = getCategory(product.category)
-  const related = relatedProducts(product)
+  const sameCategory = products.filter(
+    (candidate) => candidate.id !== product.id && candidate.category === product.category,
+  )
+  const extras = products.filter(
+    (candidate) => candidate.id !== product.id && candidate.category !== product.category,
+  )
+  const related = [...sameCategory, ...extras].slice(0, 4)
   const soldOut = product.stock === 'out-of-stock'
   const saved = isWishlisted(product.id)
-  const activeImage = product.images[imageIndex] ?? product.images[0]
+  const activeImage = product.images[imageIndex] ?? product.images[0] ?? { src: '/placeholder.svg', alt: product.name }
 
   return (
     <div className="page">
@@ -172,6 +228,8 @@ export function ProductDetail() {
             </div>
           </div>
         </div>
+
+        <ProductComments slug={product.slug} />
 
         <section className="related" aria-labelledby="related-title">
           <SectionHead

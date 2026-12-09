@@ -1,0 +1,47 @@
+"""
+customer_chat.py router — public storefront assistant endpoints.
+
+Completely separate from `/api/admin/*`. Uses `get_optional_user` so signed-in
+customers only ever read their own orders and never gain admin permissions.
+"""
+
+import sqlite3
+
+from fastapi import APIRouter, Depends, Query
+
+from app.database import get_db
+from app.dependencies import get_optional_user
+from app.schemas import CustomerChatRequest
+from app.services.customer_chat import build_page_context_response, handle_customer_chat
+
+router = APIRouter(prefix="/api/user", tags=["customer-chat"])
+
+
+@router.get("/chat/context")
+def customer_chat_context(
+    path: str = Query(default="/", max_length=200),
+    product_slug: str | None = Query(default=None, max_length=120),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Identify the current page and return a grounded product intro if applicable."""
+
+    return build_page_context_response(db, path=path, product_slug=product_slug)
+
+
+@router.post("/chat")
+def customer_chat(
+    payload: CustomerChatRequest,
+    user: sqlite3.Row | None = Depends(get_optional_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Answer a storefront customer question using targeted SQLite lookups."""
+
+    history = [{"role": item.role, "content": item.content} for item in payload.history]
+    return handle_customer_chat(
+        db,
+        message=payload.message,
+        history=history,
+        session_id=payload.session_id,
+        context=payload.context,
+        user=user,
+    )

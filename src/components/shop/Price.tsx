@@ -1,4 +1,4 @@
-import { formatPrice } from '../../lib/format'
+import { formatPrice, formatPricePrecise } from '../../lib/format'
 
 export function Price({
   price,
@@ -7,7 +7,7 @@ export function Price({
   price: number
   precise?: boolean
 }) {
-  const format = precise ? (value: number) => `$${value.toFixed(2)}` : formatPrice
+  const format = precise ? formatPricePrecise : formatPrice
   return (
     <span className="price">
       <span className="price__now">{format(price)}</span>

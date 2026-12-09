@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: clamp(28px, 4.5vw, 72px);
-  min-height: calc(100svh - var(--header-h) - var(--announce-h) - 40px);
+  min-height: calc(100svh - var(--header-h) - 40px);
   align-items: stretch;
 }
 
@@ -1609,4 +1609,214 @@
     width: 100%;
     flex: none;
   }
+}
+
+/* ---------- product comments ---------- */
+.comments {
+  margin: clamp(40px, 6vw, 72px) 0;
+  padding-top: clamp(28px, 4vw, 44px);
+  border-top: 1px solid var(--line);
+}
+
+.comments__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.comments__head h2 {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  font-weight: 480;
+  letter-spacing: -0.02em;
+}
+
+.comments__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 18px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+}
+
+.comment-form__label {
+  font-size: 0.8rem;
+  font-weight: 560;
+}
+
+.comment-form textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  resize: vertical;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.comment-form textarea:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.comment-form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.comment-form__foot strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.comment-session {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.comment-signin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--text-body);
+}
+
+.comment-signin svg {
+  color: var(--accent-deep);
+}
+
+.comment-signin p {
+  flex: 1;
+  min-width: 180px;
+}
+
+.comments__empty {
+  padding: 18px 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.comment-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.comment:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.comment__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 0.82rem;
+  font-weight: 620;
+}
+
+.comment__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.comment__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.comment__meta strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.comment__session {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+}
+
+.comment__delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.comment__delete:hover {
+  color: var(--danger);
+}
+
+.comment__body {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-body);
+}
+
+.comments__note {
+  margin-top: 14px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.comments__note a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

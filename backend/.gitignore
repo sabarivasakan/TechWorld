@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local database (it is created automatically)
+data/*.db
+data/*.db-journal
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
