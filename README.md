@@ -102,6 +102,16 @@ store data and contains a clearly marked cloud AI integration point in
 
 Create a production build with `npm run build`.
 
+## Full-Stack Vercel Deployment
+
+TechWorld deploys both the Vite/React storefront and the Python FastAPI backend together as one Vercel project (`vercel.json` + `api/index.py` + root `requirements.txt`):
+
+- **Routing**: `/api/*` requests rewrite to the Python Serverless Function (`api/index.py`, exporting `backend/app/main.py` plus `/api/health`), while all other routes rewrite to `/index.html` for SPA client routing.
+- **Same-origin API**: When `VITE_API_URL` is unset in non-localhost browser origins (`src/lib/api.ts`), the frontend calls `/api/*` on the same Vercel deployment domain.
+- **Persistent State (`backend/app/db_sync.py`)**: Vercel Serverless Functions seed `/tmp/techworld.db` and synchronize mutations (`users`, `orders`, `products`, `comments`, uploaded `media_assets`, and `sessions`) to a private Vercel Blob store via `BLOB_READ_WRITE_TOKEN`, paired with HMAC-SHA256 session tokens (`TECHWORLD_AUTH_SECRET`).
+- **Lightweight RAG (`backend/data/rag_vectors.sqlite`)**: `backend/app/services/rag/store.py` uses ChromaDB locally and switches transparently to the pre-embedded SQLite cosine-similarity snapshot when `chromadb` is omitted in serverless `requirements.txt`.
+- **Required Vercel Environment Variables**: `GEMINI_API_KEY`, `GEMINI_MODEL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `TECHWORLD_AUTH_SECRET`, and `BLOB_READ_WRITE_TOKEN` (auto-linked from private Vercel Blob storage).
+
 ## GitHub Pages
 
 The included GitHub Actions workflow builds and deploys the static site to
