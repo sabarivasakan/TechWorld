@@ -10,9 +10,13 @@ import sqlite3
 from fastapi import APIRouter, Depends, Query
 
 from app.database import get_db
-from app.dependencies import get_optional_user
-from app.schemas import CustomerChatRequest
-from app.services.customer_chat import build_page_context_response, handle_customer_chat
+from app.dependencies import get_current_user, get_optional_user
+from app.schemas import CustomerChatOrderConfirmRequest, CustomerChatRequest
+from app.services.customer_chat import (
+    build_page_context_response,
+    confirm_customer_chat_order,
+    handle_customer_chat,
+)
 
 router = APIRouter(prefix="/api/user", tags=["customer-chat"])
 
@@ -44,4 +48,19 @@ def customer_chat(
         session_id=payload.session_id,
         context=payload.context,
         user=user,
+    )
+
+
+@router.post("/chat/order-confirm")
+def customer_chat_order_confirm(
+    payload: CustomerChatOrderConfirmRequest,
+    user: sqlite3.Row = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Process one step of Rioto's two-step double confirmation before placing a customer order."""
+
+    return confirm_customer_chat_order(
+        db,
+        user=user,
+        payload=payload,
     )

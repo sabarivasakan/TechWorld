@@ -71,22 +71,13 @@ def _order_dict(db: sqlite3.Connection, order: sqlite3.Row) -> dict:
     }
 
 
-@router.post("", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
-def create_order(
+def create_customer_order_record(
+    db: sqlite3.Connection,
+    user: sqlite3.Row,
     payload: OrderCreateRequest,
-    user: sqlite3.Row = Depends(get_current_user),
-    db: sqlite3.Connection = Depends(get_db),
-):
-    """
-    Place an order for the logged-in user.
+) -> dict:
+    """Validate cart/item quantities, check stock, deduct inventory, and insert an order atomically."""
 
-    The request contains:
-        items: [{ "product_id": "p01", "quantity": 1 }]
-        customer_name, email, phone, address, city, postal_code, country
-    """
-
-    # Combine duplicate product IDs. For example, two lines of p01 become
-    # one line with quantity 2.
     quantities: dict[str, int] = {}
     for item in payload.items:
         quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
@@ -106,7 +97,7 @@ def create_order(
     if len(products) != len(quantities):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="One or more products in your cart are no longer available.",
+            detail="One or more products in your order are no longer available.",
         )
 
     subtotal_cents = 0
@@ -160,7 +151,6 @@ def create_order(
     total_cents = subtotal_cents + shipping_cents
     timestamp = now_iso()
 
-    # `with db:` makes the whole insert and inventory update one transaction.
     with db:
         cursor = db.execute(
             """
@@ -218,6 +208,23 @@ def create_order(
 
     order = db.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     return _order_dict(db, order)
+
+
+@router.post("", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
+def create_order(
+    payload: OrderCreateRequest,
+    user: sqlite3.Row = Depends(get_current_user),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """
+    Place an order for the logged-in user.
+
+    The request contains:
+        items: [{ "product_id": "p01", "quantity": 1 }]
+        customer_name, email, phone, address, city, postal_code, country
+    """
+
+    return create_customer_order_record(db, user, payload)
 
 
 @router.get("", response_model=list[OrderResponse])

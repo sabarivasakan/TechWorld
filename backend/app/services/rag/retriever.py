@@ -14,6 +14,22 @@ from app.services.rag.embedder import GeminiEmbedder
 from app.services.rag.store import ChromaKnowledgeStore, load_active_index
 from app.services.rag.types import RetrievedChunk
 
+_CACHED_INDEX_KEY: tuple[str, int] | None = None
+_CACHED_EMBEDDER: GeminiEmbedder | None = None
+_CACHED_STORE: ChromaKnowledgeStore | None = None
+
+
+def _get_retriever_clients(model: str, dim: int) -> tuple[GeminiEmbedder, ChromaKnowledgeStore]:
+    """Reuse embedder and Chroma store clients when index config matches."""
+
+    global _CACHED_INDEX_KEY, _CACHED_EMBEDDER, _CACHED_STORE
+    key = (model, dim)
+    if _CACHED_INDEX_KEY != key or _CACHED_EMBEDDER is None or _CACHED_STORE is None:
+        _CACHED_INDEX_KEY = key
+        _CACHED_EMBEDDER = GeminiEmbedder(models=[model], dim=dim, model=model)
+        _CACHED_STORE = ChromaKnowledgeStore(model=model, dim=dim)
+    return _CACHED_EMBEDDER, _CACHED_STORE
+
 
 def retrieve(
     query: str,
@@ -42,8 +58,7 @@ def retrieve(
 
     # Pass the saved model explicitly so the query uses the same vector space
     # as the stored documents. Do not re-run the model priority list here.
-    embedder = GeminiEmbedder(models=[model], dim=dim, model=model)
-    store = ChromaKnowledgeStore(model=model, dim=dim)
+    embedder, store = _get_retriever_clients(model, dim)
 
     query_vector = embedder.embed_query(clean_query)
     return store.search(

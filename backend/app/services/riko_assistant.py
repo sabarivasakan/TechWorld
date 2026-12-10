@@ -1261,7 +1261,7 @@ def _fallback_riko_reply(
         return res.get("error", "Could not stage that order update."), None
 
     img_match = re.search(
-        r"(?:\[Attached image:\s*([^\]]+)\]|(?:https?://[^\s,;\"'<>]+)|(?:/(?:products|media)/[^\s,;\"'<>]+))",
+        r"(?:\[Attached image:\s*([^\]]+)\]|(?:https?://[^\s,;\"'<>]+)|(?:/(?:products|media|api/media)/[^\s,;\"'<>]+))",
         message,
         re.IGNORECASE,
     )
@@ -1289,7 +1289,7 @@ def _fallback_riko_reply(
         wants_feature = True if re.search(r"\bfeature\b", lower) else (False if "unfeature" in lower else None)
 
         clean_text_for_name = re.sub(
-            r"\[Attached image:[^\]]+\]|https?://[^\s]+|/(?:products|media)/[^\s]+",
+            r"\[Attached image:[^\]]+\]|https?://[^\s]+|/(?:products|media|api/media)/[^\s]+",
             " ",
             lower,
         )

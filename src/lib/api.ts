@@ -7,7 +7,11 @@
  *   - backend error messages become normal JavaScript Error objects.
  */
 
-const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
+const DEFAULT_API_BASE_URL =
+  typeof window !== 'undefined' &&
+  !['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? ''
+    : 'http://127.0.0.1:8000'
 
 /**
  * Resolve a configured API origin (e.g. `http://127.0.0.1:8000`).
@@ -102,8 +106,9 @@ export async function apiRequest<T>(
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
 
+    const targetLabel = host || (typeof window !== 'undefined' ? window.location.origin : 'TechWorld API')
     throw new ApiError(
-      `Cannot reach the TechWorld server at ${host}. Make sure the Python backend is running.`,
+      `Cannot reach the TechWorld server at ${targetLabel}. Make sure the Python backend is running.`,
       0,
     )
   }

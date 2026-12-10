@@ -84,7 +84,7 @@ def build_index(
     if rebuild:
         store.prepare(rebuild=True)
     written = store.upsert_chunks(chunks, vectors)
-
+    store.export_sqlite_snapshot()
     save_active_index(model, store.dim, store.collection_name)
 
     print(

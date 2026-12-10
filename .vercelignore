@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.vite/
+.venv/
+backend/.venv/
+backend/data/chroma/
+backend/tests/
+.run/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+screenshots/
+Codex Audit/
+*.log
+.idea/
+TECHWORLD_*.md

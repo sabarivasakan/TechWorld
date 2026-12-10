@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './api'
+
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -52,6 +54,9 @@ export function assetUrl(src: string | undefined | null): string {
   if (!src) return ''
   if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:') || src.startsWith('blob:')) {
     return src
+  }
+  if (src.startsWith('/api/')) {
+    return API_BASE_URL ? `${API_BASE_URL}${src}` : src
   }
   const base = import.meta.env.BASE_URL || '/'
   const normalizedBase = base.endsWith('/') ? base : `${base}/`

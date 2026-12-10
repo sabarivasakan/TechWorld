@@ -18,10 +18,11 @@ from app.database import get_db
 from app.dependencies import get_bearer_token, get_current_user
 from app.schemas import AuthResponse, LoginRequest, RegisterRequest, UserResponse
 from app.security import (
-    create_session_token,
+    create_signed_token,
     hash_password,
     now_iso,
     session_expiry,
+    token_revocation_key,
     verify_password,
 )
 
@@ -42,16 +43,17 @@ def _user_dict(row: sqlite3.Row) -> dict:
 
 
 def _create_session(db: sqlite3.Connection, user_id: int) -> str:
-    """Create a new login session and return its token."""
+    """Create a new login session and return its signed token."""
 
-    token = create_session_token()
+    token, expires_at = create_signed_token("user", {"uid": int(user_id)})
 
     # Remove old expired sessions so the table does not grow forever.
     db.execute("DELETE FROM sessions WHERE expires_at <= ?", (now_iso(),))
+    db.execute("DELETE FROM revoked_tokens WHERE expires_at <= ?", (now_iso(),))
 
     db.execute(
         "INSERT INTO sessions (user_id, token, expires_at) VALUES (?, ?, ?)",
-        (user_id, token, session_expiry()),
+        (user_id, token, expires_at),
     )
     db.commit()
 
@@ -122,9 +124,17 @@ def logout(
     token: str = Depends(get_bearer_token),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """Delete the current session token."""
+    """Delete the current session token and revoke it across stateless backups."""
 
     db.execute("DELETE FROM sessions WHERE token = ?", (token,))
+    db.execute(
+        """
+        INSERT INTO revoked_tokens (token_key, expires_at)
+        VALUES (?, ?)
+        ON CONFLICT(token_key) DO UPDATE SET expires_at = excluded.expires_at
+        """,
+        (token_revocation_key(token), session_expiry()),
+    )
     db.commit()
 
     return {"message": "You have been signed out."}

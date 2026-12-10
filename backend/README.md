@@ -324,7 +324,7 @@ click **Try it out**, and fill in the JSON.
 
 Both chatbots run inside the main FastAPI server on port `8000` (`app/routers/customer_chat.py` and `app/routers/admin.py`) and remain strictly separated by authentication, routes, data queries, and UI:
 
-- **Storefront customer advisor** (`GET /api/user/chat/context`, `POST /api/user/chat`): uses public non-archived catalogue data, public comments (distinguished from verified specs), validated cart IDs, and—only when a valid customer Bearer token is present—that signed-in customer's own orders (`WHERE user_id = ?`). Never exposes admin capabilities.
+- **Storefront customer advisor (Rioto)** (`GET /api/user/chat/context`, `POST /api/user/chat`, `POST /api/user/chat/order-confirm`): uses hybrid SQLite queries plus the Chroma/Gemini embedding RAG index (`backend/app/services/rag/`, active collection via `gemini-embedding-2` / `gemini-embedding-001`), clarifies preferences first for broad category asks while showing specific models immediately, keeps public comments distinct from verified specs, reads personal orders strictly via `WHERE user_id = ?`, and enforces a backend two-step double confirmation (`review` -> `final_confirm` -> `executed`) in `customer_pending_orders` before creating an order. Never exposes admin capabilities.
 - **Riko (admin-only assistant)** (`POST /api/admin/assistant`, `POST /api/admin/assistant/confirm`): protected by `get_current_admin` (`admin_sessions`), uses targeted admin queries for catalogue/stock quantities, daily sales reports, financial goal math, orders, and customer feedback, and requires explicit confirmation before applying product/order/goal writes.
 
 Set `GEMINI_API_KEY` in the backend environment to enable Gemini responses:

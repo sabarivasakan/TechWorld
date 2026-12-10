@@ -19,10 +19,16 @@ Two rules matter a lot:
 
 import math
 import re
+import threading
 import time
+from collections import OrderedDict
 
 from app.services.ai_client import get_api_key
 from app.services.rag import config
+
+_QUERY_CACHE_LOCK = threading.Lock()
+_QUERY_CACHE: OrderedDict[tuple[str, int, str], list[float]] = OrderedDict()
+_MAX_QUERY_CACHE = 128
 
 
 class GeminiEmbedder:
@@ -55,8 +61,15 @@ class GeminiEmbedder:
                 )
 
             from google import genai
+            from google.genai import types
 
-            self._client = genai.Client(api_key=api_key)
+            self._client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(
+                    timeout=10_000,
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            )
 
         return self._client
 
@@ -98,10 +111,28 @@ class GeminiEmbedder:
         return self._embed_all(texts, "RETRIEVAL_DOCUMENT")
 
     def embed_query(self, text: str) -> list[float]:
-        """Embed one user question (RETRIEVAL_QUERY)."""
+        """Embed one user question (RETRIEVAL_QUERY) with bounded in-memory caching."""
+
+        normalized = " ".join(text.strip().lower().split())
+        if not self.model:
+            self.pick_model()
+        cache_key = (self.model, self.dim, normalized)
+
+        with _QUERY_CACHE_LOCK:
+            cached = _QUERY_CACHE.get(cache_key)
+            if cached is not None:
+                _QUERY_CACHE.move_to_end(cache_key)
+                return list(cached)
 
         vectors = self._embed_all([text], "RETRIEVAL_QUERY")
-        return vectors[0]
+        vector = vectors[0]
+
+        with _QUERY_CACHE_LOCK:
+            _QUERY_CACHE[cache_key] = list(vector)
+            _QUERY_CACHE.move_to_end(cache_key)
+            if len(_QUERY_CACHE) > _MAX_QUERY_CACHE:
+                _QUERY_CACHE.popitem(last=False)
+        return vector
 
     # -----------------------------------------------------------------------
     # Internal helpers

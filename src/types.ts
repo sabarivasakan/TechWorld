@@ -261,11 +261,44 @@ export type CustomerChatRecommendedProduct = {
   image?: string
 }
 
+export type CustomerPendingOrderShipping = {
+  customer_name: string
+  email: string
+  phone?: string
+  address: string
+  city: string
+  postal_code: string
+  country: string
+}
+
+export type CustomerPendingOrder = {
+  id: string
+  stage: 'review' | 'final_confirm' | 'executed' | 'cancelled' | 'expired'
+  product: CustomerChatRecommendedProduct & { stock_qty?: number }
+  quantity: number
+  total: number
+  shipping: CustomerPendingOrderShipping
+  shipping_complete: boolean
+  summary: string
+  expires_at: string
+}
+
 export type CustomerChatResponse = {
   reply: string
   session_id: string
   mode: string
   recommended_products?: CustomerChatRecommendedProduct[]
+  pending_order?: CustomerPendingOrder | null
+  order_created?: Order | null
+}
+
+export type CustomerChatOrderConfirmResponse = {
+  executed: boolean
+  succeeded: boolean
+  stage: string
+  reply: string
+  pending_order?: CustomerPendingOrder | null
+  order_created?: Order | null
 }
 
 export type CustomerChatContextResponse = {

@@ -15,9 +15,11 @@ new demo catalogue entries, and applies one-time data upgrades.
 import json
 import os
 import sqlite3
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from app.db_sync import ensure_local_db, is_vercel_runtime, publish_local_db
 from app.security import hash_password
 
 # ---------------------------------------------------------------------------
@@ -28,19 +30,42 @@ from app.security import hash_password
 # .parent        -> backend/app
 # .parent.parent -> backend
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+BUNDLED_DB_PATH = BACKEND_DIR / "data" / "techworld.db"
 
-# You can override the location with an environment variable if you want.
-# Otherwise the database is created at backend/data/techworld.db.
-DB_PATH = Path(os.getenv("TECHWORLD_DB_PATH", str(BACKEND_DIR / "data" / "techworld.db")))
+# Locally the database lives at `backend/data/techworld.db`.
+# On Vercel serverless runtimes only `/tmp` is writable, so use `/tmp/techworld.db`
+# synced with private Vercel Blob when configured.
+_DEFAULT_DB_PATH = Path("/tmp/techworld.db") if is_vercel_runtime() else BUNDLED_DB_PATH
+DB_PATH = Path(os.getenv("TECHWORLD_DB_PATH", str(_DEFAULT_DB_PATH)))
 
 # Base demo catalogue plus extra products shared with the frontend.
 SEED_FILE = Path(__file__).resolve().parent / "seed_data.json"
 EXTRA_SEED_FILE = BACKEND_DIR.parent / "src" / "data" / "extraProducts.json"
 
+_INIT_LOCK = threading.Lock()
+_INITIALIZED_DB_PATHS: set[str] = set()
+
 
 # ---------------------------------------------------------------------------
 # Database connection
 # ---------------------------------------------------------------------------
+
+def ensure_schema_ready() -> None:
+    """Run one-time schema/migration initialization for the active DB_PATH."""
+
+    resolved = str(DB_PATH.resolve())
+    if resolved in _INITIALIZED_DB_PATHS and DB_PATH.is_file():
+        return
+
+    with _INIT_LOCK:
+        if resolved in _INITIALIZED_DB_PATHS and DB_PATH.is_file():
+            return
+        ensure_local_db(DB_PATH, BUNDLED_DB_PATH)
+        init_db()
+        from app.india_catalog import apply_india_catalog_v1
+        apply_india_catalog_v1()
+        _INITIALIZED_DB_PATHS.add(resolved)
+
 
 def get_db():
     """
@@ -56,6 +81,9 @@ def get_db():
             db.execute("SELECT ...")
     """
 
+    ensure_local_db(DB_PATH, BUNDLED_DB_PATH)
+    ensure_schema_ready()
+
     # Make sure the data folder exists before SQLite tries to create the file.
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -70,10 +98,14 @@ def get_db():
     # SQLite does not enforce foreign keys unless we turn this on.
     connection.execute("PRAGMA foreign_keys = ON")
 
+    initial_changes = connection.total_changes
     try:
         yield connection
     finally:
+        mutated = connection.total_changes > initial_changes
         connection.close()
+        if mutated:
+            publish_local_db(DB_PATH)
 
 
 # ---------------------------------------------------------------------------
@@ -213,9 +245,38 @@ CREATE TABLE IF NOT EXISTS admin_pending_actions (
 
 CREATE INDEX IF NOT EXISTS idx_admin_pending_session ON admin_pending_actions (admin_session_id, status);
 
+CREATE TABLE IF NOT EXISTS customer_pending_orders (
+    id             TEXT PRIMARY KEY,
+    user_id        INTEGER NOT NULL,
+    session_id     TEXT NOT NULL,
+    product_id     TEXT NOT NULL,
+    quantity       INTEGER NOT NULL DEFAULT 1,
+    stage          TEXT NOT NULL DEFAULT 'review',
+    shipping_json  TEXT NOT NULL DEFAULT '{}',
+    summary        TEXT NOT NULL,
+    created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    expires_at     TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products (id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_customer_pending_user ON customer_pending_orders (user_id, session_id, stage);
+
 CREATE TABLE IF NOT EXISTS app_metadata (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+    token_key  TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS media_assets (
+    id           TEXT PRIMARY KEY,
+    content_type TEXT NOT NULL,
+    data         BLOB NOT NULL,
+    created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 """
 

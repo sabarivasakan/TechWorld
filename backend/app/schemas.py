@@ -52,20 +52,20 @@ def _clean_required_text(value: str, field_name: str, minimum: int = 2) -> str:
 
 
 def _clean_image_url(value: str | None) -> str | None:
-    """Allow safe local asset paths (/products/..., /media/...) or http(s) URLs."""
+    """Allow safe local asset paths (/products/..., /api/media/...) or http(s) URLs."""
 
     if value is None:
         return None
     cleaned = value.strip()
     if not cleaned:
         return None
-    if cleaned.startswith(("/products/", "/media/", "/placeholder.svg")):
+    if cleaned.startswith(("/products/", "/media/", "/api/media/", "/placeholder.svg")):
         if ".." in cleaned or "\\" in cleaned:
             raise ValueError("Invalid local image path.")
         return cleaned
     if re.match(r"^https?://[^\s]+$", cleaned, re.IGNORECASE):
         return cleaned
-    raise ValueError("Image URL must start with https://, http://, or /products/.")
+    raise ValueError("Image URL must start with https://, http://, /products/, or /api/media/.")
 
 
 def _clean_http_url(value: str | None) -> str | None:
@@ -482,6 +482,27 @@ class CustomerChatRequest(BaseModel):
         return _clean_required_text(value, "message", minimum=1)
 
 
+class CustomerChatOrderConfirmRequest(BaseModel):
+    action_id: str = Field(min_length=4, max_length=80)
+    decision: str = Field(max_length=20)
+    quantity: int | None = Field(default=None, ge=1, le=99)
+    customer_name: str | None = Field(default=None, max_length=120)
+    email: str | None = Field(default=None, max_length=254)
+    phone: str | None = Field(default=None, max_length=40)
+    address: str | None = Field(default=None, max_length=200)
+    city: str | None = Field(default=None, max_length=100)
+    postal_code: str | None = Field(default=None, max_length=30)
+    country: str | None = Field(default=None, max_length=100)
+
+    @field_validator("decision")
+    @classmethod
+    def validate_decision(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if cleaned not in ("continue", "confirm", "cancel"):
+            raise ValueError("Decision must be continue, confirm, or cancel.")
+        return cleaned
+
+
 class AssistantRequest(BaseModel):
     message: str = Field(max_length=800, examples=["Which products are low on stock?"])
     history: list[ChatHistoryItem] = Field(default_factory=list, max_length=20)
@@ -492,6 +513,27 @@ class AssistantRequest(BaseModel):
     @classmethod
     def validate_message(cls, value: str) -> str:
         return _clean_required_text(value, "message", minimum=1)
+
+
+class CustomerChatOrderConfirmRequest(BaseModel):
+    action_id: str = Field(min_length=4, max_length=80)
+    decision: str = Field(max_length=20)
+    quantity: int | None = Field(default=None, ge=1, le=99)
+    customer_name: str | None = Field(default=None, max_length=120)
+    email: str | None = Field(default=None, max_length=254)
+    phone: str | None = Field(default=None, max_length=40)
+    address: str | None = Field(default=None, max_length=200)
+    city: str | None = Field(default=None, max_length=100)
+    postal_code: str | None = Field(default=None, max_length=30)
+    country: str | None = Field(default=None, max_length=100)
+
+    @field_validator("decision")
+    @classmethod
+    def validate_decision(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if cleaned not in ("continue", "confirm", "cancel"):
+            raise ValueError("Decision must be continue, confirm, or cancel.")
+        return cleaned
 
 
 class AssistantConfirmRequest(BaseModel):

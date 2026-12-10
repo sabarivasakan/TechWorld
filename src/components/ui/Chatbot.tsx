@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, LoaderCircle, MessageCircle, RotateCcw, Send, X } from 'lucide-react'
+import { ArrowUpRight, Check, LoaderCircle, MessageCircle, RotateCcw, Send, ShieldCheck, X } from 'lucide-react'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { API_BASE_URL, apiRequest, resolveApiBaseUrl } from '../../lib/api'
 import { sanitizeChatText } from '../../lib/chatFormat'
-import { assetUrl, formatProductPrice } from '../../lib/format'
+import { assetUrl, formatPrice, formatProductPrice } from '../../lib/format'
 import { getBrowserSessionId } from '../../lib/session'
 import { useAuth } from '../../store/AuthProvider'
 import { useStore } from '../../store/StoreProvider'
 import type {
   ChatHistoryPayload,
   CustomerChatContextResponse,
+  CustomerChatOrderConfirmResponse,
   CustomerChatRecommendedProduct,
   CustomerChatResponse,
+  CustomerPendingOrder,
+  CustomerPendingOrderShipping,
 } from '../../types'
 
 type ChatMessage = {
@@ -20,6 +23,8 @@ type ChatMessage = {
   role: 'user' | 'assistant'
   text: string
   products?: CustomerChatRecommendedProduct[]
+  pendingOrder?: CustomerPendingOrder | null
+  orderResolved?: 'continued' | 'executed' | 'cancelled' | null
   isError?: boolean
 }
 
@@ -49,21 +54,236 @@ function detectPageMeta(pathname: string): {
   return { page_type: 'home' }
 }
 
+function ChatOrderConfirmCard({
+  pendingOrder,
+  resolved,
+  busy,
+  onAction,
+}: {
+  pendingOrder: CustomerPendingOrder
+  resolved?: 'continued' | 'executed' | 'cancelled' | null
+  busy: boolean
+  onAction: (
+    decision: 'continue' | 'confirm' | 'cancel',
+    updates?: { quantity: number; shipping: CustomerPendingOrderShipping },
+  ) => Promise<void>
+}) {
+  const [quantity, setQuantity] = useState(pendingOrder.quantity)
+  const [shipping, setShipping] = useState<CustomerPendingOrderShipping>(pendingOrder.shipping)
+  const [editingAddress, setEditingAddress] = useState(!pendingOrder.shipping_complete)
+  const [localErr, setLocalErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    setQuantity(pendingOrder.quantity)
+    setShipping(pendingOrder.shipping)
+    setEditingAddress(!pendingOrder.shipping_complete)
+    setLocalErr(null)
+  }, [pendingOrder])
+
+  const maxStock = pendingOrder.product.stock_qty ?? 10
+  const lineTotal = pendingOrder.product.price * quantity
+  const isFinalStep = pendingOrder.stage === 'final_confirm'
+
+  function updateField<K extends keyof CustomerPendingOrderShipping>(
+    key: K,
+    value: CustomerPendingOrderShipping[K],
+  ) {
+    setShipping((prev) => ({ ...prev, [key]: value }))
+    setLocalErr(null)
+  }
+
+  async function handleStepAction(decision: 'continue' | 'confirm') {
+    setLocalErr(null)
+    if (
+      shipping.customer_name.trim().length < 2 ||
+      !shipping.email.includes('@') ||
+      shipping.address.trim().length < 5 ||
+      shipping.city.trim().length < 2 ||
+      shipping.postal_code.trim().length < 3 ||
+      shipping.country.trim().length < 2
+    ) {
+      setEditingAddress(true)
+      setLocalErr('Enter complete delivery name, email, address, city, postal code, and country.')
+      return
+    }
+    try {
+      await onAction(decision, { quantity, shipping })
+    } catch (err) {
+      setLocalErr(err instanceof Error ? err.message : 'Could not update order confirmation.')
+    }
+  }
+
+  return (
+    <div className={`chatbot__order-card${isFinalStep ? ' is-final' : ''}`}>
+      <div className="chatbot__order-head">
+        <span className="chatbot__order-step">
+          <ShieldCheck size={14} aria-hidden="true" />
+          {resolved === 'executed'
+            ? 'Order confirmed & placed'
+            : resolved === 'continued'
+              ? 'Step 1 approved'
+              : resolved === 'cancelled'
+                ? 'Order cancelled'
+                : isFinalStep
+                  ? 'Confirmation 2 of 2 · Final approval'
+                  : 'Confirmation 1 of 2 · Review details'}
+        </span>
+      </div>
+
+      <div className="chatbot__order-item">
+        <div>
+          <p className="chatbot__order-name">{pendingOrder.product.name}</p>
+          <p className="chatbot__order-price">
+            {formatPrice(pendingOrder.product.price)} × {quantity} ={' '}
+            <strong>{formatPrice(lineTotal)}</strong>
+          </p>
+        </div>
+
+        {!resolved && !isFinalStep ? (
+          <div className="chatbot__order-qty" aria-label="Order quantity">
+            <button
+              type="button"
+              disabled={busy || quantity <= 1}
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <span>{quantity}</span>
+            <button
+              type="button"
+              disabled={busy || quantity >= maxStock}
+              onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {!resolved ? (
+        <>
+          {pendingOrder.shipping_complete && !editingAddress ? (
+            <div className="chatbot__order-addr">
+              <p>
+                Deliver to: <strong>{shipping.customer_name}</strong> · {shipping.address},{' '}
+                {shipping.city} {shipping.postal_code}, {shipping.country}
+              </p>
+              {!isFinalStep ? (
+                <button
+                  type="button"
+                  className="chatbot__order-edit-link"
+                  onClick={() => setEditingAddress(true)}
+                  disabled={busy}
+                >
+                  Change delivery address
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="chatbot__order-fields">
+              <input
+                type="text"
+                placeholder="Full name"
+                value={shipping.customer_name}
+                onChange={(e) => updateField('customer_name', e.target.value)}
+                disabled={busy || isFinalStep}
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                value={shipping.email}
+                onChange={(e) => updateField('email', e.target.value)}
+                disabled={busy || isFinalStep}
+              />
+              <input
+                type="text"
+                placeholder="Street address"
+                value={shipping.address}
+                onChange={(e) => updateField('address', e.target.value)}
+                disabled={busy || isFinalStep}
+              />
+              <div className="chatbot__order-field-row">
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={shipping.city}
+                  onChange={(e) => updateField('city', e.target.value)}
+                  disabled={busy || isFinalStep}
+                />
+                <input
+                  type="text"
+                  placeholder="Postal code"
+                  value={shipping.postal_code}
+                  onChange={(e) => updateField('postal_code', e.target.value)}
+                  disabled={busy || isFinalStep}
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Country"
+                value={shipping.country}
+                onChange={(e) => updateField('country', e.target.value)}
+                disabled={busy || isFinalStep}
+              />
+            </div>
+          )}
+
+          {localErr ? <p className="chatbot__order-error">{localErr}</p> : null}
+
+          <div className="chatbot__order-actions">
+            {isFinalStep ? (
+              <button
+                type="button"
+                className="chatbot__order-btn chatbot__order-btn--confirm"
+                disabled={busy}
+                onClick={() => void handleStepAction('confirm')}
+              >
+                <Check size={14} aria-hidden="true" />
+                {busy ? 'Placing order…' : 'Confirm & place order (Step 2/2)'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="chatbot__order-btn chatbot__order-btn--primary"
+                disabled={busy}
+                onClick={() => void handleStepAction('continue')}
+              >
+                {busy ? 'Checking…' : 'Confirm details & continue (Step 1/2)'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="chatbot__order-btn chatbot__order-btn--cancel"
+              disabled={busy}
+              onClick={() => void onAction('cancel')}
+            >
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
 export function Chatbot() {
   const location = useLocation()
   const { token } = useAuth()
-  const { cart, getProduct } = useStore()
+  const { cart, getProduct, refreshCatalog } = useStore()
 
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
   const [lastFailedPrompt, setLastFailedPrompt] = useState('')
   const [pageContext, setPageContext] = useState<CustomerChatContextResponse | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome-default',
       role: 'assistant',
-      text: "Hi, I'm Rioto from TechWorld. Tell me what you're looking for—laptop, desktop, mouse, monitor, or gadget.",
+      text: "Hi, I'm Rioto from TechWorld. Tell me what you're looking for—laptop, desktop, mouse, monitor, or a specific model name.",
     },
   ])
 
@@ -148,7 +368,7 @@ export function Chatbot() {
 
   async function sendMessage(rawText: string) {
     const text = rawText.trim()
-    if (!text || sending) return
+    if (!text || sending || confirmingOrderId) return
 
     const sessionId = getBrowserSessionId()
     const historyPayload: ChatHistoryPayload[] = messages
@@ -193,16 +413,41 @@ export function Chatbot() {
         },
       })
 
+      if (response.order_created) {
+        void refreshCatalog()
+        window.dispatchEvent(new CustomEvent('techworld:orders-updated'))
+      }
+
       seqRef.current += 1
-      setMessages((prev) => [
-        ...prev.slice(-18),
-        {
-          id: `assistant-${seqRef.current}`,
-          role: 'assistant',
-          text: sanitizeChatText(response.reply),
-          products: response.recommended_products ?? [],
-        },
-      ])
+      setMessages((prev) => {
+        const cleaned = prev.slice(-18).map((msg) => {
+          if (!msg.pendingOrder || msg.orderResolved) return msg
+          if (response.order_created) {
+            return { ...msg, orderResolved: 'executed' as const }
+          }
+          if (response.pending_order && msg.pendingOrder.stage === 'review' && response.pending_order.stage === 'final_confirm') {
+            return { ...msg, orderResolved: 'continued' as const }
+          }
+          if (response.pending_order && response.pending_order.id === msg.pendingOrder.id) {
+            return { ...msg, orderResolved: 'continued' as const }
+          }
+          if (response.mode === 'order-double-confirm') {
+            return { ...msg, orderResolved: 'cancelled' as const }
+          }
+          return msg
+        })
+        return [
+          ...cleaned,
+          {
+            id: `assistant-${seqRef.current}`,
+            role: 'assistant',
+            text: sanitizeChatText(response.reply),
+            products: response.recommended_products ?? [],
+            pendingOrder: response.pending_order ?? null,
+            orderResolved: null,
+          },
+        ]
+      })
     } catch {
       seqRef.current += 1
       setLastFailedPrompt(text)
@@ -217,6 +462,73 @@ export function Chatbot() {
       ])
     } finally {
       setSending(false)
+    }
+  }
+
+  async function handleOrderConfirmation(
+    messageId: string,
+    actionId: string,
+    decision: 'continue' | 'confirm' | 'cancel',
+    updates?: { quantity: number; shipping: CustomerPendingOrderShipping },
+  ) {
+    if (!token || confirmingOrderId) return
+    setConfirmingOrderId(actionId)
+    try {
+      const outcome = await apiRequest<CustomerChatOrderConfirmResponse>(
+        '/api/user/chat/order-confirm',
+        {
+          method: 'POST',
+          token,
+          baseUrl: chatApiBase,
+          body: {
+            action_id: actionId,
+            decision,
+            ...(updates
+              ? {
+                  quantity: updates.quantity,
+                  customer_name: updates.shipping.customer_name,
+                  email: updates.shipping.email,
+                  phone: updates.shipping.phone || null,
+                  address: updates.shipping.address,
+                  city: updates.shipping.city,
+                  postal_code: updates.shipping.postal_code,
+                  country: updates.shipping.country,
+                }
+              : {}),
+          },
+        },
+      )
+
+      if (outcome.executed && outcome.order_created) {
+        void refreshCatalog()
+        window.dispatchEvent(new CustomEvent('techworld:orders-updated'))
+      }
+
+      seqRef.current += 1
+      setMessages((prev) => [
+        ...prev.map((msg) =>
+          msg.id === messageId
+            ? {
+                ...msg,
+                orderResolved:
+                  decision === 'cancel'
+                    ? ('cancelled' as const)
+                    : outcome.executed
+                      ? ('executed' as const)
+                      : ('continued' as const),
+              }
+            : msg,
+        ),
+        {
+          id: `assistant-${seqRef.current}`,
+          role: 'assistant',
+          text: sanitizeChatText(outcome.reply),
+          pendingOrder: outcome.pending_order ?? null,
+          orderResolved: null,
+        },
+      ])
+    } finally {
+      setConfirmingOrderId(null)
     }
   }
 
@@ -291,6 +603,17 @@ export function Chatbot() {
                   ) : null}
                 </div>
 
+                {msg.pendingOrder ? (
+                  <ChatOrderConfirmCard
+                    pendingOrder={msg.pendingOrder}
+                    resolved={msg.orderResolved}
+                    busy={confirmingOrderId === msg.pendingOrder.id}
+                    onAction={(decision, updates) =>
+                      handleOrderConfirmation(msg.id, msg.pendingOrder!.id, decision, updates)
+                    }
+                  />
+                ) : null}
+
                 {msg.products && msg.products.length > 0 ? (
                   <div className="chatbot__cards" aria-label="Matched products">
                     {msg.products.map((item) => {
@@ -337,7 +660,7 @@ export function Chatbot() {
               <div className="chatbot__row chatbot__row--assistant">
                 <div className="chatbot__bubble chatbot__bubble--assistant chatbot__bubble--loading">
                   <LoaderCircle size={15} className="chatbot__spinner" aria-hidden="true" />
-                  <span>Checking catalog specs…</span>
+                  <span>Checking catalog specs &amp; RAG knowledge…</span>
                 </div>
               </div>
             ) : null}
@@ -352,7 +675,7 @@ export function Chatbot() {
                 type="button"
                 className="chatbot__chip"
                 onClick={() => void sendMessage(prompt)}
-                disabled={sending}
+                disabled={sending || Boolean(confirmingOrderId)}
               >
                 {prompt}
               </button>
@@ -367,16 +690,16 @@ export function Chatbot() {
               ref={inputRef}
               id="chatbot-input"
               type="text"
-              placeholder="Ask Rioto about specs, purpose, or budget…"
+              placeholder="Ask Rioto about models, specs, policy, or book an order…"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              disabled={sending}
+              disabled={sending || Boolean(confirmingOrderId)}
               autoComplete="off"
             />
             <button
               type="submit"
               className="chatbot__send"
-              disabled={!input.trim() || sending}
+              disabled={!input.trim() || sending || Boolean(confirmingOrderId)}
               aria-label="Send message"
             >
               <Send size={16} strokeWidth={1.9} aria-hidden="true" />
@@ -384,7 +707,7 @@ export function Chatbot() {
           </form>
 
           <p className="chatbot__footer-note">
-            Rioto · Verified India INR catalog
+            Rioto · Verified India INR catalog &amp; RAG
           </p>
         </section>
       ) : null}

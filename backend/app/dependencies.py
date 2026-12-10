@@ -17,7 +17,7 @@ import sqlite3
 from fastapi import Depends, Header, HTTPException, status
 
 from app.database import get_db
-from app.security import now_iso
+from app.security import now_iso, token_revocation_key, verify_signed_token
 
 
 def get_bearer_token(authorization: str | None = Header(default=None)) -> str:
@@ -37,6 +37,19 @@ def get_bearer_token(authorization: str | None = Header(default=None)) -> str:
         )
 
     return token
+
+
+def _is_token_revoked(db: sqlite3.Connection, token: str) -> bool:
+    """Check whether a signed session token was explicitly logged out."""
+
+    try:
+        row = db.execute(
+            "SELECT 1 FROM revoked_tokens WHERE token_key = ?",
+            (token_revocation_key(token),),
+        ).fetchone()
+        return row is not None
+    except sqlite3.Error:
+        return False
 
 
 def get_current_user(
@@ -61,6 +74,13 @@ def get_current_user(
         """,
         (token, now_iso()),
     ).fetchone()
+
+    if user is None and not _is_token_revoked(db, token):
+        payload = verify_signed_token(token, "user")
+        if payload:
+            uid = (payload.get("s") or {}).get("uid")
+            if isinstance(uid, int):
+                user = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
 
     if user is None:
         raise HTTPException(
@@ -105,13 +125,23 @@ def get_optional_user(
         (token, now_iso()),
     ).fetchone()
 
+    if user is None and not _is_token_revoked(db, token):
+        payload = verify_signed_token(token, "user")
+        if payload:
+            uid = (payload.get("s") or {}).get("uid")
+            if isinstance(uid, int):
+                user = db.execute(
+                    "SELECT * FROM users WHERE id = ? AND is_banned = 0",
+                    (uid,),
+                ).fetchone()
+
     return user
 
 
 def get_current_admin(
     token: str = Depends(get_bearer_token),
     db: sqlite3.Connection = Depends(get_db),
-) -> sqlite3.Row:
+) -> sqlite3.Row | dict:
     """
     Return the admin session row, or stop the request with a 401 error.
 
@@ -130,6 +160,19 @@ def get_current_admin(
         """,
         (token, now_iso()),
     ).fetchone()
+
+    if admin is None and not _is_token_revoked(db, token):
+        payload = verify_signed_token(token, "admin")
+        if payload:
+            sid = (payload.get("s") or {}).get("sid")
+            expires_at = str(payload.get("expires_at") or now_iso())
+            if isinstance(sid, str) and sid:
+                return {
+                    "id": None,
+                    "token": token,
+                    "session_id": sid,
+                    "expires_at": expires_at,
+                }
 
     if admin is None:
         raise HTTPException(

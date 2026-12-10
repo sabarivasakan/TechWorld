@@ -12,9 +12,13 @@ results. The original password is never saved anywhere.
 sends that token with each request, and the backend uses it to find the user.
 """
 
+import base64
 import hashlib
 import hmac
+import json
+import os
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 
 # More iterations = slower to crack, but also slower to log in.
@@ -95,3 +99,87 @@ def now_iso() -> str:
     """Current UTC time in the same format used by SQLite defaults."""
 
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _auth_signing_key() -> bytes:
+    """Derive an HMAC signing key from server-side environment credentials."""
+
+    explicit = os.getenv("TECHWORLD_AUTH_SECRET", "").strip()
+    if explicit:
+        return hashlib.sha256(explicit.encode("utf-8")).digest()
+
+    material = "|".join(
+        [
+            os.getenv("ADMIN_USERNAME", ""),
+            os.getenv("ADMIN_PASSWORD", ""),
+            os.getenv("GEMINI_API_KEY", ""),
+            os.getenv("GOOGLE_API_KEY", ""),
+            "techworld-local-session-secret",
+        ]
+    )
+    return hashlib.sha256(material.encode("utf-8")).digest()
+
+
+def _b64url_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(text: str) -> bytes:
+    padded = text + "=" * (-len(text) % 4)
+    return base64.urlsafe_b64decode(padded.encode("ascii"))
+
+
+def create_signed_token(
+    kind: str,
+    subject: dict[str, object],
+    ttl_days: int = SESSION_LIFETIME_DAYS,
+) -> tuple[str, str]:
+    """Create an HMAC-SHA256 signed session token plus its ISO expiration."""
+
+    expires_dt = datetime.now(timezone.utc) + timedelta(days=ttl_days)
+    payload = {
+        "k": kind,
+        "s": subject,
+        "jti": secrets.token_hex(8),
+        "exp": int(expires_dt.timestamp()),
+        "expires_at": expires_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    payload_b64 = _b64url_encode(
+        json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    )
+    sig = hmac.new(_auth_signing_key(), payload_b64.encode("ascii"), hashlib.sha256).digest()
+    return f"tw1.{payload_b64}.{_b64url_encode(sig)}", payload["expires_at"]
+
+
+def verify_signed_token(token: str, expected_kind: str) -> dict | None:
+    """Verify signature & expiry of a `tw1.` token; return payload dict or None."""
+
+    parts = token.split(".")
+    if len(parts) != 3 or parts[0] != "tw1":
+        return None
+    _, payload_b64, sig_b64 = parts
+    try:
+        expected_sig = hmac.new(
+            _auth_signing_key(),
+            payload_b64.encode("ascii"),
+            hashlib.sha256,
+        ).digest()
+        provided_sig = _b64url_decode(sig_b64)
+        if not hmac.compare_digest(expected_sig, provided_sig):
+            return None
+        payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+    except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+    if not isinstance(payload, dict) or payload.get("k") != expected_kind:
+        return None
+    exp = payload.get("exp")
+    if not isinstance(exp, int) or exp <= int(time.time()):
+        return None
+    return payload
+
+
+def token_revocation_key(token: str) -> str:
+    """Stable short key used to record explicit logout revocations."""
+
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()[:40]

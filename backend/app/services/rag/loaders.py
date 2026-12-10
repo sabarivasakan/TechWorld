@@ -171,17 +171,64 @@ def _product_text(product: dict) -> str:
 # ---------------------------------------------------------------------------
 
 def load_products() -> list[Document]:
-    """Load the demo catalogue from every JSON file, keeping one row per slug."""
+    """Load active catalogue products from SQLite (with JSON seed fallback)."""
 
     documents: list[Document] = []
     seen_slugs: set[str] = set()
+
+    if DB_PATH.is_file():
+        connection = sqlite3.connect(DB_PATH)
+        connection.row_factory = sqlite3.Row
+        try:
+            rows = connection.execute(
+                "SELECT * FROM products WHERE archived = 0 ORDER BY id ASC"
+            ).fetchall()
+            for row in rows:
+                slug = str(row["slug"] or row["id"] or "").strip()
+                if not slug or slug in seen_slugs:
+                    continue
+                seen_slugs.add(slug)
+                raw_meta = row["metadata_json"] if "metadata_json" in row.keys() and row["metadata_json"] else "{}"
+                try:
+                    metadata = json.loads(raw_meta)
+                except json.JSONDecodeError:
+                    metadata = {}
+                product = {
+                    "id": row["id"],
+                    "slug": slug,
+                    "name": row["name"],
+                    "brand": row["brand"],
+                    "category": row["category"],
+                    "price": row["price_cents"] / 100,
+                    "stock": row["stock"],
+                    "stock_qty": row["stock_qty"],
+                    "summary": row["summary"],
+                    "description": row["description"],
+                    "specs": json.loads(row["specs_json"] or "[]"),
+                    "priceStatus": metadata.get("priceStatus", "verified"),
+                    "insight": metadata.get("insight"),
+                    "sourceUrl": metadata.get("sourceUrl", ""),
+                    "docsUrl": metadata.get("docsUrl", ""),
+                }
+                documents.append(
+                    Document(
+                        doc_id=slug,
+                        title=str(product["name"] or slug),
+                        text=_product_text(product),
+                        source="sqlite:products",
+                        source_type="product",
+                        url=str(product.get("sourceUrl") or ""),
+                        product_id=str(product.get("id") or ""),
+                        category=str(product.get("category") or ""),
+                    )
+                )
+        finally:
+            connection.close()
 
     for path in (INDIA_CATALOG, EXTRA_PRODUCTS, SEED_DATA):
         for product in _read_json(path):
             slug = str(product.get("slug") or product.get("id") or "").strip()
             if not slug or slug in seen_slugs:
-                # indiaCatalog.json and seed_data.json contain the same products,
-                # so the second copy is skipped here.
                 continue
             seen_slugs.add(slug)
 

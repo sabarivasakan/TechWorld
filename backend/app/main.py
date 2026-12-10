@@ -21,8 +21,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.database import DB_PATH, init_db
-from app.india_catalog import apply_india_catalog_v1
+from app.database import DB_PATH, ensure_schema_ready
 from app.routers import admin, auth, comments, customer_chat, orders, products, rag
 
 
@@ -30,8 +29,7 @@ from app.routers import admin, auth, comments, customer_chat, orders, products, 
 async def lifespan(_app: FastAPI):
     """Run startup code before requests are accepted."""
 
-    init_db()
-    apply_india_catalog_v1()
+    ensure_schema_ready()
     print(f"[startup] SQLite database ready at {DB_PATH}")
     yield
     print("[shutdown] TechWorld API stopped")

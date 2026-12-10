@@ -10,12 +10,15 @@ import json
 import pathlib
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import tempfile
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
+
+from app.db_sync import is_vercel_runtime
 
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 PUBLIC_PRODUCTS_DIR = ROOT_DIR / "public" / "products"
@@ -133,8 +136,26 @@ def _normalize_image_to_jpg(src_path: pathlib.Path, out_path: pathlib.Path) -> N
     )
 
 
-def save_admin_uploaded_image(filename: str, raw_bytes: bytes) -> str:
-    """Validate and convert an admin-uploaded image into a local product JPEG asset."""
+def _detect_image_type(raw_bytes: bytes) -> tuple[str, str] | None:
+    """Return `(extension, content_type)` for supported image magic headers."""
+
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return ".jpg", "image/jpeg"
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png", "image/png"
+    if raw_bytes.startswith(b"RIFF") and raw_bytes[8:12] == b"WEBP":
+        return ".webp", "image/webp"
+    if raw_bytes.startswith((b"GIF87a", b"GIF89a")):
+        return ".gif", "image/gif"
+    return None
+
+
+def save_admin_uploaded_image(
+    filename: str,
+    raw_bytes: bytes,
+    db: sqlite3.Connection | None = None,
+) -> str:
+    """Save an admin-uploaded product image locally or into SQLite media storage."""
 
     if not raw_bytes:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded image file is empty.")
@@ -144,8 +165,33 @@ def save_admin_uploaded_image(filename: str, raw_bytes: bytes) -> str:
             detail="Image must be smaller than 5 MB.",
         )
 
+    detected = _detect_image_type(raw_bytes)
+    if detected is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Could not process image file. Upload a valid PNG, JPG, or WebP image.",
+        )
+
     stem = pathlib.Path(filename or "upload").stem.lower()
     clean_stem = re.sub(r"[^a-z0-9]+", "-", stem).strip("-")[:40] or "product"
+
+    # On Vercel serverless (read-only public/) or environments without ImageMagick,
+    # store verified image bytes in SQLite (which syncs via private Vercel Blob).
+    if is_vercel_runtime() or shutil.which("magick") is None:
+        if db is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Image storage is unavailable right now.",
+            )
+        ext, content_type = detected
+        asset_id = f"admin-{clean_stem}-{secrets.token_hex(4)}{ext}"
+        db.execute(
+            "INSERT INTO media_assets (id, content_type, data) VALUES (?, ?, ?)",
+            (asset_id, content_type, sqlite3.Binary(raw_bytes)),
+        )
+        db.commit()
+        return f"/api/media/{asset_id}"
+
     out_name = f"admin-{clean_stem}-{secrets.token_hex(3)}.jpg"
     out_path = PUBLIC_PRODUCTS_DIR / out_name
 

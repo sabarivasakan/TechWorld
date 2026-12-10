@@ -51,7 +51,8 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
-from app.database import DB_PATH, get_db
+from app.database import BUNDLED_DB_PATH, DB_PATH, ensure_schema_ready, get_db
+from app.db_sync import ensure_local_db, publish_local_db
 from app.dependencies import get_current_admin
 from app.routers.orders import _order_dict
 from app.schemas import (
@@ -64,7 +65,7 @@ from app.schemas import (
     ProductCreateRequest,
     ProductUpdateRequest,
 )
-from app.security import create_session_token, now_iso, session_expiry
+from app.security import create_signed_token, now_iso, session_expiry, token_revocation_key
 from app.services.ai_client import transcribe_audio_with_gemini
 from app.services.riko_assistant import execute_pending_action, handle_riko_message, stream_riko_message
 from app.services.store_ops import (
@@ -129,11 +130,11 @@ def admin_login(payload: AdminLoginRequest, db: sqlite3.Connection = Depends(get
             detail="Incorrect admin username or password.",
         )
 
-    token = create_session_token()
     session_id = f"adm-{secrets.token_hex(4)}"
-    expires_at = session_expiry()
+    token, expires_at = create_signed_token("admin", {"sid": session_id})
 
     db.execute("DELETE FROM admin_sessions WHERE expires_at <= ?", (now_iso(),))
+    db.execute("DELETE FROM revoked_tokens WHERE expires_at <= ?", (now_iso(),))
     db.execute(
         """
         INSERT INTO admin_sessions (token, session_id, expires_at)
@@ -164,12 +165,20 @@ def admin_me(admin: sqlite3.Row = Depends(get_current_admin)):
 
 @api_router.post("/logout")
 def admin_logout(
-    admin: sqlite3.Row = Depends(get_current_admin),
+    admin: sqlite3.Row | dict = Depends(get_current_admin),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """Delete the current admin session."""
+    """Delete the current admin session and revoke its token."""
 
-    db.execute("DELETE FROM admin_sessions WHERE id = ?", (admin["id"],))
+    db.execute("DELETE FROM admin_sessions WHERE token = ?", (admin["token"],))
+    db.execute(
+        """
+        INSERT INTO revoked_tokens (token_key, expires_at)
+        VALUES (?, ?)
+        ON CONFLICT(token_key) DO UPDATE SET expires_at = excluded.expires_at
+        """,
+        (token_revocation_key(str(admin["token"])), session_expiry()),
+    )
     db.commit()
     return {"message": "Admin signed out."}
 
@@ -336,9 +345,10 @@ def create_product(
 @api_router.post("/upload-image")
 def upload_product_image(
     payload: AdminImageUploadRequest,
-    admin: sqlite3.Row = Depends(get_current_admin),
+    admin: sqlite3.Row | dict = Depends(get_current_admin),
+    db: sqlite3.Connection = Depends(get_db),
 ):
-    """Upload and convert a product image locally into `public/products/*.jpg`."""
+    """Upload a product image locally into `public/products/*.jpg` or SQLite media store."""
 
     raw_b64 = payload.data_base64.strip()
     if "," in raw_b64 and raw_b64.lower().startswith("data:"):
@@ -350,7 +360,7 @@ def upload_product_image(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid base64 image data.",
         )
-    saved_url = save_admin_uploaded_image(payload.filename, raw_bytes)
+    saved_url = save_admin_uploaded_image(payload.filename, raw_bytes, db=db)
     return {"image_url": saved_url}
 
 
@@ -807,9 +817,12 @@ def admin_assistant_stream(
 
     def event_stream():
         # Open a connection inside the streaming generator's own thread cleanly.
+        ensure_local_db(DB_PATH, BUNDLED_DB_PATH)
+        ensure_schema_ready()
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        initial_changes = conn.total_changes
         try:
             for event_name, data in stream_riko_message(
                 conn,
@@ -823,7 +836,10 @@ def admin_assistant_stream(
         except Exception:
             yield f"event: error\ndata: {json.dumps({'detail': 'Could not complete Riko stream. Please try again.'})}\n\n"
         finally:
+            mutated = conn.total_changes > initial_changes
             conn.close()
+            if mutated:
+                publish_local_db(DB_PATH)
 
     return StreamingResponse(
         event_stream(),

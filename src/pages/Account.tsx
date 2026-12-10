@@ -54,17 +54,22 @@ export function Account() {
     void loadOrders(false)
   }, [loadOrders])
 
-  // Refresh silently when returning to this tab so admin status updates appear promptly.
+  // Refresh silently when returning to this tab or placing an order from Rioto chat.
   useEffect(() => {
     function onFocus() {
       if (document.visibilityState === 'visible') {
         void loadOrders(true)
       }
     }
+    function onOrdersUpdated() {
+      void loadOrders(true)
+    }
     window.addEventListener('focus', onFocus)
+    window.addEventListener('techworld:orders-updated', onOrdersUpdated)
     document.addEventListener('visibilitychange', onFocus)
     return () => {
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('techworld:orders-updated', onOrdersUpdated)
       document.removeEventListener('visibilitychange', onFocus)
     }
   }, [loadOrders])

@@ -15,6 +15,7 @@ import json
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import Response
 
 from app.database import get_db
 
@@ -172,3 +173,24 @@ def list_brands(db: sqlite3.Connection = Depends(get_db)):
         "SELECT DISTINCT brand FROM products WHERE archived = 0 ORDER BY brand ASC"
     ).fetchall()
     return [row["brand"] for row in rows]
+
+
+@router.get("/media/{asset_id}")
+def get_media_asset(asset_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Serve an uploaded product image stored in SQLite media storage."""
+
+    row = db.execute(
+        "SELECT content_type, data FROM media_assets WHERE id = ?",
+        (asset_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not found.")
+
+    return Response(
+        content=bytes(row["data"]),
+        media_type=row["content_type"],
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
