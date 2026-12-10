@@ -26,11 +26,12 @@ from typing import Any, Callable, Iterator
 import httpx
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-DEFAULT_ROUTINE_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+DEFAULT_ROUTINE_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview")
 DEFAULT_COMPLEX_MODELS = (
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
     "gemini-3.6-flash",
     "gemini-4-hydrogen",
 )
@@ -40,6 +41,7 @@ DEFAULT_VOICE_MODELS = (
     "gemini-transcribe-1",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
 )
 
 REQUEST_TIMEOUT_MS = 28_000
@@ -85,6 +87,13 @@ MODEL_SPECS: dict[str, dict[str, Any]] = {
         "rpd": 20,
         "supports_tools": True,
     },
+    "gemini-3-flash-preview": {
+        "tier": "complex",
+        "rpm": 5,
+        "tpm": 250_000,
+        "rpd": 20,
+        "supports_tools": True,
+    },
     "gemini-3.5-transcribe": {
         "tier": "transcribe",
         "rpm": 3,
@@ -119,7 +128,7 @@ EXCLUDED_VOICE_SUBSTRINGS = (
 # Models/families excluded from the general text-chat and tool-calling pool:
 # - non-text capabilities (image generation, TTS, transcription, live audio, embeddings, robotics)
 # - Gemma / decision / research / internal preview models
-# - verified deprecated or broken endpoints (e.g. gemini-2.5-flash-lite 404, gemini-3-flash-preview tool fail)
+# - verified deprecated or retired endpoints (e.g. gemini-2.5-flash-lite 404)
 EXCLUDED_TEXT_SUBSTRINGS = (
     "image",
     "imagen",
@@ -137,7 +146,6 @@ EXCLUDED_TEXT_SUBSTRINGS = (
 )
 EXCLUDED_TEXT_MODELS = {
     "gemini-2.5-flash-lite",
-    "gemini-3-flash-preview",
 }
 
 RETRYABLE_ERROR_CATEGORIES = {
