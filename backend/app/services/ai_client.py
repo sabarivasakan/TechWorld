@@ -28,11 +28,11 @@ import httpx
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_ROUTINE_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 DEFAULT_COMPLEX_MODELS = (
-    "gemini-3.6-flash",
-    "gemini-4-hydrogen",
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-4-hydrogen",
 )
 DEFAULT_TRANSCRIBE_MODEL = "gemini-3.5-transcribe"
 DEFAULT_VOICE_MODELS = (
@@ -42,7 +42,8 @@ DEFAULT_VOICE_MODELS = (
     "gemini-3.1-flash-lite",
 )
 
-REQUEST_TIMEOUT_MS = 12_000
+REQUEST_TIMEOUT_MS = 28_000
+STREAM_TIMEOUT_MS = 45_000
 MAX_HISTORY_TURNS = 8
 
 # Account-specific snapshot limits used ONLY as local pacing estimates.
@@ -466,12 +467,13 @@ def _history_to_contents(history: list[dict[str, str]] | None, user_prompt: str)
     return contents
 
 
-def _extract_visible_text(response: Any) -> str:
+def _extract_visible_text(response: Any, *, strip: bool = True) -> str:
     """Extract non-thought text parts cleanly without triggering SDK non-text warnings."""
 
     candidates = getattr(response, "candidates", None) or []
     if not candidates:
-        return (getattr(response, "text", None) or "").strip()
+        raw = getattr(response, "text", None) or ""
+        return raw.strip() if strip else raw
     content = getattr(candidates[0], "content", None)
     parts = getattr(content, "parts", None) or []
     chunks = [
@@ -479,7 +481,110 @@ def _extract_visible_text(response: Any) -> str:
         for part in parts
         if getattr(part, "text", None) and not getattr(part, "thought", False)
     ]
-    return "\n".join(chunks).strip()
+    joined = "\n".join(chunks)
+    return joined.strip() if strip else joined
+
+
+def _finish_reason_name(candidate: Any) -> str:
+    """Return normalized uppercase finish_reason label for a response candidate."""
+
+    reason = getattr(candidate, "finish_reason", None)
+    if reason is None:
+        return ""
+    name = getattr(reason, "name", None)
+    return str(name or reason).upper()
+
+
+def _trim_continuation_overlap(already_text: str, extra_text: str) -> str:
+    """Remove duplicated overlap if a continuation repeats trailing characters of partial text."""
+
+    if not already_text or not extra_text:
+        return extra_text
+    cleaned = extra_text
+    max_probe = min(48, len(already_text), len(cleaned))
+    for k in range(max_probe, 2, -1):
+        if already_text.endswith(cleaned[:k]):
+            cleaned = cleaned[k:]
+            break
+    if (
+        cleaned
+        and not already_text[-1].isspace()
+        and not cleaned[0].isspace()
+        and already_text[-1] in ".!?:;"
+        and cleaned[0].isalnum()
+    ):
+        cleaned = " " + cleaned
+    return cleaned
+
+
+def _continue_truncated_response(
+    *,
+    client: Any,
+    types: Any,
+    base_turn_contents: list[Any],
+    partial_text: str,
+    model_candidates: list[str],
+    system_instruction: str,
+    temperature: float,
+    task_tier: str,
+) -> tuple[bool, str, str]:
+    """
+    Recover from mid-stream interruption or MAX_TOKENS truncation without re-running tools.
+
+    `base_turn_contents` already includes any tool invocations and returned SQLite/API
+    facts from the interrupted turn, so continuation stays grounded and mutation-safe.
+    """
+
+    if not model_candidates or not partial_text.strip():
+        return False, "", ""
+
+    continuation_contents = [
+        *base_turn_contents,
+        types.Content(role="model", parts=[types.Part.from_text(text=partial_text)]),
+        types.Content(
+            role="user",
+            parts=[
+                types.Part.from_text(
+                    text=(
+                        "Your previous reply stopped mid-sentence right at the end of that message. "
+                        "Continue directly from that exact point until the response is complete. "
+                        "Output ONLY the remaining continuation text (do not repeat text already sent) "
+                        "and use only the store data already retrieved above."
+                    )
+                )
+            ],
+        ),
+    ]
+
+    for cont_model in model_candidates:
+        _QUOTA_TRACKER.record_attempt(cont_model, approx_tokens=450)
+        try:
+            resp = client.models.generate_content(
+                model=cont_model,
+                contents=continuation_contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=temperature,
+                ),
+            )
+            extra = _extract_visible_text(resp, strip=False)
+            if not extra or not extra.strip():
+                _log_router_event(cont_model, "continuation_empty", task_tier)
+                continue
+            extra = _trim_continuation_overlap(partial_text, extra.rstrip())
+            _log_router_event(cont_model, "continuation_ok", task_tier)
+            return True, extra, cont_model
+        except Exception as exc:
+            cat = _classify_exception(exc)
+            _log_router_event(cont_model, f"continuation_{cat}", task_tier)
+            if cat in ("auth_error", "invalid_request"):
+                return False, "", cont_model
+            if cat in RETRYABLE_ERROR_CATEGORIES:
+                _QUOTA_TRACKER.mark_cooldown(cont_model, cat)
+                continue
+            return False, "", cont_model
+
+    return False, "", ""
 
 
 def run_gemini_text(
@@ -739,7 +844,7 @@ def stream_gemini_with_tools(
     try:
         from google.genai import types
 
-        client = _new_client(api_key)
+        client = _new_client(api_key, timeout_ms=STREAM_TIMEOUT_MS)
         base_contents = _history_to_contents(history, user_prompt)
         tool_callables = list(tools.values())
         afc_disabled = types.AutomaticFunctionCallingConfig(disable=True)
@@ -762,9 +867,11 @@ def stream_gemini_with_tools(
         contents = list(base_contents)
 
         try:
+            finished_with_text = False
             for _ in range(max_tool_steps):
                 turn_parts: list[Any] = []
                 turn_calls: list[Any] = []
+                last_finish_reason = ""
 
                 for chunk in client.models.generate_content_stream(
                     model=model_id,
@@ -779,6 +886,9 @@ def stream_gemini_with_tools(
                     cands = getattr(chunk, "candidates", None) or []
                     if not cands:
                         continue
+                    fr = _finish_reason_name(cands[0])
+                    if fr:
+                        last_finish_reason = fr
                     cand_content = getattr(cands[0], "content", None)
                     parts = getattr(cand_content, "parts", None) or []
                     for part in parts:
@@ -794,12 +904,33 @@ def stream_gemini_with_tools(
                             turn_parts.append(part)
 
                 if not turn_calls:
-                    full_text = "".join(streamed_chunks).strip()
+                    partial_text = "".join(streamed_chunks)
+                    full_text = partial_text.strip()
+                    used_model = model_id
+                    if full_text and "MAX_TOKENS" in last_finish_reason and not exec_state["mutating_action_executed"]:
+                        cont_pool = [model_id, *[m for m in candidates if m != model_id]]
+                        cont_ok, extra, cont_model = _continue_truncated_response(
+                            client=client,
+                            types=types,
+                            base_turn_contents=contents,
+                            partial_text=partial_text,
+                            model_candidates=cont_pool,
+                            system_instruction=system_instruction,
+                            temperature=temperature,
+                            task_tier=task_tier,
+                        )
+                        if cont_ok and extra:
+                            streamed_chunks.append(extra)
+                            yield {"type": "delta", "text": extra}
+                            full_text = "".join(streamed_chunks).strip()
+                            used_model = cont_model or model_id
+
                     if full_text:
                         yield {
                             "type": "done",
-                            "result": AiResult(ok=True, text=full_text, mode="gemini", model_used=model_id),
+                            "result": AiResult(ok=True, text=full_text, mode="gemini", model_used=used_model),
                         }
+                        finished_with_text = True
                         return
                     last_category = "empty_response"
                     _log_router_event(model_id, "empty_response", task_tier)
@@ -828,18 +959,81 @@ def stream_gemini_with_tools(
                     )
 
                 contents.append(types.Content(role="user", parts=result_parts))
+
+            # If max_tool_steps were exhausted cleanly via tool calls without a text turn,
+            # synthesize one final tool-free response from the fetched tool outputs.
+            if not finished_with_text and not streamed_chunks and len(contents) > len(base_contents):
+                summary_resp = client.models.generate_content(
+                    model=model_id,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                    ),
+                )
+                summary_text = _extract_visible_text(summary_resp)
+                if summary_text:
+                    streamed_chunks.append(summary_text)
+                    yield {"type": "delta", "text": summary_text}
+                    yield {
+                        "type": "done",
+                        "result": AiResult(ok=True, text=summary_text, mode="gemini", model_used=model_id),
+                    }
+                    return
         except Exception as exc:
             category = _classify_exception(exc)
             last_category = category
             _log_router_event(model_id, category, task_tier)
+            if category in RETRYABLE_ERROR_CATEGORIES:
+                _QUOTA_TRACKER.mark_cooldown(model_id, category)
 
-            if exec_state["mutating_action_executed"] or streamed_chunks:
+            if streamed_chunks:
+                partial_text = "".join(streamed_chunks)
+                if not exec_state["mutating_action_executed"] and category in RETRYABLE_ERROR_CATEGORIES:
+                    remaining_models = [m for m in candidates if m != model_id]
+                    cont_ok, extra, cont_model = _continue_truncated_response(
+                        client=client,
+                        types=types,
+                        base_turn_contents=contents,
+                        partial_text=partial_text,
+                        model_candidates=remaining_models,
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                        task_tier=task_tier,
+                    )
+                    if cont_ok and extra:
+                        streamed_chunks.append(extra)
+                        yield {"type": "delta", "text": extra}
+                        yield {
+                            "type": "done",
+                            "result": AiResult(
+                                ok=True,
+                                text="".join(streamed_chunks).strip(),
+                                mode="gemini",
+                                model_used=cont_model or model_id,
+                            ),
+                        }
+                        return
+
                 yield {
                     "type": "done",
                     "result": AiResult(
-                        ok=bool(streamed_chunks),
-                        text="".join(streamed_chunks).strip(),
-                        mode="gemini" if streamed_chunks else "partial_tool_error",
+                        ok=False,
+                        text=partial_text.strip(),
+                        mode="partial_tool_error" if exec_state["mutating_action_executed"] else "interrupted_stream",
+                        reason=category,
+                        model_used=model_id,
+                    ),
+                }
+                return
+
+            if exec_state["mutating_action_executed"]:
+                yield {
+                    "type": "done",
+                    "result": AiResult(
+                        ok=False,
+                        text="",
+                        mode="partial_tool_error",
                         reason=category,
                         model_used=model_id,
                     ),
@@ -853,7 +1047,6 @@ def stream_gemini_with_tools(
                 }
                 return
             if category in RETRYABLE_ERROR_CATEGORIES:
-                _QUOTA_TRACKER.mark_cooldown(model_id, category)
                 continue
             yield {
                 "type": "done",
@@ -915,7 +1108,10 @@ def transcribe_audio_with_gemini(
 
     prompt = (
         (
-            "Transcribe the spoken administrator voice command cleanly into plain text. "
+            "Transcribe the spoken TechWorld store administrator command or business question cleanly into plain text. "
+            "Preserve store operations and hardware terms accurately (for example: TechWorld, Riko, restock, "
+            "best-selling, visitors, customer attention, revenue, inventory, stock, catalogue, orders, INR, TW- orders, "
+            "MacBook, Zenbook, ThinkPad, Nitro, XPS, RTX, SSD, OLED). "
             "Return only the exact spoken words with basic punctuation and no commentary. "
             "If there is no intelligible speech, return an empty response."
         )

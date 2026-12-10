@@ -365,10 +365,10 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     mountedRef.current = true
-    if (getSpeechRecognitionCtor()) {
-      setVoiceEngine('speech')
-    } else if (canRecordAudio()) {
+    if (canRecordAudio()) {
       setVoiceEngine('recorder')
+    } else if (getSpeechRecognitionCtor()) {
+      setVoiceEngine('speech')
     } else {
       setVoiceEngine('none')
     }
@@ -504,9 +504,9 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
         }
       }
 
-      recorder.start()
+      recorder.start(250)
       setVoiceStatus('listening')
-      setVoiceMessage('Recording short command… Click Stop to convert to text (only sent when you click Stop).')
+      setVoiceMessage('Listening… tap Stop when done to convert speech with Gemini voice AI.')
     } catch (err) {
       if (!mountedRef.current) return
       setVoiceStatus('error')
@@ -522,7 +522,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
     if (voiceStatus === 'transcribing' || pending || confirmingId) return
 
     const Ctor = getSpeechRecognitionCtor()
-    if (!Ctor || speechUnavailableRef.current) {
+    if (canRecordAudio() || !Ctor || speechUnavailableRef.current) {
       void startAudioFallback()
       return
     }

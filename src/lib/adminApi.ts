@@ -312,8 +312,13 @@ export async function streamAssistant(
     }
   }
 
+  buffer += decoder.decode()
   if (buffer.trim()) {
-    dispatchBlock(buffer)
+    try {
+      dispatchBlock(buffer)
+    } catch (trailingErr) {
+      if (!finalResponse) throw trailingErr
+    }
   }
 
   if (!finalResponse) {
