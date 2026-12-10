@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app import database
 from app.main import app
+from app.routers import admin as admin_router
 from app.services import ai_client, riko_assistant
 
 
@@ -215,3 +216,33 @@ def test_admin_stream_requires_admin_auth_and_rejects_unauthenticated():
     with TestClient(app) as client:
         unauth = client.post("/api/admin/assistant/stream", json={"message": "What sells most?", "history": []})
         assert unauth.status_code == 401
+
+
+def test_admin_stream_endpoint_closes_sqlite_cleanly_across_threads(monkeypatch, tmp_path):
+    """Ensure /api/admin/assistant/stream executes without SQLite same-thread close errors."""
+
+    tmp_db = tmp_path / "stream_test.db"
+    shutil.copy2(database.BUNDLED_DB_PATH, tmp_db)
+    monkeypatch.setattr(database, "DB_PATH", tmp_db)
+    monkeypatch.setattr(admin_router, "DB_PATH", tmp_db)
+    monkeypatch.setattr(admin_router, "ADMIN_USERNAME", "unit-admin")
+    monkeypatch.setattr(admin_router, "ADMIN_PASSWORD", "unit-secret")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    with TestClient(app) as client:
+        login = client.post("/api/admin/login", json={"username": "unit-admin", "password": "unit-secret"})
+        assert login.status_code == 200
+        token = login.json()["token"]
+
+        with client.stream(
+            "POST",
+            "/api/admin/assistant/stream",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"message": "What products sell most and need restock?", "history": []},
+        ) as resp:
+            assert resp.status_code == 200
+            raw = resp.read().decode("utf-8")
+
+    assert "event: done" in raw
+    assert "Top Selling Products" in raw
+

@@ -794,13 +794,15 @@ def admin_assistant_stream(
     admin_session_id = admin["session_id"]
 
     def event_stream():
-        # Open a connection inside the streaming generator's own thread cleanly.
+        # Starlette's StreamingResponse advances sync generators on AnyIO worker
+        # threads, so check_same_thread must be False just like get_db().
         ensure_local_db(DB_PATH, BUNDLED_DB_PATH)
         ensure_schema_ready()
-        conn = sqlite3.connect(DB_PATH)
+        conn = sqlite3.connect(DB_PATH, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         initial_changes = conn.total_changes
+        mutated = False
         try:
             for event_name, data in stream_riko_message(
                 conn,
@@ -814,8 +816,10 @@ def admin_assistant_stream(
         except Exception:
             yield f"event: error\ndata: {json.dumps({'detail': 'Could not complete Riko stream. Please try again.'})}\n\n"
         finally:
-            mutated = conn.total_changes > initial_changes
-            conn.close()
+            try:
+                mutated = conn.total_changes > initial_changes
+            finally:
+                conn.close()
             if mutated:
                 publish_local_db(DB_PATH)
 
