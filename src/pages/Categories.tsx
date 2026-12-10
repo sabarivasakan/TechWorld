@@ -2,18 +2,21 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { categories, categoryCount } from '../data/products'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { assetUrl } from '../lib/format'
 import { Breadcrumbs } from '../components/ui/Breadcrumbs'
 import { Button } from '../components/ui/Button'
 
 const order = [
   'laptops',
   'gaming-laptops',
+  'desktops',
   'monitors',
   'keyboards',
   'mice',
   'headphones',
   'storage',
   'accessories',
+  'gadgets',
 ]
 
 export function Categories() {
@@ -26,11 +29,11 @@ export function Categories() {
         <div className="page-head">
           <div>
             <p className="eyebrow">Categories</p>
-            <h1>Eight ways into the catalogue.</h1>
+            <h1>Ten ways into the catalogue.</h1>
           </div>
           <p className="lede">
-            Browse hardware by category across laptops, gaming equipment, desktop displays and
-            accessories. Select any group to open the filtered catalogue.
+            Browse hardware across laptops, desktops, gaming equipment, mice, laptop accessories,
+            displays and technical gadgets. Select any group to open the filtered catalogue.
           </p>
         </div>
 
@@ -45,11 +48,11 @@ export function Categories() {
                 to={`/shop?category=${category.id}`}
               >
                 <img
-                  src={category.image.src}
+                  src={assetUrl(category.image.src)}
                   alt={category.image.alt}
                   width={900}
                   height={675}
-                  loading={index < 2 ? 'eager' : 'lazy'}
+                  loading={index < 4 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
                 <span className="cat-card__overlay">

@@ -220,7 +220,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addToCart = useCallback(
     (productId: string, quantity = 1) => {
       const product = productByIdMap.get(productId)
-      if (!product || product.stock === 'out-of-stock') return
+      if (!product || product.stock === 'out-of-stock' || product.priceStatus === 'unavailable' || product.price <= 0) return
       dispatch({ type: 'cart/add', productId, quantity })
       pushToast('cart', `${product.name} added to cart`, `${product.brand} · quantity ${quantity}`)
     },
@@ -277,7 +277,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const moveWishlistToCart = useCallback(
     (productId: string) => {
       const product = productByIdMap.get(productId)
-      if (!product || product.stock === 'out-of-stock') return
+      if (!product || product.stock === 'out-of-stock' || product.priceStatus === 'unavailable' || product.price <= 0) return
       dispatch({ type: 'cart/add', productId, quantity: 1 })
       dispatch({ type: 'wishlist/remove', productId })
       pushToast('cart', `${product.name} moved to cart`, 'Added to your cart and removed from wishlist.')

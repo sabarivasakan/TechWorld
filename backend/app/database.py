@@ -124,9 +124,10 @@ CREATE TABLE IF NOT EXISTS products (
     description TEXT NOT NULL,
     specs_json  TEXT NOT NULL,
     images_json TEXT NOT NULL,
-    featured    INTEGER NOT NULL DEFAULT 0,
-    archived    INTEGER NOT NULL DEFAULT 0,
-    released_at TEXT
+    featured      INTEGER NOT NULL DEFAULT 0,
+    archived      INTEGER NOT NULL DEFAULT 0,
+    released_at   TEXT,
+    metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_category ON products (category);
@@ -298,6 +299,7 @@ def _add_missing_columns(connection: sqlite3.Connection) -> None:
         "products": {
             "archived": "INTEGER NOT NULL DEFAULT 0",
             "stock_qty": "INTEGER NOT NULL DEFAULT 10",
+            "metadata_json": "TEXT NOT NULL DEFAULT '{}'",
         },
         "orders": {
             "accepted_at": "TEXT",
@@ -552,8 +554,8 @@ def _load_seed_products() -> list[dict]:
 # created. Delete backend/data/techworld.db to start completely empty.
 
 DEMO_USERS = [
-    ("Demo Customer", "demo@techworld.dev", "demo1234"),
-    ("Maya Chen", "maya@techworld.dev", "demo1234"),
+    ("Arjun Patel", "arjun@techworld.in", "techworld123"),
+    ("Maya Chen", "maya@techworld.in", "techworld123"),
 ]
 
 # (customer index, days ago, product ids, quantities, status)

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { siteImages } from '../data/images'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { assetUrl } from '../lib/format'
 import { useAuth } from '../store/AuthProvider'
 import { useStore } from '../store/StoreProvider'
 import { Breadcrumbs } from '../components/ui/Breadcrumbs'
@@ -130,7 +131,7 @@ export function Login() {
 
         <div className="auth-shell">
           <aside className="auth-media">
-            <img src={siteImages.hero.src} alt="" width={1600} height={1067} />
+            <img src={assetUrl(siteImages.hero.src)} alt="" width={1600} height={1067} />
             <div className="auth-media__content">
               <BrandLogo className="auth-media__mark" />
               <p className="eyebrow">TechWorld Account</p>
@@ -313,8 +314,7 @@ export function Login() {
             </div>
 
             <p className="auth-note">
-              This is a learning demo. Your name, email and order history are stored in the local
-              SQLite database. Passwords are hashed, never saved as plain text.
+              Your name, email, and order history are stored securely with salted password hashing.
             </p>
           </section>
         </div>

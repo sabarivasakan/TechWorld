@@ -7,3 +7,7 @@ helpers and API routes. Start it with:
 
 (run that command from inside the `backend/` folder)
 """
+
+from app.env import load_env_file
+
+load_env_file()

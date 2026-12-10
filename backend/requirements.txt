@@ -3,3 +3,9 @@
 fastapi>=0.115,<1.0
 uvicorn>=0.30,<1.0
 google-genai>=1.0,<4.0
+
+# Local vector database for the RAG knowledge base.
+chromadb>=0.5,<2.0
+
+# Test runner for backend/tests (no network calls are made there).
+pytest>=8,<9

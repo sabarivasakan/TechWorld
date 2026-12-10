@@ -84,12 +84,14 @@ It has its own session (`adm-…`), separate from customer logins, and covers:
   fulfillment controls (**Accepted → Shipped → Out for delivery → Delivered**
   plus optional demo arrival estimate).
 - **Comments** — read and delete comments, including the browser session id.
-- **Recommendations rail** — dummy placeholder recommendations ready for future
-  low-stock and out-of-stock alerts (not live AI analysis).
-- **Riko (Admin Assistant)** — a dedicated admin-only chat panel with its own
-  Riko emblem that answers questions about the catalogue, stock quantities,
-  daily sales reports, financial goal progress, orders, and customer feedback,
-  and stages validated product additions/updates with confirmation.
+- **Recommendations rail** — store-rule inventory & sales insights (`GET /api/admin/suggestions`).
+- **Riko (Admin Assistant)** — a dedicated admin-only voice-enabled operations
+  workspace (`POST /api/admin/assistant`, `POST /api/admin/assistant/confirm`)
+  that checks stock, daily sales reports, financial goal progress, and customer
+  feedback, extracts verified specifications from admin-provided product URLs
+  (`source_url`, SKU/MPN, specs, and missing fields), supports browser voice
+  dictation with `gemini-3.5-transcribe` fallback (`POST /api/admin/transcribe-audio`),
+  and requires explicit confirmation before applying any change.
 
 The console is API-driven. Set `VITE_ADMIN_API_URL` to point it at a cloud API;
 when it is empty it uses the local FastAPI backend. The local assistant uses
@@ -120,6 +122,25 @@ Orders, fulfillment progress timelines, arrival estimates, and sales charts use
 local demonstration records only. There is no payment provider or live carrier
 tracking connected to this project.
 
-The catalogue contains 48 sample products, including laptops across multiple
-brands and an expanded accessories range. Prices are illustrative Indian rupee
-amounts for this demo, not current retail offers.
+The catalogue contains 72 items across 10 categories (28 laptop/gaming SKUs across Apple, ASUS,
+Lenovo, Dell, HP, Acer, MSI, Samsung, Microsoft, and LG, plus monitors and desk
+gear) audited against official Indian manufacturer stores, Flipkart, and
+Reliance Digital on December 9, 2026 across 72 hardware items (spanning 4 paginated `/shop` pages of 18 products each across laptops, gaming laptops, desktops, monitors, keyboards, mice, headphones, storage, laptop accessories, and technical gadgets). Models unavailable direct in India
+(such as Razer Blade 14) or sold via dealers/indicative listings are disclosed
+transparently alongside official product links, documentation specs (`docsUrl`), local baseline JPEG images (`/products/*.jpg`), and editorial summaries rather than
+fabricated buyer reviews. Note that TechWorld remains a student internship
+demonstration storefront with local SQLite sandbox data—no real retail orders,
+payment processing, courier shipping, or warranties are fulfilled.
+
+### Storefront updates
+
+- **Primary navigation**: Direct 4-link header (`Home`, `Shop`, `About`, `Contact`) with zero hover dropdown popups and tap-based mobile navigation.
+- **Catalogue schema & migration**: `backend/app/india_catalog.py` applies idempotent catalog upgrades (`india_catalog_v2_72`) adding `metadata_json` (`priceStatus`, `verifiedDate`, `sourceUrl`, `docsUrl`, `insight`) across all 72 official products while preserving existing orders and removing early placeholder assets.
+- **Local cross-browser image setup**: All 72 product photos and hero images are downloaded locally as standard 8-bit baseline sRGB JPEGs under `public/products/*.jpg` and `public/media/hero-showcase.jpg`, resolved via `assetUrl()` (`import.meta.env.BASE_URL`) with explicit container sizing rules to prevent Safari/WebKit or subpath rendering failures.
+- **Customer chatbot (Rioto)**: Connects via `POST /api/user/chat` and `/api/user/chat/context`, asks a concise purpose-first clarifying question on broad category requests (such as distinguishing everyday vs. gaming mice), keeps replies sharp and well-punctuated with crisp paragraph breaks, strips raw Markdown/JSON markers in `src/components/ui/Chatbot.tsx`, and displays matched products as visual cards with INR pricing and product links.
+- **Demo product reviews**: `backend/app/product_reviews.py` seeds 5 to 8 product-specific demo reviews per SKU grounded in official specs and tradeoffs (`comments` table), clearly labeled in `ProductComments.tsx` as sample demo reviews alongside signed-in session notes.
+- **RAG knowledge base**: `backend/app/services/rag/` indexes the catalogue, demo reviews, project docs and `backend/data/knowledge/store_faq.md` into a local ChromaDB collection using Gemini Embedding 2 (`gemini-embedding-2`, falling back to `gemini-embedding-001`). Build it with `cd backend && python ingest_rag.py --rebuild`, then query `GET /api/rag/status`, `POST /api/rag/search` or `POST /api/rag/ask` for answers with citations.
+- **Admin AI (Riko) product workflow, model routing, and voice dictation**:
+  - `backend/app/services/ai_client.py` configures separate `GEMINI_ROUTINE_MODELS` (default `gemini-3.5-flash-lite,gemini-3.1-flash-lite`) and `GEMINI_COMPLEX_MODELS` (`gemini-3.6-flash,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite`) pools, excluding non-text/deprecated endpoints and switching at most once per model per request without duplicating tool proposals.
+  - `ProductCreateRequest` and `ProductUpdateRequest` accept structured `specs`, `sku_mpn`, `source_url`, `verified_date`, `missing_fields`, and manual `image_url` (`POST /api/admin/upload-image` converts uploaded files locally to `public/products/*.jpg`; automated remote image downloading/scraping is disabled). Riko reads admin-supplied URLs via `backend/app/services/source_fetch.py` with SSRF blocking on DNS and redirect hops, 1.5 MB / 10s caps, and explicit unknown-field disclosure.
+  - `src/components/admin/AdminChat.tsx` includes a voice-first **Speak** button using browser Web Speech Recognition (plus an admin-protected `gemini-3.5-transcribe` fallback endpoint at `POST /api/admin/transcribe-audio` respecting 3 RPM / 10K TPM / 25 RPD estimates), putting transcripts into the composer without skipping Riko's confirmation gate.

@@ -1,37 +1,257 @@
 """
-ai_client.py — shared Gemini integration for TechWorld chatbots.
+ai_client.py — configurable Gemini model router, quota-aware fallback, and transcription client.
 
-Reads GEMINI_API_KEY (or GOOGLE_API_KEY) from environment variables only.
-Never hardcodes credentials and always handles timeouts or service failures
-gracefully so callers can fall back cleanly without leaking internals.
+All requests read credentials from environment variables (`GEMINI_API_KEY` or
+`GOOGLE_API_KEY`) and never hardcode keys or log private payloads.
+
+Model pools are backend-configurable via environment variables:
+    GEMINI_ROUTINE_MODELS     (default: "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
+    GEMINI_COMPLEX_MODELS     (default: "gemini-3.6-flash,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite")
+    GEMINI_MODEL              (optional override prepended to the routine pool if approved)
+    GEMINI_TRANSCRIBE_MODEL   (default: "gemini-3.5-transcribe")
 """
 
+from __future__ import annotations
+
 import os
+import threading
+import time
+from collections import deque
 from dataclasses import dataclass
-from typing import Any, Callable
+from datetime import datetime, timezone
+from typing import Any, Callable, Iterator
 
-from google import genai
-from google.genai import types
+import httpx
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
-REQUEST_TIMEOUT_MS = 20_000
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_ROUTINE_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+DEFAULT_COMPLEX_MODELS = (
+    "gemini-3.6-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+)
+DEFAULT_TRANSCRIBE_MODEL = "gemini-3.5-transcribe"
+
+REQUEST_TIMEOUT_MS = 12_000
+MAX_HISTORY_TURNS = 8
+
+# Account-specific snapshot limits used ONLY as local pacing estimates.
+# Other clients may consume project quota simultaneously, so live API errors
+# always trigger an immediate single-pass fallback + temporary cooldown.
+MODEL_SPECS: dict[str, dict[str, Any]] = {
+    "gemini-3.5-flash-lite": {
+        "tier": "routine",
+        "rpm": 15,
+        "tpm": 250_000,
+        "rpd": 500,
+        "supports_tools": True,
+    },
+    "gemini-3.1-flash-lite": {
+        "tier": "routine",
+        "rpm": 15,
+        "tpm": 250_000,
+        "rpd": 500,
+        "supports_tools": True,
+    },
+    "gemini-3.8-flash": {
+        "tier": "complex",
+        "rpm": 5,
+        "tpm": 250_000,
+        "rpd": 20,
+        "supports_tools": True,
+    },
+    "gemini-3.6-flash": {
+        "tier": "complex",
+        "rpm": 5,
+        "tpm": 250_000,
+        "rpd": 20,
+        "supports_tools": True,
+    },
+    "gemini-4-hydrogen": {
+        "tier": "complex",
+        "rpm": 5,
+        "tpm": 250_000,
+        "rpd": 20,
+        "supports_tools": True,
+    },
+    "gemini-3.5-transcribe": {
+        "tier": "transcribe",
+        "rpm": 3,
+        "tpm": 10_000,
+        "rpd": 25,
+        "supports_tools": False,
+    },
+}
+
+# Models/families excluded from the general text-chat and tool-calling pool:
+# - non-text capabilities (image generation, TTS, transcription, live audio, embeddings, robotics)
+# - Gemma / decision / research / internal preview models
+# - verified deprecated or broken endpoints (e.g. gemini-2.5-flash-lite 404, gemini-3-flash-preview tool fail)
+EXCLUDED_TEXT_SUBSTRINGS = (
+    "image",
+    "imagen",
+    "nano-banana",
+    "-tts",
+    "transcribe",
+    "-live",
+    "native-audio",
+    "embedding",
+    "robotics",
+    "gemma",
+    "deep-research",
+    "antigravity",
+    "computer-use",
+)
+EXCLUDED_TEXT_MODELS = {
+    "gemini-2.5-flash-lite",
+    "gemini-3-flash-preview",
+}
+
+RETRYABLE_ERROR_CATEGORIES = {
+    "quota_exhausted",
+    "timeout",
+    "model_unavailable",
+    "service_unavailable",
+}
 
 
 @dataclass
 class AiResult:
-    """Outcome of an AI generation attempt."""
-
     ok: bool
-    text: str | None
-    mode: str  # "gemini" | "unconfigured" | "timeout" | "unavailable"
-    reason: str | None = None
+    text: str
+    mode: str  # "gemini" | "unconfigured" | "quota_exhausted" | "timeout" | "auth_error" | "invalid_request" | "unavailable" | "partial_tool_error"
+    reason: str = ""
+    model_used: str = ""
+
+
+class _LocalQuotaTracker:
+    """Thread-safe best-effort quota pressure and error-cooldown tracker."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._rpm_events: dict[str, deque[tuple[float, int]]] = {}
+        self._rpd_day: str = ""
+        self._rpd_counts: dict[str, int] = {}
+        self._cooldown_until: dict[str, float] = {}
+
+    def _roll_day_locked(self) -> None:
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if today != self._rpd_day:
+            self._rpd_day = today
+            self._rpd_counts.clear()
+
+    def _prune_rpm_locked(self, model_id: str, now_mono: float) -> deque[tuple[float, int]]:
+        q = self._rpm_events.setdefault(model_id, deque())
+        cutoff = now_mono - 60.0
+        while q and q[0][0] < cutoff:
+            q.popleft()
+        return q
+
+    def record_attempt(self, model_id: str, approx_tokens: int = 800) -> None:
+        now_mono = time.monotonic()
+        with self._lock:
+            self._roll_day_locked()
+            q = self._prune_rpm_locked(model_id, now_mono)
+            q.append((now_mono, max(1, approx_tokens)))
+            self._rpd_counts[model_id] = self._rpd_counts.get(model_id, 0) + 1
+
+    def mark_cooldown(self, model_id: str, category: str) -> None:
+        duration = {
+            "quota_exhausted": 60.0,
+            "service_unavailable": 45.0,
+            "timeout": 45.0,
+            "model_unavailable": 600.0,
+        }.get(category, 30.0)
+        until = time.monotonic() + duration
+        with self._lock:
+            prev = self._cooldown_until.get(model_id, 0.0)
+            self._cooldown_until[model_id] = max(prev, until)
+
+    def pressure_score(self, model_id: str) -> tuple[int, float]:
+        """
+        Return (bucket, ratio) for candidate ordering:
+          0 = healthy & under threshold
+          1 = approaching local quota pressure (>= 80% RPM or TPM or RPD)
+          2 = in active cooldown after recent error
+          3 = locally reached 100% of conservative estimate
+        """
+
+        spec = MODEL_SPECS.get(model_id, {"rpm": 10, "tpm": 200_000, "rpd": 100})
+        now_mono = time.monotonic()
+        with self._lock:
+            self._roll_day_locked()
+            q = self._prune_rpm_locked(model_id, now_mono)
+            rpm_used = len(q)
+            tpm_used = sum(tok for _, tok in q)
+            rpd_used = self._rpd_counts.get(model_id, 0)
+            cooldown = self._cooldown_until.get(model_id, 0.0)
+
+        rpm_ratio = rpm_used / max(1, spec["rpm"])
+        tpm_ratio = tpm_used / max(1, spec["tpm"])
+        rpd_ratio = rpd_used / max(1, spec["rpd"])
+        max_ratio = max(rpm_ratio, tpm_ratio, rpd_ratio)
+
+        if max_ratio >= 1.0:
+            return (3, max_ratio)
+        if cooldown > now_mono:
+            return (2, max_ratio)
+        if max_ratio >= 0.80:
+            return (1, max_ratio)
+        return (0, max_ratio)
+
+    def can_attempt_transcribe(self, approx_tokens: int = 1200) -> tuple[bool, str]:
+        spec = MODEL_SPECS[DEFAULT_TRANSCRIBE_MODEL]
+        now_mono = time.monotonic()
+        with self._lock:
+            self._roll_day_locked()
+            q = self._prune_rpm_locked(DEFAULT_TRANSCRIBE_MODEL, now_mono)
+            rpm_used = len(q)
+            tpm_used = sum(tok for _, tok in q)
+            rpd_used = self._rpd_counts.get(DEFAULT_TRANSCRIBE_MODEL, 0)
+            cooldown = self._cooldown_until.get(DEFAULT_TRANSCRIBE_MODEL, 0.0)
+
+        if cooldown > now_mono:
+            return False, "Transcription fallback is cooling down after a rate limit or transient error."
+        if rpd_used >= spec["rpd"]:
+            return False, "Daily conservative transcription quota reached (25 RPD limit)."
+        if rpm_used >= spec["rpm"]:
+            return False, "Per-minute conservative transcription limit reached (3 RPM). Wait a few seconds or type your message."
+        if tpm_used + approx_tokens > spec["tpm"]:
+            return False, "Per-minute conservative transcription token budget reached (10K TPM)."
+        return True, ""
+
+    def snapshot(self) -> dict[str, Any]:
+        now_mono = time.monotonic()
+        with self._lock:
+            self._roll_day_locked()
+            out: dict[str, Any] = {}
+            for model_id, spec in MODEL_SPECS.items():
+                q = self._prune_rpm_locked(model_id, now_mono)
+                cooldown_rem = max(0, round(self._cooldown_until.get(model_id, 0.0) - now_mono))
+                out[model_id] = {
+                    "tier": spec["tier"],
+                    "local_rpm_est": len(q),
+                    "rpm_limit_ref": spec["rpm"],
+                    "local_rpd_est": self._rpd_counts.get(model_id, 0),
+                    "rpd_limit_ref": spec["rpd"],
+                    "cooldown_sec": cooldown_rem,
+                }
+            return out
+
+
+_QUOTA_TRACKER = _LocalQuotaTracker()
 
 
 def get_api_key() -> str | None:
     """Read Gemini API key from environment variables without hardcoding."""
 
-    key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-    return key or None
+    key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
+    cleaned = key.strip()
+    if not cleaned or cleaned in ("your-gemini-api-key", "replace-me", "changeme"):
+        return None
+    return cleaned
 
 
 def is_ai_configured() -> bool:
@@ -40,155 +260,631 @@ def is_ai_configured() -> bool:
     return get_api_key() is not None
 
 
-def get_model_name() -> str:
-    """Return the configured Gemini model name."""
+def _normalize_model_id(raw: str) -> str:
+    cleaned = raw.strip()
+    if cleaned.startswith("models/"):
+        cleaned = cleaned[len("models/"):]
+    return cleaned
 
-    return (os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+
+def is_approved_text_model(model_id: str, require_tools: bool = False) -> bool:
+    """Verify a model ID is an approved, text-capable model for storefront/admin chat."""
+
+    normalized = _normalize_model_id(model_id).lower()
+    if not normalized or normalized in EXCLUDED_TEXT_MODELS:
+        return False
+    if any(bad in normalized for bad in EXCLUDED_TEXT_SUBSTRINGS):
+        return False
+    spec = MODEL_SPECS.get(normalized)
+    if spec is not None:
+        if spec.get("tier") == "transcribe":
+            return False
+        if require_tools and not spec.get("supports_tools", False):
+            return False
+    return True
 
 
-def _build_contents(history: list[dict[str, str]], user_message: str) -> list[types.Content]:
-    """Convert bounded chat history into google-genai Content objects."""
+def _parse_model_list(raw: str | None, defaults: tuple[str, ...], require_tools: bool = False) -> list[str]:
+    items = [_normalize_model_id(item) for item in (raw or "").split(",") if item.strip()]
+    if not items:
+        items = list(defaults)
 
-    contents: list[types.Content] = []
-    for item in history:
-        role = "model" if item.get("role") == "assistant" else "user"
-        text = (item.get("content") or "").strip()
-        if not text:
+    seen: set[str] = set()
+    approved: list[str] = []
+    for item in items:
+        lowered = item.lower()
+        if lowered in seen:
             continue
-        contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
+        if is_approved_text_model(lowered, require_tools=require_tools):
+            seen.add(lowered)
+            approved.append(lowered)
 
-    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=user_message)]))
+    if not approved:
+        for item in defaults:
+            if is_approved_text_model(item, require_tools=require_tools):
+                approved.append(item)
+    return approved
+
+
+def get_model_name() -> str:
+    """Return the configured primary routine model (if approved)."""
+
+    raw = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
+    normalized = _normalize_model_id(raw).lower()
+    if is_approved_text_model(normalized):
+        return normalized
+    return DEFAULT_GEMINI_MODEL
+
+
+def get_candidate_models(task_tier: str = "routine", require_tools: bool = False) -> list[str]:
+    """
+    Build the ordered candidate list for `routine` or `complex` requests,
+    demoting locally pressured or cooled-down models behind healthy alternates.
+    """
+
+    if task_tier == "complex":
+        configured = _parse_model_list(
+            os.getenv("GEMINI_COMPLEX_MODELS"),
+            DEFAULT_COMPLEX_MODELS,
+            require_tools=require_tools,
+        )
+    else:
+        configured = _parse_model_list(
+            os.getenv("GEMINI_ROUTINE_MODELS"),
+            DEFAULT_ROUTINE_MODELS,
+            require_tools=require_tools,
+        )
+        primary = get_model_name()
+        if primary in configured:
+            configured = [primary, *[m for m in configured if m != primary]]
+        elif is_approved_text_model(primary, require_tools=require_tools):
+            configured = [primary, *configured]
+
+    # Sort stably by local pressure bucket (preserving configured priority on ties).
+    scored = sorted(
+        enumerate(configured),
+        key=lambda pair: (_QUOTA_TRACKER.pressure_score(pair[1])[0], pair[0]),
+    )
+    ordered = [model_id for _, model_id in scored]
+
+    # If at least one candidate is NOT exhausted locally (bucket < 3), skip bucket-3 ones.
+    healthy = [m for m in ordered if _QUOTA_TRACKER.pressure_score(m)[0] < 3]
+    return healthy or ordered
+
+
+def _classify_exception(exc: Exception) -> str:
+    """Map SDK/HTTP/socket exceptions into sanitized router error categories."""
+
+    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+        return "timeout"
+
+    code = getattr(exc, "code", None)
+    status_name = str(getattr(exc, "status", "") or "").upper()
+    msg_lower = str(getattr(exc, "message", "") or "").lower()
+
+    if code in (401, 403) or status_name in ("UNAUTHENTICATED", "PERMISSION_DENIED"):
+        return "auth_error"
+    if "api key" in msg_lower and "invalid" in msg_lower:
+        return "auth_error"
+    if code == 400 or status_name == "INVALID_ARGUMENT":
+        return "invalid_request"
+    if code == 429 or status_name == "RESOURCE_EXHAUSTED" or "quota" in msg_lower:
+        return "quota_exhausted"
+    if code == 404 or status_name in ("NOT_FOUND", "UNIMPLEMENTED"):
+        return "model_unavailable"
+    if code in (408, 504) or status_name == "DEADLINE_EXCEEDED" or "deadline" in msg_lower:
+        return "timeout"
+    if code in (500, 502, 503, 529) or status_name in ("UNAVAILABLE", "INTERNAL"):
+        return "service_unavailable"
+    if isinstance(exc, httpx.HTTPError):
+        return "service_unavailable"
+    return "unavailable"
+
+
+def _log_router_event(model_id: str, event: str, tier: str) -> None:
+    """Log only model name, tier, and sanitized error/success category (never keys or user data)."""
+
+    print(f"[ai_router] tier={tier} model={model_id} event={event}")
+
+
+def _new_client(api_key: str, timeout_ms: int = REQUEST_TIMEOUT_MS):
+    from google import genai
+    from google.genai import types
+
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            api_version="v1beta",
+            timeout=timeout_ms,
+            # Disable SDK-internal tenacity retries so our router switches models in 1 hop.
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
+    )
+
+
+def _history_to_contents(history: list[dict[str, str]] | None, user_prompt: str) -> list[Any]:
+    from google.genai import types
+
+    contents: list[Any] = []
+    for item in (history or [])[-MAX_HISTORY_TURNS:]:
+        role = "model" if item.get("role") == "assistant" else "user"
+        text = str(item.get("content") or "").strip()
+        if text:
+            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=text)]))
+    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=user_prompt)]))
     return contents
 
 
-def _classify_ai_error(exc: Exception) -> tuple[str, str]:
-    """Map an exception to a safe mode string and sanitized log note."""
+def _extract_visible_text(response: Any) -> str:
+    """Extract non-thought text parts cleanly without triggering SDK non-text warnings."""
 
-    name = type(exc).__name__.lower()
-    message = str(exc).lower()
-    if "timeout" in name or "timed out" in message or "deadline" in message:
-        return "timeout", "AI service timed out."
-    return "unavailable", "AI service is currently unavailable."
+    candidates = getattr(response, "candidates", None) or []
+    if not candidates:
+        return (getattr(response, "text", None) or "").strip()
+    content = getattr(candidates[0], "content", None)
+    parts = getattr(content, "parts", None) or []
+    chunks = [
+        part.text
+        for part in parts
+        if getattr(part, "text", None) and not getattr(part, "thought", False)
+    ]
+    return "\n".join(chunks).strip()
 
 
 def run_gemini_text(
-    *,
     system_instruction: str,
     user_prompt: str,
     history: list[dict[str, str]] | None = None,
-    temperature: float = 0.3,
-    max_output_tokens: int = 700,
+    temperature: float = 0.35,
+    task_tier: str = "routine",
 ) -> AiResult:
-    """Call Gemini for plain text generation with bounded history and timeout."""
+    """Call an approved Gemini text model with single-pass bounded failover."""
 
     api_key = get_api_key()
     if not api_key:
-        return AiResult(ok=False, text=None, mode="unconfigured", reason="GEMINI_API_KEY not set.")
+        return AiResult(ok=False, text="", mode="unconfigured", reason="GEMINI_API_KEY not set")
 
+    candidates = get_candidate_models(task_tier=task_tier, require_tools=False)
     try:
-        client = genai.Client(
-            api_key=api_key,
-            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
-        )
-        contents = _build_contents(history or [], user_prompt)
-        response = client.models.generate_content(
-            model=get_model_name(),
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=temperature,
-                max_output_tokens=max_output_tokens,
-            ),
-        )
-        text = (response.text or "").strip()
-        if not text:
-            return AiResult(ok=False, text=None, mode="unavailable", reason="Empty AI response.")
-        return AiResult(ok=True, text=text, mode="gemini")
-    except Exception as exc:  # noqa: BLE001 - intentionally isolated external boundary
-        mode, reason = _classify_ai_error(exc)
-        print(f"[ai_client] Gemini text request failed ({type(exc).__name__})")
-        return AiResult(ok=False, text=None, mode=mode, reason=reason)
+        from google.genai import types
 
+        client = _new_client(api_key)
+        contents = _history_to_contents(history, user_prompt)
+    except Exception as exc:
+        _log_router_event(candidates[0] if candidates else DEFAULT_GEMINI_MODEL, type(exc).__name__, task_tier)
+        return AiResult(ok=False, text="", mode="unavailable", reason=type(exc).__name__)
 
-def run_gemini_with_tools(
-    *,
-    system_instruction: str,
-    user_prompt: str,
-    tools: dict[str, Callable[..., dict[str, Any]]],
-    history: list[dict[str, str]] | None = None,
-    temperature: float = 0.2,
-    max_rounds: int = 4,
-    max_output_tokens: int = 850,
-) -> AiResult:
-    """
-    Run Gemini with an explicit Python-owned tool loop.
+    last_category = "unavailable"
+    attempted: set[str] = set()
 
-    Only callables listed in `tools` can be invoked. Each tool returns a plain
-    dictionary. Never allows arbitrary SQL or unvalidated actions.
-    """
+    for model_id in candidates:
+        if model_id in attempted:
+            continue
+        attempted.add(model_id)
+        _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=max(400, len(user_prompt) // 3))
 
-    api_key = get_api_key()
-    if not api_key:
-        return AiResult(ok=False, text=None, mode="unconfigured", reason="GEMINI_API_KEY not set.")
-
-    try:
-        client = genai.Client(
-            api_key=api_key,
-            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
-        )
-        contents = _build_contents(history or [], user_prompt)
-        tool_callables = list(tools.values())
-
-        for _ in range(max_rounds):
+        try:
             response = client.models.generate_content(
-                model=get_model_name(),
+                model=model_id,
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
                     temperature=temperature,
-                    max_output_tokens=max_output_tokens,
-                    tools=tool_callables,
-                    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                 ),
             )
+            text = _extract_visible_text(response)
+            if text:
+                return AiResult(ok=True, text=text, mode="gemini", model_used=model_id)
+            last_category = "empty_response"
+            _log_router_event(model_id, "empty_response", task_tier)
+        except Exception as exc:
+            category = _classify_exception(exc)
+            last_category = category
+            _log_router_event(model_id, category, task_tier)
+            if category in ("auth_error", "invalid_request"):
+                return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+            if category in RETRYABLE_ERROR_CATEGORIES:
+                _QUOTA_TRACKER.mark_cooldown(model_id, category)
+                continue
+            return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
 
-            function_calls = response.function_calls or []
-            if not function_calls:
-                text = (response.text or "").strip()
-                if not text:
-                    return AiResult(ok=False, text=None, mode="unavailable", reason="Empty AI response.")
-                return AiResult(ok=True, text=text, mode="gemini")
+    return AiResult(ok=False, text="", mode=last_category, reason=last_category)
 
-            if response.candidates and response.candidates[0].content:
-                contents.append(response.candidates[0].content)
 
-            response_parts: list[types.Part] = []
-            for call in function_calls:
-                fn = tools.get(call.name or "")
-                if fn is None:
-                    result_payload: dict[str, Any] = {"error": f"Unknown tool: {call.name}"}
-                else:
-                    args = dict(call.args or {})
-                    try:
-                        result_payload = fn(**args)
-                    except TypeError as arg_err:
-                        result_payload = {"error": f"Invalid arguments: {arg_err}"}
-                    except Exception as tool_err:  # noqa: BLE001
-                        print(f"[ai_client] Tool {call.name} failed ({type(tool_err).__name__})")
-                        result_payload = {"error": "Tool execution failed."}
+def _execute_tool_call(
+    *,
+    call: Any,
+    tools: dict[str, Callable[..., Any]],
+    side_effects: set[str],
+    state: dict[str, Any],
+    read_cache: dict[tuple[str, str], Any],
+    model_id: str,
+    task_tier: str,
+) -> Any:
+    """Execute one validated tool call with per-request read caching and duplicate-mutation guard."""
 
-                response_parts.append(
-                    types.Part.from_function_response(
-                        name=call.name or "tool",
-                        response=result_payload,
-                        id=call.id,
-                    )
+    fn = tools.get(call.name)
+    if fn is None:
+        return {"error": f"Tool '{call.name}' is not available."}
+
+    args = dict(call.args) if call.args else {}
+    if call.name in side_effects:
+        if state["mutating_action_executed"]:
+            return {
+                "status": "duplicate_blocked",
+                "message": "A change proposal has already been staged for confirmation in this request.",
+            }
+        try:
+            output = fn(**args)
+            if isinstance(output, dict) and output.get("status") == "pending_confirmation":
+                state["mutating_action_executed"] = True
+            return output
+        except Exception as tool_err:
+            _log_router_event(model_id, f"tool_error:{type(tool_err).__name__}", task_tier)
+            return {"error": f"Could not execute {call.name}."}
+
+    cache_key = (call.name, repr(sorted(args.items())))
+    if cache_key in read_cache:
+        return read_cache[cache_key]
+
+    try:
+        output = fn(**args)
+        read_cache[cache_key] = output
+        return output
+    except Exception as tool_err:
+        _log_router_event(model_id, f"tool_error:{type(tool_err).__name__}", task_tier)
+        return {"error": f"Could not execute {call.name}."}
+
+
+def run_gemini_with_tools(
+    system_instruction: str,
+    user_prompt: str,
+    tools: dict[str, Callable[..., Any]],
+    history: list[dict[str, str]] | None = None,
+    temperature: float = 0.2,
+    max_tool_steps: int = 5,
+    task_tier: str = "routine",
+    side_effect_tools: set[str] | None = None,
+) -> AiResult:
+    """
+    Call Gemini with Python function declarations and single-pass model fallback.
+
+    Guards against duplicate side-effect actions: once any tool in
+    `side_effect_tools` (by default any `propose_*` tool) has executed successfully
+    within this request, subsequent errors will not replay the prompt onto a
+    second model.
+    """
+
+    api_key = get_api_key()
+    if not api_key:
+        return AiResult(ok=False, text="", mode="unconfigured", reason="GEMINI_API_KEY not set")
+
+    candidates = get_candidate_models(task_tier=task_tier, require_tools=True)
+    side_effects = side_effect_tools if side_effect_tools is not None else {
+        name for name in tools if name.startswith("propose_")
+    }
+
+    try:
+        from google.genai import types
+
+        client = _new_client(api_key)
+        base_contents = _history_to_contents(history, user_prompt)
+        tool_callables = list(tools.values())
+        afc_disabled = types.AutomaticFunctionCallingConfig(disable=True)
+    except Exception as exc:
+        _log_router_event(candidates[0] if candidates else DEFAULT_GEMINI_MODEL, type(exc).__name__, task_tier)
+        return AiResult(ok=False, text="", mode="unavailable", reason=type(exc).__name__)
+
+    exec_state: dict[str, Any] = {"mutating_action_executed": False}
+    read_cache: dict[tuple[str, str], Any] = {}
+    attempted: set[str] = set()
+    last_category = "unavailable"
+
+    for model_id in candidates:
+        if model_id in attempted or exec_state["mutating_action_executed"]:
+            break
+        attempted.add(model_id)
+        _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=max(700, len(user_prompt) // 2))
+        contents = list(base_contents)
+
+        try:
+            for _ in range(max_tool_steps):
+                response = client.models.generate_content(
+                    model=model_id,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                        tools=tool_callables,
+                        automatic_function_calling=afc_disabled,
+                    ),
                 )
 
-            contents.append(types.Content(role="user", parts=response_parts))
+                calls = getattr(response, "function_calls", None) or []
+                if not calls:
+                    text = _extract_visible_text(response)
+                    if text:
+                        return AiResult(ok=True, text=text, mode="gemini", model_used=model_id)
+                    last_category = "empty_response"
+                    _log_router_event(model_id, "empty_response", task_tier)
+                    break
 
-        return AiResult(ok=False, text=None, mode="unavailable", reason="Too many tool turns.")
-    except Exception as exc:  # noqa: BLE001
-        mode, reason = _classify_ai_error(exc)
-        print(f"[ai_client] Gemini tool request failed ({type(exc).__name__})")
-        return AiResult(ok=False, text=None, mode=mode, reason=reason)
+                response_candidates = getattr(response, "candidates", None) or []
+                if response_candidates and getattr(response_candidates[0], "content", None):
+                    contents.append(response_candidates[0].content)
+
+                result_parts = []
+                for call in calls:
+                    output = _execute_tool_call(
+                        call=call,
+                        tools=tools,
+                        side_effects=side_effects,
+                        state=exec_state,
+                        read_cache=read_cache,
+                        model_id=model_id,
+                        task_tier=task_tier,
+                    )
+                    result_parts.append(
+                        types.Part.from_function_response(
+                            name=call.name,
+                            response={"result": output},
+                        )
+                    )
+
+                contents.append(types.Content(role="user", parts=result_parts))
+        except Exception as exc:
+            category = _classify_exception(exc)
+            last_category = category
+            _log_router_event(model_id, category, task_tier)
+
+            if exec_state["mutating_action_executed"]:
+                return AiResult(
+                    ok=False,
+                    text="",
+                    mode="partial_tool_error",
+                    reason=category,
+                    model_used=model_id,
+                )
+
+            if category in ("auth_error", "invalid_request"):
+                return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+            if category in RETRYABLE_ERROR_CATEGORIES:
+                _QUOTA_TRACKER.mark_cooldown(model_id, category)
+                continue
+            return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+
+    return AiResult(ok=False, text="", mode=last_category, reason=last_category)
+
+
+def stream_gemini_with_tools(
+    system_instruction: str,
+    user_prompt: str,
+    tools: dict[str, Callable[..., Any]],
+    history: list[dict[str, str]] | None = None,
+    temperature: float = 0.2,
+    max_tool_steps: int = 5,
+    task_tier: str = "routine",
+    side_effect_tools: set[str] | None = None,
+) -> Iterator[dict[str, Any]]:
+    """
+    Stream Gemini text tokens live while handling Python tool-calling turns.
+
+    Yields event dicts:
+      - {"type": "tool_start", "tool": name}
+      - {"type": "delta", "text": chunk}
+      - {"type": "done", "result": AiResult(...)}
+    """
+
+    api_key = get_api_key()
+    if not api_key:
+        yield {"type": "done", "result": AiResult(ok=False, text="", mode="unconfigured", reason="GEMINI_API_KEY not set")}
+        return
+
+    candidates = get_candidate_models(task_tier=task_tier, require_tools=True)
+    side_effects = side_effect_tools if side_effect_tools is not None else {
+        name for name in tools if name.startswith("propose_")
+    }
+
+    try:
+        from google.genai import types
+
+        client = _new_client(api_key)
+        base_contents = _history_to_contents(history, user_prompt)
+        tool_callables = list(tools.values())
+        afc_disabled = types.AutomaticFunctionCallingConfig(disable=True)
+    except Exception as exc:
+        _log_router_event(candidates[0] if candidates else DEFAULT_GEMINI_MODEL, type(exc).__name__, task_tier)
+        yield {"type": "done", "result": AiResult(ok=False, text="", mode="unavailable", reason=type(exc).__name__)}
+        return
+
+    exec_state: dict[str, Any] = {"mutating_action_executed": False}
+    read_cache: dict[tuple[str, str], Any] = {}
+    attempted: set[str] = set()
+    last_category = "unavailable"
+    streamed_chunks: list[str] = []
+
+    for model_id in candidates:
+        if model_id in attempted or exec_state["mutating_action_executed"] or streamed_chunks:
+            break
+        attempted.add(model_id)
+        _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=max(700, len(user_prompt) // 2))
+        contents = list(base_contents)
+
+        try:
+            for _ in range(max_tool_steps):
+                turn_parts: list[Any] = []
+                turn_calls: list[Any] = []
+
+                for chunk in client.models.generate_content_stream(
+                    model=model_id,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                        tools=tool_callables,
+                        automatic_function_calling=afc_disabled,
+                    ),
+                ):
+                    cands = getattr(chunk, "candidates", None) or []
+                    if not cands:
+                        continue
+                    cand_content = getattr(cands[0], "content", None)
+                    parts = getattr(cand_content, "parts", None) or []
+                    for part in parts:
+                        part_text = getattr(part, "text", None)
+                        part_fc = getattr(part, "function_call", None)
+                        is_thought = bool(getattr(part, "thought", False))
+                        if part_text and not is_thought:
+                            streamed_chunks.append(part_text)
+                            yield {"type": "delta", "text": part_text}
+                        if part_fc is not None:
+                            turn_calls.append(part_fc)
+                        if part_text or part_fc is not None or getattr(part, "thought_signature", None):
+                            turn_parts.append(part)
+
+                if not turn_calls:
+                    full_text = "".join(streamed_chunks).strip()
+                    if full_text:
+                        yield {
+                            "type": "done",
+                            "result": AiResult(ok=True, text=full_text, mode="gemini", model_used=model_id),
+                        }
+                        return
+                    last_category = "empty_response"
+                    _log_router_event(model_id, "empty_response", task_tier)
+                    break
+
+                if turn_parts:
+                    contents.append(types.Content(role="model", parts=turn_parts))
+
+                result_parts = []
+                for call in turn_calls:
+                    yield {"type": "tool_start", "tool": call.name}
+                    output = _execute_tool_call(
+                        call=call,
+                        tools=tools,
+                        side_effects=side_effects,
+                        state=exec_state,
+                        read_cache=read_cache,
+                        model_id=model_id,
+                        task_tier=task_tier,
+                    )
+                    result_parts.append(
+                        types.Part.from_function_response(
+                            name=call.name,
+                            response={"result": output},
+                        )
+                    )
+
+                contents.append(types.Content(role="user", parts=result_parts))
+        except Exception as exc:
+            category = _classify_exception(exc)
+            last_category = category
+            _log_router_event(model_id, category, task_tier)
+
+            if exec_state["mutating_action_executed"] or streamed_chunks:
+                yield {
+                    "type": "done",
+                    "result": AiResult(
+                        ok=bool(streamed_chunks),
+                        text="".join(streamed_chunks).strip(),
+                        mode="gemini" if streamed_chunks else "partial_tool_error",
+                        reason=category,
+                        model_used=model_id,
+                    ),
+                }
+                return
+
+            if category in ("auth_error", "invalid_request"):
+                yield {
+                    "type": "done",
+                    "result": AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id),
+                }
+                return
+            if category in RETRYABLE_ERROR_CATEGORIES:
+                _QUOTA_TRACKER.mark_cooldown(model_id, category)
+                continue
+            yield {
+                "type": "done",
+                "result": AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id),
+            }
+            return
+
+    yield {"type": "done", "result": AiResult(ok=False, text="", mode=last_category, reason=last_category)}
+
+
+def transcribe_audio_with_gemini(audio_bytes: bytes, mime_type: str = "audio/webm") -> AiResult:
+    """
+    Transcribe a short spoken admin command using `gemini-3.5-transcribe` on v1beta.
+
+    Respects the conservative project snapshot limits (3 RPM / 10K TPM / 25 RPD)
+    and is intended strictly as a fallback when browser SpeechRecognition is
+    unavailable.
+    """
+
+    api_key = get_api_key()
+    if not api_key:
+        return AiResult(ok=False, text="", mode="unconfigured", reason="GEMINI_API_KEY not set")
+
+    if not audio_bytes:
+        return AiResult(ok=False, text="", mode="invalid_request", reason="No recorded audio data provided.")
+    if len(audio_bytes) > 3 * 1024 * 1024:
+        return AiResult(ok=False, text="", mode="invalid_request", reason="Voice clip is too large (max 3 MB).")
+
+    clean_mime = (mime_type or "audio/webm").split(";", 1)[0].strip().lower()
+    if not clean_mime.startswith("audio/"):
+        return AiResult(ok=False, text="", mode="invalid_request", reason="Only audio MIME types are accepted.")
+
+    model_id = _normalize_model_id(os.getenv("GEMINI_TRANSCRIBE_MODEL", DEFAULT_TRANSCRIBE_MODEL)).lower()
+    allowed, reason = _QUOTA_TRACKER.can_attempt_transcribe()
+    if not allowed:
+        return AiResult(ok=False, text="", mode="quota_exhausted", reason=reason, model_used=model_id)
+
+    try:
+        from google.genai import types
+
+        client = _new_client(api_key, timeout_ms=20_000)
+        _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=1200)
+        response = client.models.generate_content(
+            model=model_id,
+            contents=[
+                types.Part.from_text(
+                    text=(
+                        "Transcribe the spoken administrator voice command cleanly into plain text. "
+                        "Return only the exact spoken words with basic punctuation and no commentary."
+                    )
+                ),
+                types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime),
+            ],
+            config=types.GenerateContentConfig(temperature=0.0),
+        )
+        text = _extract_visible_text(response)
+        if not text:
+            return AiResult(
+                ok=False,
+                text="",
+                mode="empty_response",
+                reason="No clear speech was detected in the recording.",
+                model_used=model_id,
+            )
+        return AiResult(ok=True, text=text, mode="gemini", model_used=model_id)
+    except Exception as exc:
+        category = _classify_exception(exc)
+        _log_router_event(model_id, category, "transcribe")
+        if category in RETRYABLE_ERROR_CATEGORIES:
+            _QUOTA_TRACKER.mark_cooldown(model_id, category)
+        return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+
+
+def get_router_diagnostics() -> dict[str, Any]:
+    """Return a sanitized summary of configured model pools and local quota estimates."""
+
+    return {
+        "configured": is_ai_configured(),
+        "routine_models": get_candidate_models("routine"),
+        "complex_models": get_candidate_models("complex", require_tools=True),
+        "transcribe_model": _normalize_model_id(
+            os.getenv("GEMINI_TRANSCRIBE_MODEL", DEFAULT_TRANSCRIBE_MODEL)
+        ).lower(),
+        "local_estimates": _QUOTA_TRACKER.snapshot(),
+    }

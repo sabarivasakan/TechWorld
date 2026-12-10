@@ -39,7 +39,7 @@ export function OrderTracker({ order }: { order: Order }) {
           <p className="order-tracker__eta">
             <CalendarClock size={14} aria-hidden="true" />
             <span>
-              Demo arrival estimate: <strong>{formatDate(order.estimated_arrival)}</strong>
+              Estimated arrival: <strong>{formatDate(order.estimated_arrival)}</strong>
             </span>
           </p>
         ) : null}
@@ -83,7 +83,7 @@ export function OrderTracker({ order }: { order: Order }) {
 
       <p className="order-tracker__demo">
         <Info size={13} aria-hidden="true" />
-        <span>Demo fulfillment progress managed in TechWorld admin (no live carrier tracking).</span>
+        <span>Fulfillment status is updated directly by the TechWorld store team.</span>
       </p>
     </div>
   )

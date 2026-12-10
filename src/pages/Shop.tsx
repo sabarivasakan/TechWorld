@@ -22,6 +22,7 @@ import { QuickView } from '../components/shop/QuickView'
 import type { Product } from '../types'
 
 const MAX_PRICE = 300_000
+const PAGE_SIZE = 18
 
 const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'featured', label: 'Featured' },
@@ -66,6 +67,18 @@ export function Shop() {
   )
 
   const results = useMemo(() => filterProducts(products, filters), [products, filters])
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE))
+  const rawPage = Number(searchParams.get('page') || '1')
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1
+      ? Math.min(Math.floor(rawPage), totalPages)
+      : 1
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const paginatedResults = useMemo(
+    () => results.slice(pageStart, pageStart + PAGE_SIZE),
+    [results, pageStart],
+  )
+  const showingEnd = Math.min(pageStart + PAGE_SIZE, results.length)
 
   const activeCount =
     selectedCategories.length +
@@ -89,12 +102,22 @@ export function Shop() {
     ? singleCategory.description
     : query
       ? `Showing matches for “${query}”. Narrow the list with the filters, or search again from the header.`
-      : 'Laptops, gaming machines, monitors and desk accessories. Filter by category, brand and budget, or sort by price and release date.'
+      : 'Laptops, desktops, gaming machines, mice, monitors, accessories and technical gadgets. Filter by category, brand and budget.'
 
-  function update(mutate: (params: URLSearchParams) => void) {
+  function update(mutate: (params: URLSearchParams) => void, resetPage = true) {
     const next = new URLSearchParams(searchParams)
     mutate(next)
+    if (resetPage) next.delete('page')
     setSearchParams(next, { replace: true })
+  }
+
+  function setPage(nextPage: number) {
+    const clamped = Math.max(1, Math.min(nextPage, totalPages))
+    update((params) => {
+      if (clamped <= 1) params.delete('page')
+      else params.set('page', String(clamped))
+    }, false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function setCategories(next: string[]) {
@@ -183,7 +206,21 @@ export function Shop() {
           <section aria-label="Products">
             <div className="shop-toolbar">
               <p className="shop-count" aria-live="polite">
-                <strong>{results.length}</strong> {results.length === 1 ? 'product' : 'products'}
+                {results.length === 0 ? (
+                  <>
+                    <strong>0</strong> products
+                  </>
+                ) : totalPages > 1 ? (
+                  <>
+                    Showing <strong>{pageStart + 1}–{showingEnd}</strong> of{' '}
+                    <strong>{results.length}</strong> products (Page {currentPage} of {totalPages})
+                  </>
+                ) : (
+                  <>
+                    <strong>{results.length}</strong>{' '}
+                    {results.length === 1 ? 'product' : 'products'}
+                  </>
+                )}
               </p>
               <div className="shop-tools">
                 <button
@@ -280,16 +317,55 @@ export function Shop() {
               </div>
             ) : null}
 
-            {results.length ? (
-              <div className="shop-grid">
-                {results.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onQuickView={setQuickView}
-                  />
-                ))}
-              </div>
+            {paginatedResults.length ? (
+              <>
+                <div className="shop-grid">
+                  {paginatedResults.map((product, index) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      eager={index < 6}
+                      onQuickView={setQuickView}
+                    />
+                  ))}
+                </div>
+
+                {totalPages > 1 ? (
+                  <nav className="pagination" aria-label="Catalog pages">
+                    <button
+                      type="button"
+                      className="pagination__btn"
+                      onClick={() => setPage(currentPage - 1)}
+                      disabled={currentPage <= 1}
+                    >
+                      Previous
+                    </button>
+                    <div className="pagination__pages">
+                      {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                        <button
+                          key={pageNum}
+                          type="button"
+                          className={`pagination__btn${
+                            pageNum === currentPage ? ' pagination__btn--active' : ''
+                          }`}
+                          aria-current={pageNum === currentPage ? 'page' : undefined}
+                          onClick={() => setPage(pageNum)}
+                        >
+                          {pageNum}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="pagination__btn"
+                      onClick={() => setPage(currentPage + 1)}
+                      disabled={currentPage >= totalPages}
+                    >
+                      Next
+                    </button>
+                  </nav>
+                ) : null}
+              </>
             ) : (
               <EmptyState
                 title="Nothing matches all of those filters"

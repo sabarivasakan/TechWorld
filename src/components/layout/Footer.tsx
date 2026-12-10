@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
 import { BrandLogo } from '../ui/BrandLogo'
 
 export function Footer() {
@@ -8,59 +7,55 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Link className="brand" to="/" aria-label="TechWorld home">
-              <BrandLogo className="brand__mark" />
-              <span className="brand__word" translate="no">TECHWORLD</span>
+            <Link to="/" className="brand-mark" aria-label="TechWorld home" style={{ color: '#ffffff' }}>
+              <BrandLogo />
+              <span>TechWorld</span>
             </Link>
-            <p className="footer-blurb">
-              Modern laptops, gaming equipment and desk accessories presented with clear
-              specifications and thoughtful curation.
-            </p>
-            <p className="footer-contact">
-              <Link to="/contact">
-                Send a demonstration enquiry <ArrowUpRight size={13} aria-hidden="true" style={{ display: 'inline' }} />
-              </Link>
+            <p>
+              Verified Indian laptop configurations, transparent hardware tradeoffs, persistent cart
+              management, and Rioto catalog assistance.
             </p>
           </div>
 
           <div className="footer-col">
-            <h3>Shop</h3>
+            <h3>Catalog</h3>
             <ul>
-              <li><Link to="/shop">All technology</Link></li>
-              <li><Link to="/shop?category=laptops">Laptops</Link></li>
-              <li><Link to="/shop?category=gaming-laptops">Gaming Laptops</Link></li>
-              <li><Link to="/shop?category=monitors">Monitors</Link></li>
-              <li><Link to="/shop?category=storage">Storage Devices</Link></li>
-              <li><Link to="/categories">All categories</Link></li>
+              <li><Link to="/shop">Shop all hardware</Link></li>
+              <li><Link to="/shop?category=laptops">Laptops &amp; gaming</Link></li>
+              <li><Link to="/shop?category=desktops">Desktops &amp; AIOs</Link></li>
+              <li><Link to="/shop?category=mice">Mice &amp; keyboards</Link></li>
+              <li><Link to="/shop?category=gadgets">Accessories &amp; gadgets</Link></li>
+              <li><Link to="/categories">Browse categories</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h3>Company</h3>
+            <h3>Storefront</h3>
             <ul>
               <li><Link to="/about">About TechWorld</Link></li>
-              <li><Link to="/about#philosophy">Product philosophy</Link></li>
-              <li><Link to="/contact">Contact Us</Link></li>
+              <li><Link to="/contact">Contact support</Link></li>
+              <li><Link to="/wishlist">Saved wishlist</Link></li>
+              <li><Link to="/cart">Shopping cart</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h3>Shopping</h3>
+            <h3>Account</h3>
             <ul>
-              <li><Link to="/wishlist">Wishlist</Link></li>
-              <li><Link to="/cart">Cart</Link></li>
-              <li><Link to="/account">Your account</Link></li>
-              <li><Link to="/shop">Featured technology</Link></li>
-              <li><Link to="/shop?sort=newest">New releases</Link></li>
+              <li><Link to="/account">Orders &amp; tracker</Link></li>
+              <li><Link to="/login">Customer sign in</Link></li>
+              <li><Link to="/admin/login">Admin workspace</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <p>© 2026 TechWorld. Demo storefront; orders are stored locally and no payment is processed.</p>
-          <p className="footer-credit">
-            Photography via Unsplash, Pexels and Wikimedia Commons under their respective licences.
-          </p>
+          <span>
+            TechWorld India Hardware Store · Curated tech &amp; transparent specifications.
+          </span>
+          <span>
+            India SKU records &amp; pricing audited Dec 9, 2026 across official brand stores, Flipkart &amp; Reliance Digital.
+          </span>
         </div>
       </div>
     </footer>

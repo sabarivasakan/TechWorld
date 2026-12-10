@@ -24,6 +24,7 @@ type FilterableProduct = {
   brand: string
   category: string
   price: number
+  priceStatus?: 'verified' | 'indicative' | 'unavailable'
   stock: string
   summary: string
   releasedAt: string
@@ -43,7 +44,10 @@ export function filterProducts<T extends FilterableProduct>(
     if (filters.brands.length && !filters.brands.includes(product.brand)) {
       return false
     }
-    if (filters.maxPrice !== null && product.price > filters.maxPrice) {
+    if (
+      filters.maxPrice !== null &&
+      (product.priceStatus === 'unavailable' || product.price <= 0 || product.price > filters.maxPrice)
+    ) {
       return false
     }
     if (filters.inStockOnly && product.stock === 'out-of-stock') {
@@ -59,7 +63,11 @@ export function filterProducts<T extends FilterableProduct>(
   const sorted = [...result]
   switch (filters.sort) {
     case 'price-asc':
-      sorted.sort((a, b) => a.price - b.price)
+      sorted.sort((a, b) => {
+        const ap = a.priceStatus === 'unavailable' || a.price <= 0 ? Number.MAX_SAFE_INTEGER : a.price
+        const bp = b.priceStatus === 'unavailable' || b.price <= 0 ? Number.MAX_SAFE_INTEGER : b.price
+        return ap - bp
+      })
       break
     case 'price-desc':
       sorted.sort((a, b) => b.price - a.price)

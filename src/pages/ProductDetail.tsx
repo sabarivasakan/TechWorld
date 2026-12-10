@@ -1,107 +1,68 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  Check,
-  Heart,
-  Info,
-  Minus,
-  Plus,
-  ShoppingBag,
-} from 'lucide-react'
-import { getCategory } from '../data/products'
-import { apiRequest } from '../lib/api'
-import { useStore } from '../store/StoreProvider'
+import { ExternalLink, Heart, Info, ShoppingBag } from 'lucide-react'
+import { getCategory, relatedProducts } from '../data/products'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useStore } from '../store/StoreProvider'
+import type { Product } from '../types'
+import { Price } from '../components/shop/Price'
+import { ProductCard, ProductImage } from '../components/shop/ProductCard'
+import { ProductComments } from '../components/shop/ProductComments'
+import { QuickView } from '../components/shop/QuickView'
+import { Stock } from '../components/shop/Stock'
 import { Breadcrumbs } from '../components/ui/Breadcrumbs'
 import { Button } from '../components/ui/Button'
+import { EmptyState } from '../components/ui/EmptyState'
 import { SectionHead } from '../components/ui/SectionHead'
-import { ProductCard, ProductImage } from '../components/shop/ProductCard'
-import { Price } from '../components/shop/Price'
-import { Stock } from '../components/shop/Stock'
-import { QuickView } from '../components/shop/QuickView'
-import { ProductComments } from '../components/shop/ProductComments'
-import { NotFound } from './NotFound'
-import type { Product } from '../types'
 
 export function ProductDetail() {
   const { slug } = useParams<{ slug: string }>()
-  const { products, getProduct, addToCart, toggleWishlist, isWishlisted } = useStore()
-  const storeProduct = slug ? getProduct(slug) : undefined
-  const [fetchedProduct, setFetchedProduct] = useState<Product | null>(null)
-  const [checkingRemote, setCheckingRemote] = useState(false)
-  const [imageIndex, setImageIndex] = useState(0)
-  const [quantity, setQuantity] = useState(1)
-  const [quickView, setQuickView] = useState<Product | null>(null)
+  const { getProduct, addToCart, toggleWishlist, isWishlisted } = useStore()
+  const product = slug ? getProduct(slug) : undefined
 
-  const product = storeProduct ?? fetchedProduct ?? undefined
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null)
 
   useDocumentTitle(product ? product.name : 'Product not found')
 
   useEffect(() => {
-    setImageIndex(0)
-    setQuantity(1)
-  }, [product?.id])
+    setSelectedImageIndex(0)
+  }, [slug])
 
-  useEffect(() => {
-    if (!slug || storeProduct) {
-      setFetchedProduct(null)
-      setCheckingRemote(false)
-      return
-    }
-    let active = true
-    setCheckingRemote(true)
-    apiRequest<Omit<Product, 'releasedAt'> & { released_at?: string | null }>(
-      `/api/products/${encodeURIComponent(slug)}`,
-    )
-      .then((raw) => {
-        if (active) {
-          setFetchedProduct({
-            ...raw,
-            badge: raw.featured ? 'Featured' : undefined,
-            releasedAt: raw.released_at ?? '',
-          })
-        }
-      })
-      .catch(() => {
-        if (active) setFetchedProduct(null)
-      })
-      .finally(() => {
-        if (active) setCheckingRemote(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [slug, storeProduct])
-
-  if (!product && checkingRemote) {
+  if (!product) {
     return (
-      <div className="page">
+      <section className="page">
         <div className="wrap">
-          <div className="page-loader" aria-live="polite">
-            <p>Loading product…</p>
-          </div>
+          <EmptyState
+            title="Product not found"
+            actions={<Button to="/shop" variant="primary">Return to Shop</Button>}
+          >
+            This item may have been removed or the URL slug does not match an active catalog SKU.
+          </EmptyState>
         </div>
-      </div>
+      </section>
     )
   }
 
-  if (!product) return <NotFound />
-
   const category = getCategory(product.category)
-  const sameCategory = products.filter(
-    (candidate) => candidate.id !== product.id && candidate.category === product.category,
-  )
-  const extras = products.filter(
-    (candidate) => candidate.id !== product.id && candidate.category !== product.category,
-  )
-  const related = [...sameCategory, ...extras].slice(0, 4)
-  const soldOut = product.stock === 'out-of-stock'
+  const images = product.images.length
+    ? product.images
+    : [{ src: '/placeholder.svg', alt: product.name }]
+  const activeImage = images[selectedImageIndex] ?? images[0]
+  const isUnavailable = product.priceStatus === 'unavailable' || product.price <= 0
+  const out = product.stock === 'out-of-stock' || isUnavailable
   const saved = isWishlisted(product.id)
-  const activeImage = product.images[imageIndex] ?? product.images[0] ?? { src: '/placeholder.svg', alt: product.name }
+  const related = relatedProducts(product, 4)
+
+  const priceStatusCopy =
+    product.priceStatus === 'unavailable'
+      ? 'Not officially sold directly in India · Listed for reference only'
+      : product.priceStatus === 'indicative'
+        ? `Indicative reference INR price${product.verifiedDate ? ` · Checked ${product.verifiedDate}` : ''}`
+        : `India retail reference verified${product.verifiedDate ? ` ${product.verifiedDate}` : ''}`
 
   return (
-    <div className="page">
+    <section className="page">
       <div className="wrap">
         <Breadcrumbs
           items={[
@@ -115,143 +76,156 @@ export function ProductDetail() {
         <div className="pdp">
           <div className="pdp__gallery">
             <div className="pdp__main">
-              <ProductImage src={activeImage.src} alt={activeImage.alt} eager width={1200} height={900} />
+              <ProductImage src={activeImage.src} alt={activeImage.alt} eager />
             </div>
-            <div className="pdp__thumbs">
-              {product.images.map((image, index) => (
-                <button
-                  key={`${image.src}-${index}`}
-                  type="button"
-                  className="pdp__thumb"
-                  aria-pressed={imageIndex === index}
-                  aria-label={`Show image ${index + 1} of ${product.images.length}`}
-                  onClick={() => setImageIndex(index)}
-                >
-                  <ProductImage src={image.src} alt="" width={240} height={180} />
-                </button>
-              ))}
-            </div>
+
+            {images.length > 1 ? (
+              <div className="pdp__thumbs" aria-label="Product views">
+                {images.map((image, idx) => (
+                  <button
+                    key={`${image.src}-${idx}`}
+                    type="button"
+                    className="pdp__thumb"
+                    aria-current={idx === selectedImageIndex ? 'true' : undefined}
+                    onClick={() => setSelectedImageIndex(idx)}
+                    aria-label={`View image ${idx + 1} of ${product.name}`}
+                  >
+                    <ProductImage src={image.src} alt="" width={120} height={90} eager />
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="pdp__info">
-            <p className="pdp__brand">
-              {product.brand} ·{' '}
-              {category ? (
-                <Link to={`/shop?category=${category.id}`} style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                  {category.name}
-                </Link>
-              ) : null}
-            </p>
+            <p className="pdp__brand">{product.brand}</p>
             <h1>{product.name}</h1>
+
             <div className="pdp__availability">
+              <span className="pdp__price">
+                <Price price={product.price} status={product.priceStatus} showIndicativeTag />
+              </span>
               <Stock state={product.stock} />
-              {product.badge ? <span className="badge badge--accent">{product.badge}</span> : null}
             </div>
 
-            <div className="pdp__price">
-              <Price price={product.price} />
+            <div className="pdp__provenance">
+              <span>{priceStatusCopy}</span>
+              {product.sourceUrl ? (
+                <a href={product.sourceUrl} target="_blank" rel="noreferrer noopener">
+                  Manufacturer / retail source{' '}
+                  <ExternalLink size={12} style={{ display: 'inline', verticalAlign: 'middle' }} aria-hidden="true" />
+                </a>
+              ) : null}
+              {product.docsUrl ? (
+                <a href={product.docsUrl} target="_blank" rel="noreferrer noopener">
+                  Official documentation / specs{' '}
+                  <ExternalLink size={12} style={{ display: 'inline', verticalAlign: 'middle' }} aria-hidden="true" />
+                </a>
+              ) : null}
             </div>
 
             <p className="pdp__description">{product.description}</p>
 
             <div className="pdp__buy">
-              <div className="qty" aria-label="Quantity">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  disabled={quantity <= 1}
-                  aria-label="Decrease quantity"
-                >
-                  <Minus size={15} aria-hidden="true" />
-                </button>
-                <span className="qty__value" aria-live="polite">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((value) => Math.min(99, value + 1))}
-                  disabled={quantity >= 99}
-                  aria-label="Increase quantity"
-                >
-                  <Plus size={15} aria-hidden="true" />
-                </button>
-              </div>
               <Button
-                onClick={() => addToCart(product.id, quantity)}
-                disabled={soldOut}
+                variant="primary"
+                disabled={out}
+                onClick={() => addToCart(product.id, 1)}
               >
-                <ShoppingBag size={16} strokeWidth={1.6} aria-hidden="true" />
-                {soldOut ? 'Out of stock' : 'Add to cart'}
+                <ShoppingBag size={17} aria-hidden="true" />
+                <span>{out ? 'Out of stock' : 'Add to cart'}</span>
               </Button>
-              <Button
-                variant="quiet"
-                onClick={() => toggleWishlist(product.id)}
+
+              <button
+                type="button"
+                className="wish-btn"
                 aria-pressed={saved}
-                aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                onClick={() => toggleWishlist(product.id)}
               >
-                <Heart
-                  size={17}
-                  strokeWidth={1.6}
-                  fill={saved ? 'currentColor' : 'none'}
-                  aria-hidden="true"
-                />
-                {saved ? 'Saved' : 'Save'}
-              </Button>
+                <Heart size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                <span>{saved ? 'Saved' : 'Save'}</span>
+              </button>
+
+              <Link to="/shop" className="btn btn--quiet">
+                Back to catalog
+              </Link>
             </div>
 
-            {soldOut ? (
-              <p className="pdp__note">
-                <Info size={15} aria-hidden="true" />
-                Currently listed as out of stock in this mock catalogue.{' '}
-                <Link to="/shop" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                  Browse similar gear
-                </Link>
-                .
-              </p>
-            ) : (
-              <p className="pdp__note">
-                <Check size={15} aria-hidden="true" />
-                Available to add to your local demonstration cart and wishlist.
-              </p>
-            )}
-
-            <div className="pdp__specs">
-              <h2>Specifications</h2>
-              <dl>
-                {product.specs.map((spec) => (
-                  <div className="spec-row" key={spec.label}>
-                    <dt>{spec.label}</dt>
-                    <dd>{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            {product.specs.length > 0 ? (
+              <div className="pdp__specs">
+                <div className="pdp__specs-head">Verified hardware specifications</div>
+                <dl>
+                  {product.specs.map((spec) => (
+                    <div key={spec.label} className="spec-row">
+                      <dt>{spec.label}</dt>
+                      <dd>{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
           </div>
         </div>
 
+        {product.insight ? (
+          <section className="insight-box" aria-labelledby="insight-heading">
+            <div className="insight-box__head">
+              <div>
+                <p className="eyebrow">
+                  <Info size={14} aria-hidden="true" />
+                  <span>TechWorld Product Insight</span>
+                </p>
+                <h2 id="insight-heading" style={{ marginTop: 6, fontSize: '1.25rem' }}>
+                  Editorial summary & practical tradeoffs
+                </h2>
+              </div>
+              <span className="badge badge--accent">Editorial summary · Not a customer review</span>
+            </div>
+
+            <div className="insight-grid">
+              <article className="insight-item">
+                <h3>Who it suits</h3>
+                <p>{product.insight.whoItSuits}</p>
+              </article>
+              <article className="insight-item">
+                <h3>What stands out</h3>
+                <p>{product.insight.whatStandsOut}</p>
+              </article>
+              <article className="insight-item">
+                <h3>Key tradeoff</h3>
+                <p>{product.insight.tradeoff}</p>
+              </article>
+            </div>
+
+            <p className="insight-box__foot">{product.insight.sourceNote}</p>
+          </section>
+        ) : null}
+
         <ProductComments slug={product.slug} />
 
-        <section className="related" aria-labelledby="related-title">
+        <div className="related">
           <SectionHead
-            id="related-title"
-            eyebrow="Related Products"
-            title="Pair with matching hardware"
-            aside="Explore additional hardware and peripherals from the TechWorld catalogue."
+            eyebrow="Compare alternatives"
+            title="More options in the catalog"
             action={
-              <Link className="link-underline" to={`/shop?category=${product.category}`}>
-                More in {category?.name ?? 'this category'}
+              <Link to="/shop" className="link-underline">
+                Browse full catalog
               </Link>
             }
           />
-          <div className="acc-grid">
+          <div className="product-grid">
             {related.map((item) => (
-              <ProductCard key={item.id} product={item} onQuickView={setQuickView} />
+              <ProductCard
+                key={item.id}
+                product={item}
+                onQuickView={setQuickViewProduct}
+              />
             ))}
           </div>
-        </section>
+        </div>
       </div>
 
-      <QuickView product={quickView} onClose={() => setQuickView(null)} />
-    </div>
+      <QuickView product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
+    </section>
   )
 }

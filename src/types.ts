@@ -1,12 +1,14 @@
 export type CategoryId =
   | 'laptops'
   | 'gaming-laptops'
+  | 'desktops'
   | 'monitors'
   | 'keyboards'
   | 'mice'
   | 'headphones'
   | 'storage'
   | 'accessories'
+  | 'gadgets'
 
 export type StockState = 'in-stock' | 'low-stock' | 'out-of-stock'
 
@@ -32,6 +34,12 @@ export type Product = {
   images: ProductImage[]
   featured?: boolean
   releasedAt: string
+  priceStatus?: PriceStatus
+  verifiedDate?: string
+  sourceUrl?: string
+  docsUrl?: string
+  imageSource?: string
+  insight?: ProductInsight
 }
 
 export type Category = {
@@ -233,13 +241,24 @@ export type ChatHistoryPayload = {
   content: string
 }
 
+export type PriceStatus = 'verified' | 'indicative' | 'unavailable'
+
+export type ProductInsight = {
+  whoItSuits: string
+  whatStandsOut: string
+  tradeoff: string
+  sourceNote: string
+}
+
 export type CustomerChatRecommendedProduct = {
   id: string
   slug: string
   name: string
   brand: string
   price: number
+  price_status?: PriceStatus
   stock: StockState
+  image?: string
 }
 
 export type CustomerChatResponse = {

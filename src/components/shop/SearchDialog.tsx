@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { categories } from '../../data/products'
-import { formatPrice } from '../../lib/format'
+import { formatProductPrice } from '../../lib/format'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useStore } from '../../store/StoreProvider'
 import { ProductImage } from './ProductCard'
@@ -113,7 +113,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                           {product.brand}
                         </span>
                       </span>
-                      <span className="search-result__price">{formatPrice(product.price)}</span>
+                      <span className="search-result__price">
+                        {formatProductPrice(product.price, product.priceStatus)}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -161,7 +163,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
                         {product.brand}
                       </span>
                     </span>
-                    <span className="search-result__price">{formatPrice(product.price)}</span>
+                    <span className="search-result__price">
+                      {formatProductPrice(product.price, product.priceStatus)}
+                    </span>
                   </Link>
                 ))}
               </div>

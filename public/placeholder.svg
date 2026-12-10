@@ -1,7 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
-  <rect width="800" height="600" fill="#E9EAE5"/>
-  <rect x="250" y="190" width="300" height="190" rx="6" fill="none" stroke="#B9BDB5" stroke-width="2"/>
-  <path d="M250 380h300l30 34H220z" fill="#D3D6CF"/>
-  <circle cx="400" cy="285" r="22" fill="#D3D6CF"/>
-  <text x="400" y="510" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#8B9089">TechWorld</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <rect width="800" height="600" fill="#f1f4f9"/>
+  <rect x="48" y="48" width="704" height="504" rx="20" fill="#ffffff" stroke="#dde3ec" stroke-width="2"/>
+  <g transform="translate(240 165)" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="28" y="16" width="264" height="172" rx="12" fill="#f8fafc"/>
+    <rect x="44" y="32" width="232" height="140" rx="6" fill="#eef2f7" stroke="#cbd5e1" stroke-width="2"/>
+    <path d="M10 198 H310 L294 218 C291 222 287 224 282 224 H38 C33 224 29 222 26 218 Z" fill="#e2e8f0"/>
+    <line x1="128" y1="208" x2="192" y2="208" stroke="#94a3b8" stroke-width="3"/>
+  </g>
+  <text x="400" y="438" text-anchor="middle" fill="#475569" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" letter-spacing="0.04em">VERIFIED PHOTO UNAVAILABLE</text>
+  <text x="400" y="468" text-anchor="middle" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="14">TechWorld demo fallback · Exact SKU image not on file</text>
 </svg>

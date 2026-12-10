@@ -1,5 +1,11 @@
-import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, CheckCircle2, LoaderCircle, ReceiptText } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { ArrowRight, ReceiptText, Search } from 'lucide-react'
+import {
+  AdminEmptyState,
+  AdminFeedback,
+  AdminLoadingState,
+} from '../../components/admin/AdminFeedback'
 import { fetchAdminOrders, updateAdminOrder } from '../../lib/adminApi'
 import { formatDate, formatPrice } from '../../lib/format'
 import {
@@ -12,14 +18,28 @@ import { useAdminAuth } from '../../store/AdminAuthProvider'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { Order, OrderStatus } from '../../types'
 
+type StageFilter = 'all' | OrderStatus
+
 export function AdminOrders() {
   useDocumentTitle('Admin orders')
   const { token } = useAdminAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const activeStage = (searchParams.get('stage') as StageFilter) || 'all'
+  const query = searchParams.get('q') || ''
+
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
+
+  function updateParam(key: string, value: string) {
+    const next = new URLSearchParams(searchParams)
+    if (!value || value === 'all') next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
+  }
 
   useEffect(() => {
     if (!token) return
@@ -72,12 +92,39 @@ export function AdminOrders() {
       setError(
         requestError instanceof Error
           ? requestError.message
-          : 'Could not update the order.',
+          : 'Could not update order progress.',
       )
     } finally {
       setBusyId(null)
     }
   }
+
+  const stageCounts = useMemo(() => {
+    const counts: Record<StageFilter, number> = {
+      all: orders.length,
+      accepted: 0,
+      shipped: 0,
+      'out-for-delivery': 0,
+      delivered: 0,
+    }
+    for (const order of orders) {
+      const norm = normalizeOrderStatus(order.status)
+      counts[norm] += 1
+    }
+    return counts
+  }, [orders])
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return orders.filter((order) => {
+      if (activeStage !== 'all' && normalizeOrderStatus(order.status) !== activeStage) return false
+      if (!needle) return true
+      const orderCode = `tw-${String(order.id).padStart(5, '0')}`
+      return `${orderCode} ${order.customer_name} ${order.email} ${order.city}`
+        .toLowerCase()
+        .includes(needle)
+    })
+  }, [orders, activeStage, query])
 
   const revenue = orders.reduce((sum, order) => sum + order.total, 0)
 
@@ -85,51 +132,85 @@ export function AdminOrders() {
     <div className="admin-page">
       <div className="admin-page__head">
         <div>
-          <p className="admin-eyebrow">Sales & Demo Fulfillment</p>
           <h1>Orders</h1>
           <p className="admin-page__lede">
-            Every order placed through the storefront, newest first. Advance demo fulfillment
-            stages (Accepted → Shipped → Out for delivery → Delivered) or set a demo arrival
-            estimate; customers see updates on their Account page.
+            Review customer orders and advance fulfillment stages. Stage changes and arrival
+            estimates update immediately on each customer&rsquo;s Account tracker.
           </p>
         </div>
 
-        <div className="admin-head-meta">
-          <span>
-            <strong>{orders.length}</strong> orders
-          </span>
-          <span>
-            <strong>{formatPrice(revenue)}</strong> revenue
-          </span>
+        <div className="admin-head-stats">
+          <div className="admin-head-stat">
+            <span>Total orders</span>
+            <strong className="admin-mono">{orders.length}</strong>
+          </div>
+          <div className="admin-head-stat">
+            <span>Gross total</span>
+            <strong className="admin-mono">{formatPrice(revenue)}</strong>
+          </div>
         </div>
       </div>
 
-      {error ? (
-        <p className="admin-form-error" role="alert">
-          <AlertTriangle size={15} aria-hidden="true" /> {error}
-        </p>
-      ) : null}
+      <AdminFeedback
+        error={error}
+        notice={notice}
+        onClearError={() => setError(null)}
+        onClearNotice={() => setNotice(null)}
+      />
 
-      {notice ? (
-        <p className="admin-notice" role="status">
-          <CheckCircle2 size={15} aria-hidden="true" /> {notice}
-        </p>
-      ) : null}
+      <section className="admin-surface" aria-label="Order filter toolbar">
+        <div className="admin-toolbar">
+          <div className="admin-filter-tabs" role="tablist" aria-label="Filter orders by fulfillment stage">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeStage === 'all'}
+              className={`admin-filter-tab${activeStage === 'all' ? ' is-active' : ''}`}
+              onClick={() => updateParam('stage', 'all')}
+            >
+              All ({stageCounts.all})
+            </button>
+            {ORDER_STAGES.map((stage) => (
+              <button
+                key={stage.key}
+                type="button"
+                role="tab"
+                aria-selected={activeStage === stage.key}
+                className={`admin-filter-tab${activeStage === stage.key ? ' is-active' : ''}`}
+                onClick={() => updateParam('stage', stage.key)}
+              >
+                {stage.label} ({stageCounts[stage.key]})
+              </button>
+            ))}
+          </div>
+
+          <label className="admin-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              value={query}
+              onChange={(event) => updateParam('q', event.target.value)}
+              placeholder="Search order ID, customer, or city…"
+              aria-label="Search orders"
+            />
+          </label>
+        </div>
+      </section>
 
       {loading ? (
-        <div className="admin-loading admin-loading--inline">
-          <LoaderCircle className="spin" size={20} aria-hidden="true" />
-          <p>Loading orders…</p>
-        </div>
-      ) : orders.length === 0 ? (
-        <div className="admin-card admin-empty-card">
-          <ReceiptText size={26} aria-hidden="true" />
-          <h2>No orders yet</h2>
-          <p>Orders will appear here as soon as a customer checks out.</p>
-        </div>
+        <AdminLoadingState label="Loading orders…" />
+      ) : visible.length === 0 ? (
+        <AdminEmptyState
+          icon={ReceiptText}
+          title={orders.length === 0 ? 'No orders yet' : 'No matching orders'}
+          detail={
+            orders.length === 0
+              ? 'Orders will appear here as soon as a customer completes checkout.'
+              : 'Clear your search query or select a different stage filter.'
+          }
+        />
       ) : (
         <div className="admin-orders">
-          {orders.map((order) => (
+          {visible.map((order) => (
             <AdminOrderCard
               key={order.id}
               order={order}
@@ -175,23 +256,24 @@ function AdminOrderCard({
   return (
     <article className="admin-order">
       <header className="admin-order__head">
-        <div>
-          <p className="admin-order__id">
-            {orderCode}
-            <span className={`admin-status admin-status--${currentStatus}`}>
+        <div className="admin-order__head-left">
+          <div className="admin-order__id-row">
+            <span className="admin-order__id admin-mono">{orderCode}</span>
+            <span className={`admin-pill admin-pill--${currentStatus}`}>
               {getOrderStatusLabel(currentStatus)}
             </span>
-          </p>
+          </div>
           <p className="admin-order__date">Placed {formatDate(order.created_at)}</p>
         </div>
-        <p className="admin-order__total">{formatPrice(order.total)}</p>
+
+        <p className="admin-order__total admin-mono">{formatPrice(order.total)}</p>
       </header>
 
       <div className="admin-order__body">
         <div className="admin-order__customer">
-          <p className="admin-table__strong">{order.customer_name}</p>
-          <p className="admin-table__sub">{order.email}</p>
-          <p className="admin-table__sub">
+          <p className="admin-table__primary">{order.customer_name}</p>
+          <p className="admin-table__secondary">{order.email}</p>
+          <p className="admin-table__secondary">
             {order.address}, {order.city} {order.postal_code}, {order.country}
           </p>
         </div>
@@ -211,13 +293,19 @@ function AdminOrderCard({
       <div className="admin-order__tracking">
         <div className="admin-order__stages">
           {ORDER_STAGES.map((stage, idx) => {
-            const stamp = stage.dateKey === 'accepted_at' ? order.accepted_at ?? order.created_at : order[stage.dateKey]
+            const stamp =
+              stage.dateKey === 'accepted_at'
+                ? order.accepted_at ?? order.created_at
+                : order[stage.dateKey]
             const active = idx <= stageIndex
             return (
-              <span key={stage.key} className={`admin-order__stage${active ? ' is-done' : ''}`}>
-                <strong>{stage.label}</strong>
-                <small>{active && stamp ? formatDate(stamp) : '—'}</small>
-              </span>
+              <div key={stage.key} className={`admin-order__stage${active ? ' is-done' : ''}`}>
+                <span className="admin-order__stage-dot" aria-hidden="true" />
+                <div>
+                  <strong>{stage.label}</strong>
+                  <small className="admin-mono">{active && stamp ? formatDate(stamp) : '—'}</small>
+                </div>
+              </div>
             )
           })}
         </div>
@@ -249,7 +337,7 @@ function AdminOrderCard({
           {nextStage ? (
             <button
               type="button"
-              className="admin-btn admin-btn--tiny admin-btn--primary"
+              className="admin-btn admin-btn--sm admin-btn--primary"
               disabled={busy}
               onClick={() =>
                 onSave(
@@ -259,13 +347,13 @@ function AdminOrderCard({
                 )
               }
             >
-              Advance to {nextStage.label}
+              <span>Advance to {nextStage.label}</span>
               <ArrowRight size={13} aria-hidden="true" />
             </button>
           ) : null}
 
           <div className="admin-order__eta">
-            <label htmlFor={`eta-${order.id}`}>Demo arrival estimate</label>
+            <label htmlFor={`eta-${order.id}`}>Estimated arrival</label>
             <input
               id={`eta-${order.id}`}
               type="date"
@@ -276,7 +364,7 @@ function AdminOrderCard({
             {etaChanged ? (
               <button
                 type="button"
-                className="admin-btn admin-btn--tiny"
+                className="admin-btn admin-btn--sm admin-btn--primary"
                 disabled={busy}
                 onClick={() =>
                   onSave(
@@ -285,7 +373,7 @@ function AdminOrderCard({
                       ? { estimated_arrival: etaDraft }
                       : { clear_estimated_arrival: true },
                     etaDraft
-                      ? `Saved demo arrival estimate (${etaDraft}) for ${orderCode}.`
+                      ? `Saved arrival estimate (${etaDraft}) for ${orderCode}.`
                       : `Cleared arrival estimate for ${orderCode}.`,
                   )
                 }
@@ -296,7 +384,7 @@ function AdminOrderCard({
             {order.estimated_arrival && !etaChanged ? (
               <button
                 type="button"
-                className="admin-btn admin-btn--tiny admin-btn--ghost"
+                className="admin-btn admin-btn--sm admin-btn--ghost"
                 disabled={busy}
                 onClick={() =>
                   onSave(

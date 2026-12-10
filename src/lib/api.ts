@@ -7,9 +7,33 @@
  *   - backend error messages become normal JavaScript Error objects.
  */
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000').replace(
-  /\/$/,
-  '',
+const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
+
+/**
+ * Resolve a configured API origin (e.g. `http://127.0.0.1:8000`).
+ * Ignores accidental route paths like `/api/chat` or `/api/admin/login` so
+ * requests do not hit the Vite dev server and fail parsing an HTML page.
+ */
+export function resolveApiBaseUrl(
+  rawUrl: string | undefined,
+  fallbackUrl: string,
+  envName: string,
+): string {
+  const trimmed = rawUrl?.trim()
+  if (!trimmed) return fallbackUrl.replace(/\/+$/, '')
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed.replace(/\/+$/, '')
+  }
+  console.warn(
+    `[TechWorld] Ignoring ${envName}="${trimmed}" because it must be an http(s):// server URL, not a route path.`,
+  )
+  return fallbackUrl.replace(/\/+$/, '')
+}
+
+export const API_BASE_URL = resolveApiBaseUrl(
+  import.meta.env.VITE_API_URL,
+  DEFAULT_API_BASE_URL,
+  'VITE_API_URL',
 )
 
 export class ApiError extends Error {

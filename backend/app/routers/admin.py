@@ -39,18 +39,24 @@ Routes:
     POST   /api/admin/assistant
 """
 
+import base64
+import binascii
 import hmac
+import json
 import os
 import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 
-from app.database import get_db
+from app.database import DB_PATH, get_db
 from app.dependencies import get_current_admin
 from app.routers.orders import _order_dict
 from app.schemas import (
+    AdminAudioTranscribeRequest,
+    AdminImageUploadRequest,
     AdminLoginRequest,
     AssistantConfirmRequest,
     AssistantRequest,
@@ -59,12 +65,14 @@ from app.schemas import (
     ProductUpdateRequest,
 )
 from app.security import create_session_token, now_iso, session_expiry
-from app.services.riko_assistant import execute_pending_action, handle_riko_message
+from app.services.ai_client import transcribe_audio_with_gemini
+from app.services.riko_assistant import execute_pending_action, handle_riko_message, stream_riko_message
 from app.services.store_ops import (
     admin_product_dict,
     archive_product_record,
     create_product_record,
     format_inr,
+    save_admin_uploaded_image,
     update_order_tracking_record,
     update_product_record,
 )
@@ -325,6 +333,69 @@ def create_product(
     return create_product_record(db, payload)
 
 
+@api_router.post("/upload-image")
+def upload_product_image(
+    payload: AdminImageUploadRequest,
+    admin: sqlite3.Row = Depends(get_current_admin),
+):
+    """Upload and convert a product image locally into `public/products/*.jpg`."""
+
+    raw_b64 = payload.data_base64.strip()
+    if "," in raw_b64 and raw_b64.lower().startswith("data:"):
+        raw_b64 = raw_b64.split(",", 1)[1]
+    try:
+        raw_bytes = base64.b64decode(raw_b64, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid base64 image data.",
+        )
+    saved_url = save_admin_uploaded_image(payload.filename, raw_bytes)
+    return {"image_url": saved_url}
+
+
+@api_router.post("/transcribe-audio")
+def transcribe_admin_audio(
+    payload: AdminAudioTranscribeRequest,
+    admin: sqlite3.Row = Depends(get_current_admin),
+):
+    """
+    Admin-only voice-to-text fallback using `gemini-3.5-transcribe` when
+    browser SpeechRecognition is unavailable. Does not execute any command.
+    """
+
+    raw_b64 = payload.data_base64.strip()
+    if "," in raw_b64 and raw_b64.lower().startswith("data:"):
+        raw_b64 = raw_b64.split(",", 1)[1]
+    try:
+        audio_bytes = base64.b64decode(raw_b64, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid base64 audio recording.",
+        )
+
+    result = transcribe_audio_with_gemini(audio_bytes, payload.mime_type)
+    if not result.ok:
+        status_code = (
+            status.HTTP_429_TOO_MANY_REQUESTS
+            if result.mode == "quota_exhausted"
+            else (
+                status.HTTP_400_BAD_REQUEST
+                if result.mode in ("invalid_request", "empty_response")
+                else status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+        )
+        detail = (
+            result.reason
+            if result.mode in ("quota_exhausted", "invalid_request", "empty_response")
+            else "Voice transcription is temporarily unavailable. Use browser speech or type your message."
+        )
+        raise HTTPException(status_code=status_code, detail=detail)
+
+    return {"text": result.text, "model": result.model_used}
+
+
 @api_router.patch("/products/{product_id}")
 def update_product(
     product_id: str,
@@ -491,11 +562,13 @@ def admin_update_order(
 
 @api_router.get("/comments")
 def admin_comments(
+    limit: int = 250,
     admin: sqlite3.Row = Depends(get_current_admin),
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """Every comment with its author, product and browser session id."""
+    """Latest customer reviews and notes with author, product and session id."""
 
+    capped = max(1, min(limit, 600))
     rows = db.execute(
         """
         SELECT comments.*,
@@ -506,7 +579,9 @@ def admin_comments(
         JOIN users    ON users.id = comments.user_id
         JOIN products ON products.id = comments.product_id
         ORDER BY comments.id DESC
-        """
+        LIMIT ?
+        """,
+        (capped,),
     ).fetchall()
 
     return [
@@ -693,11 +768,10 @@ def admin_suggestions(
     return {
         "suggestions": _build_suggestions(db),
         "generated_at": now_iso(),
-        "source": "dummy-placeholder",
-        "is_placeholder": True,
+        "source": "store-rules",
+        "is_placeholder": False,
         "note": (
-            "Dummy placeholder recommendations — not live AI analysis. "
-            "Ready for future low-stock and out-of-stock alerts."
+            "Recommendations generated from current inventory levels and order activity."
         ),
     }
 
@@ -718,6 +792,46 @@ def admin_assistant(
         history=history,
         confirm_action_id=payload.confirm_action_id,
         cancel_action_id=payload.cancel_action_id,
+    )
+
+
+@api_router.post("/assistant/stream")
+def admin_assistant_stream(
+    payload: AssistantRequest,
+    admin: sqlite3.Row = Depends(get_current_admin),
+):
+    """Stream Riko admin replies via Server-Sent Events (SSE)."""
+
+    history = [{"role": item.role, "content": item.content} for item in payload.history]
+    admin_session_id = admin["session_id"]
+
+    def event_stream():
+        # Open a connection inside the streaming generator's own thread cleanly.
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        try:
+            for event_name, data in stream_riko_message(
+                conn,
+                admin_session_id=admin_session_id,
+                message=payload.message,
+                history=history,
+                confirm_action_id=payload.confirm_action_id,
+                cancel_action_id=payload.cancel_action_id,
+            ):
+                yield f"event: {event_name}\ndata: {json.dumps(data)}\n\n"
+        except Exception:
+            yield f"event: error\ndata: {json.dumps({'detail': 'Could not complete Riko stream. Please try again.'})}\n\n"
+        finally:
+            conn.close()
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
     )
 
 

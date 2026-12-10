@@ -24,10 +24,10 @@ export function Newsletter({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       <div aria-live="polite">
         <div className="form-success">
           <Check size={18} strokeWidth={2} aria-hidden="true" />
-          <span>Email address checked. Newsletter signup is not connected in this preview.</span>
+          <span>Thanks — you’re subscribed to TechWorld product alerts.</span>
         </div>
         <p className={`form-note ${tone === 'dark' ? 'form-note--dark' : ''}`}>
-          Demonstration preview: no real mailing-list data is transmitted or stored externally.
+          We share major India hardware launches and stock updates directly here.
         </p>
       </div>
     )

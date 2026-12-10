@@ -20,15 +20,25 @@ backend/
 │   ├── schemas.py         # Pydantic models (the shape of request/response data)
 │   ├── dependencies.py    # "who is logged in?" helper
 │   ├── seed_data.json     # base demo products and categories
+│   ├── services/
+│   │   ├── ai_client.py   # Gemini client used by the chatbots
+│   │   └── rag/           # RAG: chunk, embed, store and search knowledge
 │   └── routers/
 │       ├── auth.py        # register, login, logout, me
 │       ├── products.py    # product, category and brand reads
 │       ├── orders.py      # checkout and order history
 │       ├── comments.py    # product comments (public read, login to post)
+│       ├── rag.py         # knowledge-base status, search and ask
 │       └── admin.py       # hidden admin console API + cloud/AI placeholders
 ├── data/
-│   └── techworld.db       # created automatically on first start
+│   ├── techworld.db       # created automatically on first start
+│   ├── chroma/            # local vector database (created by ingestion)
+│   └── knowledge/
+│       └── store_faq.md   # store policies indexed by RAG
+├── tests/
+│   └── test_rag.py        # fast tests with no network calls
 ├── chatbot.py             # standalone customer chatbot app
+├── ingest_rag.py          # CLI: build the RAG knowledge base
 ├── requirements.txt
 └── README.md
 ```
@@ -48,6 +58,15 @@ pip install -r requirements.txt
 
 uvicorn app.main:app --reload --port 8000
 ```
+
+> **Python version note:** ChromaDB depends on `onnxruntime`, which may not have
+> wheels for the newest Python release yet. If `pip install` fails with
+> "No matching distribution found for onnxruntime", create the environment with
+> Python 3.14 (or an older supported version):
+>
+> ```bash
+> python3.14 -m venv .venv
+> ```
 
 You should see something like:
 
@@ -236,9 +255,12 @@ Query examples for `/api/products`:
 | `PATCH` | `/api/admin/orders/{id}` | Update order stage (`accepted`, `shipped`, `out-for-delivery`, `delivered`) and demo arrival estimate |
 | `GET` | `/api/admin/comments` | Every comment with browser session id |
 | `DELETE` | `/api/admin/comments/{id}` | Delete any comment |
-| `GET` | `/api/admin/suggestions` | Dummy placeholder stock/activity recommendations |
-| `POST` | `/api/admin/assistant` | Ask Riko (admin-only assistant) a question or stage an action |
+| `GET` | `/api/admin/suggestions` | Store-rule low-stock and order insights |
+| `POST` | `/api/admin/assistant` | Ask Riko (admin-only assistant) a question or stage a validated change |
+| `POST` | `/api/admin/assistant/stream` | Stream Riko replies incrementally via Server-Sent Events (`text/event-stream`) |
 | `POST` | `/api/admin/assistant/confirm` | Confirm or cancel a staged Riko product/order/goal change |
+| `POST` | `/api/admin/upload-image` | Convert an admin-uploaded image locally into `public/products/*.jpg` |
+| `POST` | `/api/admin/transcribe-audio` | Optional voice transcription fallback (`gemini-3.5-transcribe`) when browser SpeechRecognition is unavailable |
 
 The admin API is protected by its own `admin_sessions` table and the
 `get_current_admin` dependency; a customer login never grants admin access.
@@ -305,11 +327,149 @@ Both chatbots run inside the main FastAPI server on port `8000` (`app/routers/cu
 - **Storefront customer advisor** (`GET /api/user/chat/context`, `POST /api/user/chat`): uses public non-archived catalogue data, public comments (distinguished from verified specs), validated cart IDs, and—only when a valid customer Bearer token is present—that signed-in customer's own orders (`WHERE user_id = ?`). Never exposes admin capabilities.
 - **Riko (admin-only assistant)** (`POST /api/admin/assistant`, `POST /api/admin/assistant/confirm`): protected by `get_current_admin` (`admin_sessions`), uses targeted admin queries for catalogue/stock quantities, daily sales reports, financial goal math, orders, and customer feedback, and requires explicit confirmation before applying product/order/goal writes.
 
-Set `GEMINI_API_KEY` in the backend environment to enable Gemini responses (optional `GEMINI_MODEL`, default `gemini-2.5-flash`). When `GEMINI_API_KEY` is omitted or unreachable, both assistants fall back gracefully to local SQLite-grounded Python handlers without failing or leaking credentials. `backend/chatbot.py` remains available as an optional standalone launcher for the customer endpoint on port `8002`.
+Set `GEMINI_API_KEY` in the backend environment to enable Gemini responses:
+
+- `GEMINI_ROUTINE_MODELS` (default `gemini-3.5-flash-lite,gemini-3.1-flash-lite`) serves routine storefront/admin queries and tool calls.
+- `GEMINI_COMPLEX_MODELS` (default `gemini-3.6-flash,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite`) serves detailed specification synthesis and source-page analysis.
+- `GEMINI_TRANSCRIBE_MODEL` (default `gemini-3.5-transcribe`) backs `POST /api/admin/transcribe-audio` conservatively (3 RPM / 10K TPM / 25 RPD local estimate).
+
+When `GEMINI_API_KEY` is omitted or temporarily exhausted/unavailable, both assistants fail over once per approved candidate model and then fall back gracefully to local SQLite-grounded Python handlers without failing or leaking credentials. `backend/chatbot.py` remains available as an optional standalone launcher for the customer endpoint on port `8002`.
 
 ---
 
-## 8. Notes before public deployment
+## 8. RAG knowledge base
+
+RAG (**retrieval-augmented generation**) means: before the AI answers, we
+search our own documents for the most relevant passages and give those
+passages to the model as context. The model does not need to memorise the
+catalogue; it reads the retrieved text.
+
+### How the pipeline works
+
+```text
+catalogue JSON ─┐
+reviews (SQLite)├─> loaders.py ─> chunker.py ─> embedder.py ─> ChromaDB
+project docs ───┤                (~900 chars)   (Gemini)       (data/chroma)
+store FAQ ──────┘
+
+user question ──> embedder.py ──> ChromaDB search ──> top chunks ──> Gemini answer
+```
+
+The code lives in `app/services/rag/`. Each file does one job:
+
+| File | Job |
+| --- | --- |
+| `config.py` | Read every RAG setting from environment variables |
+| `types.py` | The `Document`, `Chunk` and `RetrievedChunk` data classes |
+| `chunker.py` | Split long text into searchable pieces with title + overlap |
+| `loaders.py` | Read products, reviews, project docs and the store FAQ |
+| `embedder.py` | Call `gemini-embedding-2` / `gemini-embedding-001` |
+| `store.py` | Save vectors in Chroma and search them again |
+| `ingest.py` | The load → chunk → embed → store flow |
+| `retriever.py` | Embed a query and return matching chunks |
+| `answer.py` | Ask Gemini to answer using only the retrieved context |
+
+Two rules keep search quality high:
+
+1. **Documents use `RETRIEVAL_DOCUMENT`, queries use `RETRIEVAL_QUERY`.**
+   Gemini expects this difference.
+2. **One collection contains vectors from one model only.** Different models
+   produce different vector spaces even at the same dimension. The chosen model
+   is saved in `data/chroma/active_index.json`, and queries reuse it.
+
+### Build the index
+
+Ingestion is a separate command because embedding hundreds of chunks uses API
+quota. Run it from `backend/` whenever the source files change:
+
+```bash
+cd backend
+python ingest_rag.py --rebuild
+```
+
+Useful options:
+
+```bash
+python ingest_rag.py --dry-run          # chunk only, no API calls
+python ingest_rag.py --only products    # one source (repeatable)
+python ingest_rag.py --rebuild          # delete the old index first
+```
+
+A full run indexes roughly **150 documents into ~450 chunks**. The free tier
+allows about **30,000 embedding tokens per minute**, so the embedder pauses
+between batches and a full build takes a few minutes. That is expected.
+
+### Settings
+
+All settings are optional; the defaults work for the demo.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `RAG_EMBEDDING_MODELS` | `gemini-embedding-2,gemini-embedding-001` | Priority list; the first working model is used |
+| `RAG_EMBEDDING_DIM` | `768` | Vector size (must be the same for documents and queries) |
+| `RAG_CHROMA_DIR` | `backend/data/chroma` | Folder for the local vector database |
+| `RAG_COLLECTION_PREFIX` | `techworld_knowledge` | Collection name prefix |
+| `RAG_CHUNK_SIZE` | `900` | Target chunk size in characters |
+| `RAG_CHUNK_OVERLAP` | `150` | Characters repeated between chunks |
+| `RAG_EMBED_BATCH` | `32` | Texts per embedding request (maximum 100) |
+| `RAG_TPM_LIMIT` | `24000` | Conservative tokens-per-minute budget for pacing (`0` disables it) |
+| `RAG_TOP_K` | `6` | Default number of chunks returned |
+| `RAG_MIN_SCORE` | `0.35` | Minimum cosine similarity to keep a result |
+
+### Query it
+
+Start the backend (`uvicorn app.main:app --reload --port 8000`) and try:
+
+```bash
+# What is in the index?
+curl -s http://127.0.0.1:8000/api/rag/status | python3 -m json.tool
+
+# Raw similarity search
+curl -s -X POST http://127.0.0.1:8000/api/rag/search \
+  -H "Content-Type: application/json" \
+  -d '{"query":"gaming laptop under 80000","top_k":4}' | python3 -m json.tool
+
+# Grounded answer with citations
+curl -s -X POST http://127.0.0.1:8000/api/rag/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question":"What is the return window?"}' | python3 -m json.tool
+```
+
+`/api/rag/search` returns the chunks themselves. `/api/rag/ask` sends those
+chunks to Gemini with a strict instruction: answer only from the context, cite
+`[1]`, `[2]`, and say "I don't have that information..." when the answer is
+missing. If Gemini is unavailable, the endpoint still returns the best raw
+passages.
+
+### Troubleshooting
+
+- **`429 RESOURCE_EXHAUSTED` while ingesting** — the free tier counts tokens
+  per minute. Keep `RAG_TPM_LIMIT` at a safe value (24000 by default), or wait a
+  minute and rerun. The embedder retries and honours Gemini's suggested delay.
+- **`No RAG index has been built yet`** — run `python ingest_rag.py --rebuild`.
+- **Model/dimension mismatch** — changing `RAG_EMBEDDING_MODELS` or
+  `RAG_EMBEDDING_DIM` starts a different collection. Run `--rebuild`; do not
+  mix two models in one index.
+- **No search results** — lower `RAG_MIN_SCORE` a little, or check that the
+  source actually appears in the ingest summary.
+- **`pip install` fails on `onnxruntime`** — Chroma depends on onnxruntime,
+  which may not have wheels for the newest Python. Create the virtual
+  environment with Python 3.14 (or an older supported version) and reinstall
+  `requirements.txt`.
+
+### Run the RAG tests
+
+The tests use a fake 3-dimension vector and a temporary Chroma folder, so they
+need no API key and no network:
+
+```bash
+cd backend
+python -m pytest tests -q
+```
+
+---
+
+## 9. Notes before public deployment
 
 This is a learning/demo backend. Before a real shop:
 

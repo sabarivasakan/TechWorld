@@ -175,8 +175,8 @@ export function Checkout() {
             <h1>Thank you, {placedOrder.customer_name.split(' ')[0]}.</h1>
             <p>
               Order <strong>TW-{String(placedOrder.id).padStart(5, '0')}</strong> has been saved to
-              your account. A confirmation would normally be emailed to{' '}
-              <strong>{placedOrder.email}</strong>; this demo does not send email.
+              your account for <strong>{placedOrder.email}</strong>. Track progress anytime below
+              or from your Account page.
             </p>
 
             <div className="checkout-confirm__summary">
@@ -254,8 +254,8 @@ export function Checkout() {
             <h1>Almost yours.</h1>
           </div>
           <p className="lede">
-            You are signed in as <strong>{user?.email}</strong>. Confirm your delivery details and
-            place the order. No payment is collected in this demo.
+            You are signed in as <strong>{user?.email}</strong>. Confirm your delivery details below
+            to place your order.
           </p>
         </div>
 
@@ -397,8 +397,8 @@ export function Checkout() {
               <p className="checkout-payment-note">
                 <LockKeyhole size={16} aria-hidden="true" />
                 <span>
-                  Demo checkout. No card details are requested and no payment is taken. Placing the
-                  order records it in the local SQLite database.
+                  Express order confirmation. Placing your order reserves stock immediately and
+                  opens live milestone tracking in your account.
                 </span>
               </p>
             </section>

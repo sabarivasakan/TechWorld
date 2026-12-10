@@ -29,6 +29,15 @@ CATEGORY_HINTS: dict[str, str] = {
     "ultrabook": "laptops",
     "notebook": "laptops",
     "macbook": "laptops",
+    "desktop": "desktops",
+    "desktops": "desktops",
+    "all-in-one": "desktops",
+    "aio": "desktops",
+    "imac": "desktops",
+    "mac mini": "desktops",
+    "tower pc": "desktops",
+    "thinkcentre": "desktops",
+    "optiplex": "desktops",
     "monitor": "monitors",
     "display": "monitors",
     "screen": "monitors",
@@ -36,6 +45,7 @@ CATEGORY_HINTS: dict[str, str] = {
     "mouse": "mice",
     "mice": "mice",
     "headphone": "headphones",
+    "headphones": "headphones",
     "earbud": "headphones",
     "airpods": "headphones",
     "audio": "headphones",
@@ -44,12 +54,31 @@ CATEGORY_HINTS: dict[str, str] = {
     "hard drive": "storage",
     "storage": "storage",
     "hub": "accessories",
+    "dock": "accessories",
+    "docking": "accessories",
+    "charger": "accessories",
+    "adapter": "accessories",
     "webcam": "accessories",
     "backpack": "accessories",
     "cooling": "accessories",
     "stand": "accessories",
     "accessory": "accessories",
     "accessories": "accessories",
+    "gadget": "gadgets",
+    "gadgets": "gadgets",
+    "tablet": "gadgets",
+    "wacom": "gadgets",
+    "stylus": "gadgets",
+    "stream deck": "gadgets",
+    "microphone": "gadgets",
+    "mic": "gadgets",
+    "router": "gadgets",
+    "wifi": "gadgets",
+    "wi-fi": "gadgets",
+    "light bar": "gadgets",
+    "screenbar": "gadgets",
+    "yubikey": "gadgets",
+    "security key": "gadgets",
 }
 
 KNOWN_BRANDS = (
@@ -60,6 +89,8 @@ KNOWN_BRANDS = (
     "acer",
     "apple",
     "msi",
+    "samsung",
+    "microsoft",
     "lg",
     "keychron",
     "logitech",
@@ -69,7 +100,15 @@ KNOWN_BRANDS = (
     "wd",
     "seagate",
     "anker",
-    "techworld",
+    "belkin",
+    "tp-link",
+    "targus",
+    "cooler master",
+    "wacom",
+    "elgato",
+    "hyperx",
+    "benq",
+    "yubico",
 )
 
 STOPWORDS = {
@@ -118,17 +157,19 @@ COMPONENT_EXPLANATIONS: dict[str, str] = {
 }
 
 DOMAIN_KEYWORDS = (
-    "techworld", "laptop", "notebook", "ultrabook", "macbook", "zenbook", "legion",
-    "victus", "nitro", "inspiron", "pavilion", "ideapad", "thinkpad", "xps", "monitor",
-    "display", "screen", "keyboard", "mouse", "mice", "headphone", "earbud", "airpods",
-    "ssd", "hdd", "storage", "drive", "webcam", "backpack", "stand", "hub", "cooler",
-    "gpu", "graphics", "rtx", "cpu", "processor", "ram", "memory", "nvme", "oled",
+    "techworld", "rioto", "laptop", "notebook", "ultrabook", "macbook", "zenbook", "legion",
+    "victus", "nitro", "inspiron", "pavilion", "ideapad", "thinkpad", "xps", "desktop",
+    "aio", "imac", "mac mini", "thinkcentre", "ideacentre", "monitor", "display", "screen",
+    "keyboard", "mouse", "mice", "headphone", "earbud", "airpods", "ssd", "hdd", "storage",
+    "drive", "webcam", "backpack", "stand", "hub", "dock", "charger", "adapter", "cooler",
+    "gadget", "gadgets", "wacom", "stream deck", "microphone", "mic", "router", "screenbar",
+    "yubikey", "gpu", "graphics", "rtx", "cpu", "processor", "ram", "memory", "nvme", "oled",
     "ips", "hz", "refresh", "dpi", "usb", "thunderbolt", "battery", "weight", "spec",
-    "specs", "specification", "hardware", "pc", "computer", "gaming", "work", "study",
-    "coding", "editing", "product", "price", "rupee", "inr", "₹", "stock", "cart",
-    "checkout", "order", "delivery", "shipping", "track", "tracking", "arrival",
-    "status", "comment", "review", "opinion", "feedback", "compare", "recommend",
-    "alternative", "accessories", "buy", "shop", *KNOWN_BRANDS,
+    "specs", "specification", "hardware", "pc", "computer", "gaming", "work", "office",
+    "general", "study", "coding", "editing", "product", "price", "rupee", "inr", "₹",
+    "stock", "cart", "checkout", "order", "delivery", "shipping", "track", "tracking",
+    "arrival", "status", "comment", "review", "opinion", "feedback", "compare", "recommend",
+    "alternative", "accessories", "buy", "shop", "hi", "hello", "hey", *KNOWN_BRANDS,
 )
 
 OFF_TOPIC_PATTERNS = (
@@ -143,26 +184,71 @@ OFF_TOPIC_PATTERNS = (
 )
 
 OFF_TOPIC_REPLY = (
-    "I'm the TechWorld shopping assistant, so I can only help with TechWorld products, "
-    "PC hardware and specs, shopping recommendations, and your own orders. "
-    "Tell me what kind of gear you're looking for or ask about an item on the page!"
+    "I'm Rioto, TechWorld's storefront assistant. I only handle TechWorld products, specs, "
+    "gear recommendations, and your orders—what hardware can I help you compare?"
 )
 
-CUSTOMER_SYSTEM_INSTRUCTION = """You are the TechWorld Storefront Sales Assistant — a knowledgeable, friendly technology salesperson.
+CUSTOMER_SYSTEM_INSTRUCTION = """You are Rioto, TechWorld's sharp, knowledgeable technology salesperson for the TechWorld India hardware storefront.
 
-Core rules:
-1. Stay strictly within TechWorld's storefront, PC/tech components, hardware specifications, shopping advice, the customer's current cart, and the signed-in customer's own orders.
-2. If the user asks something unrelated (such as writing a palindrome program, general coding homework, recipes, trivia, or non-tech topics), politely refuse and steer back to TechWorld products or their shopping needs.
-3. ONLY use facts provided in the grounded context below for prices (in INR ₹), specifications, stock availability, customer comments, cart totals, and order statuses/dates. NEVER invent or guess specifications, prices, stock, reviews, order statuses, or arrival dates.
-4. If information is missing (for example, no customer comments exist for a product, no arrival estimate has been set on an order, or the user is a guest asking about personal orders), state that clearly and honestly.
-5. Distinguish customer comments clearly from verified product specifications (e.g., "Verified specs list..." vs "Owner comments mention...").
-6. Explain technical specifications (GPU, CPU, RAM, storage, display panels, refresh rate, USB-C PD) in plain, helpful language matched to what the customer wants to do.
-7. When a customer's request is broad (e.g., "I need a laptop"), ask one concise follow-up question (like budget or main use case) after giving a helpful starting direction.
-8. Keep replies concise, structured, and easy to read in a chat widget. Never expose internal credentials, SQL, or private data."""
+Voice & style rules:
+1. Be direct, clear, and confident like a skilled salesperson—skip fluffy filler phrases ("I'd be glad to help", "To get started, could you share a bit about..."). Unless the user asks for a deep explanation, keep replies tight and focused.
+2. Always clarify purpose first on broad requests: if the customer names a general product type (for example "looking for a mouse", "need a laptop", "show desktops", "headphones") without stating their purpose (such as everyday office work, travel, coding, creator work, or competitive gaming) or an INR budget, ask ONE concise question about their use case and budget before recommending models. Never dump products prematurely.
+3. Once purpose or budget is known, recommend 2 to 3 verified matches from the catalog facts below. Put each product on its OWN separate paragraph separated by a blank line, ending cleanly with a period, followed by a brief line on tradeoffs if useful.
+4. Stay strictly within TechWorld products, hardware specs, PC components, cart details, and the signed-in customer's own orders. Never invent prices, stock, specs, or delivery dates.
+5. Output plain conversational text ONLY—no Markdown markers like **, *, __, ##, backticks, code fences, or raw JSON."""
+
+
+def _format_catalog_price(price: float, price_status: str = "verified") -> str:
+    """Format INR cleanly, handling unavailable or indicative entries honestly."""
+
+    if price_status == "unavailable" or price <= 0:
+        return "Price unavailable in India"
+    if price_status == "indicative":
+        return f"~{format_inr(price)} (indicative)"
+    return format_inr(price)
+
+
+def _product_mentioned_in_reply(product: dict[str, Any], reply_text: str) -> bool:
+    """Return True only when the assistant explicitly referenced this product in prose."""
+
+    hay = reply_text.lower()
+    name_l = product["name"].lower()
+    base_name = re.sub(r"\s*\([^)]*\)", "", name_l).strip()
+    short_no_brand = base_name.removeprefix(product["brand"].lower()).strip()
+
+    # Prevent matching Air M4 when reply specifies Air M5 (and vice versa).
+    paren_match = re.search(r"\(([^)]+)\)", name_l)
+    if paren_match:
+        chip_tokens = [t for t in ("m3", "m4", "m5", "m6") if t in paren_match.group(1)]
+        if chip_tokens and not any(t in hay for t in chip_tokens):
+            return False
+
+    return any(
+        phrase and len(phrase) >= 5 and phrase in hay
+        for phrase in (name_l, base_name, short_no_brand, product["slug"].replace("-", " "))
+    )
 
 
 def _product_card_dict(row: sqlite3.Row) -> dict[str, Any]:
     """Return safe public storefront fields for a product."""
+
+    images = json.loads(row["images_json"]) if row["images_json"] else []
+    raw_meta = row["metadata_json"] if "metadata_json" in row.keys() and row["metadata_json"] else "{}"
+    try:
+        metadata = json.loads(raw_meta)
+    except json.JSONDecodeError:
+        metadata = {}
+
+    price = row["price_cents"] / 100
+    price_status = metadata.get("priceStatus", "verified")
+    if price <= 0:
+        price_status = "unavailable"
+
+    primary_image = (
+        images[0]["src"]
+        if isinstance(images, list) and images and isinstance(images[0], dict) and images[0].get("src")
+        else "/placeholder.svg"
+    )
 
     return {
         "id": row["id"],
@@ -170,10 +256,13 @@ def _product_card_dict(row: sqlite3.Row) -> dict[str, Any]:
         "name": row["name"],
         "brand": row["brand"],
         "category": row["category"],
-        "price": row["price_cents"] / 100,
+        "price": price,
+        "price_status": price_status,
         "stock": row["stock"],
         "summary": row["summary"],
         "specs": json.loads(row["specs_json"]),
+        "image": primary_image,
+        "insight": metadata.get("insight"),
         "featured": bool(row["featured"]),
     }
 
@@ -235,50 +324,57 @@ def build_page_context_response(
 
         comment_count = info["comment_count"]
         comment_note = (
-            f" It also has {comment_count} customer {'note' if comment_count == 1 else 'notes'}."
+            f" There are also {comment_count} local community {'note' if comment_count == 1 else 'notes'}."
             if comment_count > 0
             else ""
         )
 
-        intro = (
-            f"I see you're looking at the {product['name']} by {product['brand']} "
-            f"({format_inr(product['price'])}, {stock_text}). {product['summary']}"
-            + (f" Key listed specs: {spec_line}." if spec_line else "")
-            + comment_note
-            + " Want me to explain these specs or compare it with alternatives?"
+        price_label = _format_catalog_price(
+            product["price"],
+            product.get("price_status", "verified"),
         )
+        intro = (
+            f"Looking at the {product['name']} by {product['brand']} ({price_label}, {stock_text}). "
+            f"{product['summary']}"
+            + (f" Key specs: {spec_line}." if spec_line else "")
+            + comment_note
+            + " Want me to break down its specs or compare alternatives?"
+        )
+        suggestions = [
+            "Explain specs",
+            "Pros & tradeoffs",
+            "Does this fit me?",
+            "Compare alternatives",
+        ]
+        if comment_count > 0:
+            suggestions[1] = "Community notes"
         return {
             "page_type": "product",
             "page_label": product["name"],
             "product": product,
             "intro": intro,
-            "suggestions": [
-                "Explain these specs simply",
-                "What do customer notes say?",
-                "Is this right for my needs?",
-                "Compare similar options",
-            ],
+            "suggestions": suggestions,
         }
 
     suggestions_by_page = {
         "cart": [
-            "Review items in my cart",
-            "Suggest accessories for my cart",
-            "How does order tracking work?",
+            "Review cart",
+            "Compatibility check",
+            "Order tracking",
         ],
         "checkout": [
-            "Check my cart summary",
-            "Explain order progress stages",
+            "Cart summary",
+            "Order stages",
         ],
         "account": [
-            "Check my latest order status",
-            "When will my order arrive?",
-            "Explain delivery stages",
+            "Latest order status",
+            "Arrival estimate",
+            "Delivery stages",
         ],
         "shop": [
-            "Laptops under ₹70,000",
-            "Best gaming laptop for 1080p",
-            "Explain OLED vs IPS panels",
+            "Pick a laptop",
+            "Mouse for work vs gaming",
+            "OLED vs IPS",
         ],
     }
     return {
@@ -288,7 +384,7 @@ def build_page_context_response(
         "intro": None,
         "suggestions": suggestions_by_page.get(
             info["page_type"],
-            ["Laptops under ₹70,000", "Gaming laptop", "Explain GPU vs CPU"],
+            ["Pick a laptop", "Mouse for work vs gaming", "OLED vs IPS"],
         ),
     }
 
@@ -373,14 +469,21 @@ def _is_current_product_followup(
         if brand != current_product["brand"].lower() and _has_keyword(lower, brand):
             return False
 
-    if any(
+    name_tokens = [
+        tok for tok in re.findall(r"[a-z0-9]{2,}", current_product["name"].lower())
+        if tok not in STOPWORDS
+    ]
+    mentions_current_name = sum(1 for tok in name_tokens[:4] if tok in lower) >= 2
+
+    if mentions_current_name or any(
         _has_keyword(lower, tok)
         for tok in (
             "this", "it", "spec", "specs", "specification", "explain", "processor",
             "cpu", "gpu", "graphics", "memory", "ram", "storage", "ssd", "display",
             "screen", "oled", "ips", "battery", "weight", "port", "ports", "switch",
             "switches", "sensor", "dpi", "good", "coding", "gaming", "work", "study",
-            "editing", "worth", "noise", "cancelling",
+            "editing", "worth", "noise", "cancelling", "review", "reviews", "comment",
+            "comments", "feedback", "opinion", "opinions", "owners", "rating",
         )
     ):
         return True
@@ -424,7 +527,7 @@ def _search_relevant_products(db: sqlite3.Connection, message: str) -> list[dict
         values.append(matched_brand)
 
     if budget is not None:
-        conditions.append("price_cents <= ?")
+        conditions.append("price_cents > 0 AND price_cents <= ?")
         values.append(round(budget * 100))
 
     if tokens:
@@ -466,14 +569,16 @@ def _search_relevant_products(db: sqlite3.Connection, message: str) -> list[dict
             relaxed.append("LOWER(brand) = ?")
             relaxed_values.append(matched_brand)
         if budget is not None:
-            relaxed.append("price_cents <= ?")
+            relaxed.append("price_cents > 0 AND price_cents <= ?")
             relaxed_values.append(round(budget * 100))
         rows = db.execute(
             f"""
             SELECT *
             FROM products
             WHERE {' AND '.join(relaxed)}
-            ORDER BY featured DESC, price_cents ASC
+            ORDER BY CASE WHEN stock = 'out-of-stock' THEN 1 ELSE 0 END ASC,
+                     featured DESC,
+                     price_cents DESC
             LIMIT 6
             """,
             relaxed_values,
@@ -635,11 +740,14 @@ def _build_grounding_prompt(
                     "name": p["name"],
                     "brand": p["brand"],
                     "category": p["category"],
-                    "price_inr": p["price"],
+                    "price_display": _format_catalog_price(
+                        p["price"], p.get("price_status", "verified")
+                    ),
                     "stock": p["stock"],
                     "summary": p["summary"],
                     "description": p["description"],
                     "specs": p["specs"],
+                    "editorial_insight": p.get("insight"),
                     "customer_comments": comments_by_product.get(p["id"], []),
                 },
                 ensure_ascii=False,
@@ -657,10 +765,13 @@ def _build_grounding_prompt(
                     "name": p["name"],
                     "brand": p["brand"],
                     "category": p["category"],
-                    "price_inr": p["price"],
+                    "price_display": _format_catalog_price(
+                        p["price"], p.get("price_status", "verified")
+                    ),
                     "stock": p["stock"],
                     "summary": p["summary"],
                     "specs": p["specs"],
+                    "editorial_insight": p.get("insight"),
                     "customer_comments": comments_by_product.get(p["id"], []),
                 }
             )
@@ -682,7 +793,7 @@ def _build_grounding_prompt(
         if asks_about_orders or page_info["page_type"] == "account":
             if orders:
                 sections.append(
-                    "Customer's own orders (demo fulfillment tracking — no live carrier integration):\n"
+                    "Customer's own orders:\n"
                     + json.dumps(orders, ensure_ascii=False)
                 )
             else:
@@ -699,6 +810,83 @@ def _build_grounding_prompt(
         sections.append("Hardware specification reference:\n" + "\n".join(matching_concepts))
 
     return "\n\n".join(sections)
+
+
+USECASE_KEYWORDS = (
+    "gaming", "game", "fps", "esports", "general", "everyday", "office", "work",
+    "daily", "casual", "basic", "study", "student", "college", "coding", "code",
+    "programming", "developer", "travel", "lightweight", "light", "portable",
+    "creator", "editing", "video", "design", "3d", "silent", "quiet", "wireless",
+    "wired", "ergonomic", "compact", "mac", "apple", "oled", "ips", "rtx", "4k",
+    "ultrawide", "ssd", "hdd", "dock", "hub", "charger", "backpack", "webcam",
+    "cooling", "router", "microphone", "mic", "stream deck", "wacom", "yubikey",
+    "all-in-one", "aio", "imac", "mac mini", "tower", "compare", "alternative",
+    "recommend", "pick", "cheap",
+)
+
+CLARIFY_BY_CATEGORY: dict[str, str] = {
+    "mice": "What will you mainly use the mouse for: general office/everyday work, compact travel, or gaming? Any budget in mind?",
+    "laptops": "What's your main use for the laptop—coding, study, everyday portability, or heavy work—and roughly what INR budget?",
+    "gaming-laptops": "What games or creative apps (like 3D/ML) are you targeting, and what's your INR budget?",
+    "desktops": "Do you want an all-in-one desktop, a compact Mac mini, or an expandable tower—and what will you use it for?",
+    "monitors": "Will you use the monitor mainly for coding/office productivity, color-accurate design, or high-refresh gaming?",
+    "keyboards": "Do you prefer a compact mechanical wireless board or a quiet slim scissor keyboard, and what layout?",
+    "headphones": "Are you after wireless ANC headphones for travel/calls or a wired gaming headset with a boom mic?",
+    "storage": "What capacity (1TB or 2TB) and workload do you need—fast video editing over NVMe or budget cold backups?",
+    "accessories": "Which laptop accessory do you need—a USB-C dock/hub, 65W–70W charger, backpack, webcam, or cooling pad?",
+    "gadgets": "Which desk gadget are you looking at—a Wacom pen tablet, Stream Deck, USB mic, Wi-Fi 6 router, monitor light bar, or YubiKey?",
+}
+
+
+def _build_usecase_clarification(
+    *,
+    message: str,
+    page_info: dict[str, Any],
+    asks_about_orders: bool,
+    asks_about_cart: bool,
+    asks_about_comments: bool,
+    matched_brand: str,
+) -> str | None:
+    """Return a concise Rioto greeting or clarifying question before dumping products."""
+
+    cleaned = message.strip()
+    lower = cleaned.lower()
+    if re.match(r"^(hi+|hello+|hey+|good\s+(morning|afternoon|evening))[\s!?.]*$", lower):
+        return (
+            "Hi, I'm Rioto from TechWorld. Tell me what gear you're shopping for—"
+            "laptop, desktop, mouse, monitor, or gadget."
+        )
+
+    if page_info.get("page_type") == "product" or asks_about_orders or asks_about_cart or asks_about_comments:
+        return None
+    if matched_brand or _extract_budget_inr(cleaned) is not None:
+        return None
+    if any(_has_keyword(lower, k) for k in COMPONENT_EXPLANATIONS):
+        return None
+
+    # Only match specific category request without a purpose/use-case keyword
+    matched_cat = ""
+    for phrase, cat_id in sorted(CATEGORY_HINTS.items(), key=lambda x: -len(x[0])):
+        if _has_keyword(lower, phrase):
+            matched_cat = cat_id
+            break
+    if not matched_cat:
+        return None
+
+    has_specific_usecase = any(_has_keyword(lower, k) for k in USECASE_KEYWORDS)
+    # Note: words like 'laptop'/'desktop'/'mouse' alone aren't in USECASE_KEYWORDS, except sub-devices like 'webcam'/'hub' in accessories.
+    if matched_cat in ("accessories", "gadgets") and any(
+        _has_keyword(lower, sub)
+        for sub in ("hub", "dock", "charger", "webcam", "backpack", "cooling", "wacom", "stream deck", "microphone", "mic", "router", "screenbar", "yubikey")
+    ):
+        return None
+
+    if not has_specific_usecase:
+        return CLARIFY_BY_CATEGORY.get(
+            matched_cat,
+            "What will you mainly use this hardware for, and roughly what budget in INR are you targeting?",
+        )
+    return None
 
 
 def _fallback_customer_reply(
@@ -734,7 +922,7 @@ def _fallback_customer_reply(
         for order in orders[:3]:
             items_text = ", ".join(f"{i['name']} × {i['quantity']}" for i in order["items"])
             eta = (
-                f"Demo arrival estimate: {order['estimated_arrival']}."
+                f"Estimated arrival: {order['estimated_arrival']}."
                 if order["estimated_arrival"]
                 else "No arrival estimate has been set yet."
             )
@@ -743,7 +931,7 @@ def _fallback_customer_reply(
                 f"· {items_text}. {eta}"
             )
         return (
-            "Here are your recent demo orders (updated by store admin; no live carrier tracking):\n"
+            "Here are your recent orders:\n"
             + "\n".join(lines)
         )
 
@@ -796,46 +984,76 @@ def _fallback_customer_reply(
                 + quotes
             )
 
-        specs_text = "\n".join(f"• {s['label']}: {s['value']}" for s in p["specs"])
+        specs_text = ", ".join(f"{s['label']}: {s['value']}" for s in p["specs"])
+        price_text = _format_catalog_price(p["price"], p.get("price_status", "verified"))
         reply = (
-            f"{p['name']} ({p['brand']}) is priced at {format_inr(p['price'])} and is currently "
-            f"{p['stock']}.\n"
-            f"Verified specifications:\n{specs_text}"
+            f"The {p['name']} by {p['brand']} is listed at {price_text} ({p['stock']}). "
+            f"Key specifications include {specs_text}."
         )
+        ins = p.get("insight")
+        if isinstance(ins, dict) and ins.get("whoItSuits"):
+            reply += f" TechWorld editorial summary notes it suits {ins['whoItSuits'].lower()} Tradeoff: {ins.get('tradeoff', '')}"
         if comments:
-            reply += f"\nCustomer comments ({len(comments)} recorded): “{comments[0]['body']}” — {comments[0]['author']}."
+            reply += f" Local community note from {comments[0]['author']}: {comments[0]['body']}"
         if concept_notes:
-            reply += "\n\n" + " ".join(concept_notes[:2])
-        reply += "\n\nWhat will you mainly use it for so I can tell you if the specs fit?"
+            reply += " " + " ".join(concept_notes[:2])
+        reply += " What will you mainly use it for so I can check if it matches your needs?"
         return reply
 
     if matched_products:
+        if asks_about_comments:
+            top = matched_products[0]
+            comments = comments_by_product.get(top["id"], [])
+            if comments:
+                quotes = "\n".join(f"• {c['author']}: “{c['body']}”" for c in comments[:4])
+                return (
+                    f"Customer reviews for {top['name']} "
+                    "(user feedback, separate from official specs):\n"
+                    + quotes
+                )
+            return (
+                f"There are no customer reviews recorded for the {top['name']} yet. "
+                "Verified specs list "
+                + ", ".join(f"{s['label']}: {s['value']}" for s in top["specs"][:4])
+                + "."
+            )
+
+        budget_mentioned = _extract_budget_inr(message)
+        lowered = message.lower()
+        specific_need = any(
+            _has_keyword(lowered, k)
+            for k in (*USECASE_KEYWORDS, *(b for b in KNOWN_BRANDS))
+        )
+        if not budget_mentioned and not specific_need:
+            return (
+                "What will you mainly use this gear for, and roughly what INR budget "
+                "do you have in mind?"
+            )
+
         lines = []
-        for p in matched_products[:4]:
-            key_specs = ", ".join(f"{s['label']}: {s['value']}" for s in p["specs"][:3])
-            comments = comments_by_product.get(p["id"], [])
-            opinion = f" · Owner note: “{comments[0]['body']}”" if comments else ""
+        for p in matched_products[:3]:
+            key_specs = "; ".join(f"{s['label']}: {s['value']}" for s in p["specs"][:3])
+            price_text = _format_catalog_price(p["price"], p.get("price_status", "verified"))
             lines.append(
-                f"• {p['name']} — {format_inr(p['price'])} ({p['stock']}). {key_specs}.{opinion}"
+                f"• {p['name']} — {price_text} ({p['stock']}).\n  Specs: {key_specs}."
             )
         prefix = (" ".join(concept_notes[:2]) + "\n\n") if concept_notes else ""
         return (
             prefix
-            + "Here are matching options from the TechWorld catalogue:\n"
-            + "\n".join(lines)
-            + "\n\nWhat budget range or primary task (work, gaming, study, editing) are you targeting?"
+            + "Top matches from the TechWorld catalog:\n\n"
+            + "\n\n".join(lines)
+            + "\n\nWant me to compare two of these or narrow by price?"
         )
 
     if concept_notes:
         return (
             " ".join(concept_notes[:2])
-            + "\n\nTell me your budget and what you'll use the machine for, and I'll recommend matching TechWorld options."
+            + "\n\nTell me your use case and INR budget, and I'll match exact options."
         )
 
     return (
-        "I can help you compare TechWorld laptops, gaming machines, monitors, audio, storage, and accessories, "
-        "explain hardware specs, or check your orders when signed in.\n\n"
-        "What kind of product or budget are you looking at today?"
+        "Hi, I'm Rioto from TechWorld. Tell me what device you need—laptop, desktop, "
+        "mouse, accessory, or gadget—and your budget."
     )
 
 
@@ -864,6 +1082,39 @@ def handle_customer_chat(
         context.path if context else "/",
         context.product_slug if context else None,
     )
+
+    matched_brand_early = next((b for b in KNOWN_BRANDS if _has_keyword(lower, b)), "")
+    asks_orders_early = bool(
+        re.search(r"\border|orders|tracking|track|delivery|arrival|shipped|status\b", lower)
+    )
+    asks_cart_early = bool(
+        re.search(r"\bcart|bag|checkout|subtotal\b", lower)
+    ) or page_info["page_type"] in ("cart", "checkout")
+    asks_comments_early = bool(
+        re.search(r"\bcomment|comments|review|reviews|opinion|feedback|notes\b", lower)
+    )
+
+    clarify = _build_usecase_clarification(
+        message=message,
+        page_info=page_info,
+        asks_about_orders=asks_orders_early,
+        asks_about_cart=asks_cart_early,
+        asks_about_comments=asks_comments_early,
+        matched_brand=matched_brand_early,
+    )
+    if clarify:
+        return {
+            "reply": clarify,
+            "session_id": session_id,
+            "mode": "clarify-first",
+            "recommended_products": [],
+        }
+
+    search_message = message
+    if re.search(r"\b(general|everyday|daily|basic|regular|normal|casual|office|work)\b", lower):
+        search_message = f"{message} wireless ergonomic bluetooth quiet office travel productivity"
+    elif re.search(r"\b(gaming|gamer|esports|fps|valorant|cs2)\b", lower):
+        search_message = f"{message} gaming esports optical rtx"
 
     current_product_full: dict[str, Any] | None = None
     if page_info["page_type"] == "product":
@@ -899,7 +1150,19 @@ def handle_customer_chat(
     elif current_product_full and _is_current_product_followup(message, current_product_full):
         matched_products = []
     else:
-        matched_products = _search_relevant_products(db, message)
+        search_query = search_message
+        if history and not any(_has_keyword(lower, cat_kw) for cat_kw in CATEGORY_HINTS):
+            recent_user = " ".join(
+                t.get("content", "")
+                for t in history[-4:]
+                if t.get("role") == "user"
+            ).lower()
+            if recent_user:
+                for phrase in sorted(CATEGORY_HINTS, key=len, reverse=True):
+                    if _has_keyword(recent_user, phrase):
+                        search_query = f"{phrase} {search_message}"
+                        break
+        matched_products = _search_relevant_products(db, search_query)
     comment_target_ids: list[str] = []
     if current_product_full:
         comment_target_ids.append(current_product_full["id"])
@@ -964,22 +1227,25 @@ def handle_customer_chat(
             "timeout": "timeout-fallback",
         }.get(ai_result.mode, "unavailable-fallback")
 
-    recommended_cards = [
+    named_cards = [
         {
             "id": p["id"],
             "slug": p["slug"],
             "name": p["name"],
             "brand": p["brand"],
             "price": p["price"],
+            "price_status": p.get("price_status", "verified"),
             "stock": p["stock"],
+            "image": p.get("image", "/placeholder.svg"),
         }
-        for p in matched_products[:3]
-        if not current_product_full or p["id"] != current_product_full["id"]
-    ]
+        for p in matched_products
+        if (not current_product_full or p["id"] != current_product_full["id"])
+        and _product_mentioned_in_reply(p, reply_text)
+    ][:3]
 
     return {
         "reply": reply_text,
         "session_id": session_id,
         "mode": mode,
-        "recommended_products": recommended_cards,
+        "recommended_products": named_cards,
     }

@@ -1,8 +1,12 @@
 node_modules/
 dist/
 .vite/
+.run/
 *.log
 .idea/
+
+# Local RAG vector database (rebuild it with: cd backend && python ingest_rag.py)
+backend/data/chroma/
 
 .env
 .env.*

@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
-  AlertTriangle,
   Ban,
   CheckCircle2,
-  LoaderCircle,
   Search,
   Trash2,
+  Users,
 } from 'lucide-react'
+import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog'
+import {
+  AdminEmptyState,
+  AdminFeedback,
+  AdminLoadingState,
+} from '../../components/admin/AdminFeedback'
 import {
   deleteAdminUser,
   fetchAdminUsers,
@@ -17,16 +23,34 @@ import { useAdminAuth } from '../../store/AdminAuthProvider'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AdminUser } from '../../types'
 
+type UserFilter = 'all' | 'active' | 'banned' | 'buyers'
+
+type PendingUserAction =
+  | { type: 'ban'; user: AdminUser }
+  | { type: 'delete'; user: AdminUser }
+  | null
+
 export function AdminUsers() {
   useDocumentTitle('Admin customers')
   const { token } = useAdminAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const activeFilter = (searchParams.get('filter') as UserFilter) || 'all'
+  const query = searchParams.get('q') || ''
 
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
-  const [query, setQuery] = useState('')
+  const [pendingAction, setPendingAction] = useState<PendingUserAction>(null)
+
+  function updateParam(key: string, value: string) {
+    const next = new URLSearchParams(searchParams)
+    if (!value || value === 'all') next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
+  }
 
   useEffect(() => {
     if (!token) return
@@ -42,7 +66,7 @@ export function AdminUsers() {
           setError(
             requestError instanceof Error
               ? requestError.message
-              : 'Could not load customers.',
+              : 'Could not load customer accounts.',
           )
         }
       })
@@ -55,56 +79,76 @@ export function AdminUsers() {
     }
   }, [token])
 
+  const counts = useMemo(() => {
+    let activeCount = 0
+    let bannedCount = 0
+    let buyersCount = 0
+    let totalSpent = 0
+    for (const u of users) {
+      if (u.is_banned) bannedCount += 1
+      else activeCount += 1
+      if (u.order_count > 0) buyersCount += 1
+      totalSpent += u.spent
+    }
+    return { all: users.length, activeCount, bannedCount, buyersCount, totalSpent }
+  }, [users])
+
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return users
-    return users.filter((user) =>
-      `${user.name} ${user.email}`.toLowerCase().includes(needle),
-    )
-  }, [users, query])
+    return users.filter((user) => {
+      if (activeFilter === 'active' && user.is_banned) return false
+      if (activeFilter === 'banned' && !user.is_banned) return false
+      if (activeFilter === 'buyers' && user.order_count === 0) return false
+      if (!needle) return true
+      return `${user.name} ${user.email}`.toLowerCase().includes(needle)
+    })
+  }, [users, query, activeFilter])
 
-  async function toggleBan(user: AdminUser) {
+  async function unbanUser(user: AdminUser) {
     if (!token) return
     setBusyId(user.id)
     setError(null)
-
+    setNotice(null)
     try {
-      const response = await setUserBanned(token, user.id, !user.is_banned)
+      const response = await setUserBanned(token, user.id, false)
       setUsers((current) =>
-        current.map((item) =>
-          item.id === user.id ? { ...item, is_banned: !item.is_banned } : item,
-        ),
+        current.map((item) => (item.id === user.id ? { ...item, is_banned: false } : item)),
       )
       setNotice(response.message)
     } catch (requestError) {
       setError(
-        requestError instanceof Error ? requestError.message : 'Could not update the customer.',
+        requestError instanceof Error ? requestError.message : 'Could not restore customer access.',
       )
     } finally {
       setBusyId(null)
     }
   }
 
-  async function removeUser(user: AdminUser) {
-    if (!token) return
-    if (
-      !window.confirm(
-        `Delete ${user.name} (${user.email}) and all of their orders and comments? This cannot be undone.`,
-      )
-    ) {
-      return
-    }
-
+  async function executePendingAction() {
+    if (!token || !pendingAction) return
+    const { type, user } = pendingAction
     setBusyId(user.id)
     setError(null)
+    setNotice(null)
 
     try {
-      const response = await deleteAdminUser(token, user.id)
-      setUsers((current) => current.filter((item) => item.id !== user.id))
-      setNotice(response.message)
+      if (type === 'ban') {
+        const response = await setUserBanned(token, user.id, true)
+        setUsers((current) =>
+          current.map((item) => (item.id === user.id ? { ...item, is_banned: true } : item)),
+        )
+        setNotice(response.message)
+      } else {
+        const response = await deleteAdminUser(token, user.id)
+        setUsers((current) => current.filter((item) => item.id !== user.id))
+        setNotice(response.message)
+      }
+      setPendingAction(null)
     } catch (requestError) {
       setError(
-        requestError instanceof Error ? requestError.message : 'Could not delete the customer.',
+        requestError instanceof Error
+          ? requestError.message
+          : 'Could not complete that customer action.',
       )
     } finally {
       setBusyId(null)
@@ -115,123 +159,151 @@ export function AdminUsers() {
     <div className="admin-page">
       <div className="admin-page__head">
         <div>
-          <p className="admin-eyebrow">People</p>
           <h1>Customers</h1>
           <p className="admin-page__lede">
-            Ban an account to block sign-in immediately, or delete it to remove the account
-            and its data.
+            Inspect registered customer accounts. Banning blocks storefront sign-in immediately;
+            deleting permanently removes an account.
           </p>
         </div>
 
-        <label className="admin-search">
-          <Search size={15} aria-hidden="true" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name or email"
-            aria-label="Search customers"
-          />
-        </label>
+        <div className="admin-head-stats">
+          <div className="admin-head-stat">
+            <span>Accounts</span>
+            <strong className="admin-mono">{counts.all}</strong>
+          </div>
+          <div className="admin-head-stat">
+            <span>Recorded spend</span>
+            <strong className="admin-mono">{formatPrice(counts.totalSpent)}</strong>
+          </div>
+        </div>
       </div>
 
-      {error ? (
-        <p className="admin-form-error" role="alert">
-          <AlertTriangle size={15} aria-hidden="true" /> {error}
-        </p>
-      ) : null}
+      <AdminFeedback
+        error={error}
+        notice={notice}
+        onClearError={() => setError(null)}
+        onClearNotice={() => setNotice(null)}
+      />
 
-      {notice ? (
-        <p className="admin-notice" role="status">
-          <CheckCircle2 size={15} aria-hidden="true" /> {notice}
-        </p>
-      ) : null}
-
-      <section className="admin-card" aria-labelledby="customers-title">
-        <header className="admin-card__head">
-          <div>
-            <h2 id="customers-title">All accounts</h2>
-            <p>
-              {users.length} account(s) ·{' '}
-              {users.filter((user) => user.is_banned).length} banned
-            </p>
+      <section className="admin-surface" aria-labelledby="customers-title">
+        <div className="admin-toolbar">
+          <div className="admin-filter-tabs" role="tablist" aria-label="Filter customers by status">
+            {(
+              [
+                ['all', `All (${counts.all})`],
+                ['active', `Active (${counts.activeCount})`],
+                ['banned', `Banned (${counts.bannedCount})`],
+                ['buyers', `With orders (${counts.buyersCount})`],
+              ] as Array<[UserFilter, string]>
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === key}
+                className={`admin-filter-tab${activeFilter === key ? ' is-active' : ''}`}
+                onClick={() => updateParam('filter', key)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        </header>
+
+          <label className="admin-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              value={query}
+              onChange={(event) => updateParam('q', event.target.value)}
+              placeholder="Search customer name or email…"
+              aria-label="Search customers"
+            />
+          </label>
+        </div>
+
+        <h2 id="customers-title" className="admin-sr-only">
+          Customer accounts table
+        </h2>
 
         {loading ? (
-          <div className="admin-loading admin-loading--inline">
-            <LoaderCircle className="spin" size={20} aria-hidden="true" />
-            <p>Loading customers…</p>
-          </div>
+          <AdminLoadingState label="Loading customer accounts…" />
         ) : visible.length === 0 ? (
-          <p className="admin-empty">No customers match that search.</p>
+          <AdminEmptyState
+            icon={Users}
+            title="No customer accounts match"
+            detail="Clear your search text or switch customer status filters."
+          />
         ) : (
           <div className="admin-table-wrap">
-            <table className="admin-table">
+            <table className="admin-table admin-table--responsive">
               <thead>
                 <tr>
                   <th>Customer</th>
                   <th>Joined</th>
                   <th className="admin-table__right">Orders</th>
-                  <th className="admin-table__right">Spent</th>
-                  <th>Status</th>
+                  <th className="admin-table__right">Total spend</th>
+                  <th>Account status</th>
                   <th className="admin-table__right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {visible.map((user) => (
                   <tr key={user.id} className={user.is_banned ? 'is-archived' : undefined}>
-                    <td>
-                      <span className="admin-table__strong">{user.name}</span>
-                      <span className="admin-table__sub">{user.email}</span>
+                    <td data-label="Customer">
+                      <span className="admin-table__primary">{user.name}</span>
+                      <span className="admin-table__secondary">{user.email}</span>
                     </td>
-                    <td>{formatDate(user.created_at)}</td>
-                    <td className="admin-table__right admin-mono">{user.order_count}</td>
-                    <td className="admin-table__right admin-mono">
+                    <td data-label="Joined" className="admin-mono">
+                      {formatDate(user.created_at)}
+                    </td>
+                    <td data-label="Orders" className="admin-table__right admin-mono">
+                      {user.order_count}
+                    </td>
+                    <td data-label="Spend" className="admin-table__right admin-mono">
                       {formatPrice(user.spent)}
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <span
-                        className={`admin-status ${
-                          user.is_banned
-                            ? 'admin-status--banned'
-                            : 'admin-status--active'
+                        className={`admin-pill ${
+                          user.is_banned ? 'admin-pill--banned' : 'admin-pill--active'
                         }`}
                       >
                         {user.is_banned ? 'Banned' : 'Active'}
                       </span>
                     </td>
-                    <td className="admin-table__right">
-                      <button
-                        type="button"
-                        className={`admin-btn admin-btn--tiny ${
-                          user.is_banned ? 'admin-btn--ghost' : 'admin-btn--warn'
-                        }`}
-                        onClick={() => toggleBan(user)}
-                        disabled={busyId === user.id}
-                      >
+                    <td className="admin-table__right" data-label="Actions">
+                      <div className="admin-row-actions">
                         {user.is_banned ? (
-                          <>
+                          <button
+                            type="button"
+                            className="admin-btn admin-btn--sm admin-btn--ghost"
+                            onClick={() => void unbanUser(user)}
+                            disabled={busyId === user.id}
+                          >
                             <CheckCircle2 size={14} aria-hidden="true" />
-                            Unban
-                          </>
+                            <span>Restore</span>
+                          </button>
                         ) : (
-                          <>
+                          <button
+                            type="button"
+                            className="admin-btn admin-btn--sm admin-btn--warn"
+                            onClick={() => setPendingAction({ type: 'ban', user })}
+                            disabled={busyId === user.id}
+                          >
                             <Ban size={14} aria-hidden="true" />
-                            Ban
-                          </>
+                            <span>Ban</span>
+                          </button>
                         )}
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-icon-btn admin-icon-btn--danger"
-                        onClick={() => removeUser(user)}
-                        disabled={busyId === user.id}
-                        title="Delete customer"
-                        aria-label={`Delete ${user.name}`}
-                        style={{ marginLeft: 6 }}
-                      >
-                        <Trash2 size={15} aria-hidden="true" />
-                      </button>
+                        <button
+                          type="button"
+                          className="admin-icon-btn admin-icon-btn--danger"
+                          onClick={() => setPendingAction({ type: 'delete', user })}
+                          disabled={busyId === user.id}
+                          title={`Delete ${user.name}`}
+                          aria-label={`Delete ${user.name}`}
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -240,6 +312,30 @@ export function AdminUsers() {
           </div>
         )}
       </section>
+
+      <AdminConfirmDialog
+        open={Boolean(pendingAction)}
+        title={
+          pendingAction?.type === 'ban'
+            ? `Ban ${pendingAction.user.name}?`
+            : `Delete ${pendingAction?.user.name ?? ''} permanently?`
+        }
+        description={
+          pendingAction?.type === 'ban'
+            ? `Account ${pendingAction.user.email} will be blocked from signing in to the storefront.`
+            : `This removes ${pendingAction?.user.email ?? ''} along with all recorded orders and comments.`
+        }
+        consequence={
+          pendingAction?.type === 'ban'
+            ? 'Existing order records and comments remain visible to administrators, and you can restore access later.'
+            : 'This action is permanent and cannot be undone.'
+        }
+        confirmLabel={pendingAction?.type === 'ban' ? 'Ban account' : 'Delete permanently'}
+        tone={pendingAction?.type === 'ban' ? 'warn' : 'danger'}
+        busy={Boolean(pendingAction && busyId === pendingAction.user.id)}
+        onConfirm={() => void executePendingAction()}
+        onCancel={() => setPendingAction(null)}
+      />
     </div>
   )
 }

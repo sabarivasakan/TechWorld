@@ -1,643 +1,288 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Compass,
-  Headphones,
-  Layers,
-  ShieldCheck,
-  ShoppingBag,
-} from 'lucide-react'
-import {
-  brands,
-  categories,
-  categoryCount,
-  products,
-} from '../data/products'
-import { promoImages, siteImages } from '../data/images'
-import { formatPrice } from '../lib/format'
+import { ArrowRight, CheckCircle2, Info, ShieldCheck } from 'lucide-react'
+import { siteImages } from '../data/images'
+import { categories } from '../data/products'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { assetUrl } from '../lib/format'
 import { useStore } from '../store/StoreProvider'
+import type { Product } from '../types'
+import { QuickView } from '../components/shop/QuickView'
+import { ProductCard } from '../components/shop/ProductCard'
 import { Button } from '../components/ui/Button'
 import { SectionHead } from '../components/ui/SectionHead'
-import { Reveal } from '../components/ui/Reveal'
-import { Newsletter } from '../components/ui/Newsletter'
-import { ProductCard, ProductImage } from '../components/shop/ProductCard'
-import { Carousel } from '../components/shop/Carousel'
-import { QuickView } from '../components/shop/QuickView'
-import type { Product } from '../types'
 
-const featuredLaptops = products.filter(
-  (product) => product.featured && ['laptops', 'gaming-laptops'].includes(product.category),
-)
-const gamingMachines = products.filter((product) => product.category === 'gaming-laptops')
-const essentialAccessories = products.filter((product) =>
-  ['monitors', 'keyboards', 'mice', 'headphones', 'storage', 'accessories'].includes(product.category),
-)
-const catalogueHighlights = products.filter((product) => product.featured)
+type ShowcaseTab = 'budget' | 'ultrabook' | 'gaming' | 'desk'
 
-const bestCollections = [
-  {
-    id: 'laptops',
-    label: 'Laptops',
-    items: products.filter((product) => product.category === 'laptops' && product.featured),
-  },
-  {
-    id: 'gaming',
-    label: 'Gaming Machines',
-    items: products.filter((product) => product.category === 'gaming-laptops'),
-  },
-  {
-    id: 'productivity',
-    label: 'Productivity Accessories',
-    items: products.filter((product) =>
-      ['keyboards', 'mice', 'headphones'].includes(product.category),
-    ).slice(0, 4),
-  },
-  {
-    id: 'workstation',
-    label: 'Workstation Essentials',
-    items: products.filter((product) =>
-      ['monitors', 'accessories', 'storage'].includes(product.category),
-    ).slice(0, 4),
-  },
-] as const
-
-type CollectionKey = (typeof bestCollections)[number]['id']
-
-const mosaicOrder = [
-  'gaming-laptops',
-  'laptops',
-  'monitors',
-  'keyboards',
-  'mice',
-  'headphones',
-  'storage',
-  'accessories',
+const TABS: Array<{ id: ShowcaseTab; label: string; to: string }> = [
+  { id: 'budget', label: 'Under ₹80,000', to: '/shop?category=laptops&max=80000' },
+  { id: 'ultrabook', label: 'Ultrabooks & Coding', to: '/shop?category=laptops' },
+  { id: 'gaming', label: 'RTX Gaming & 3D', to: '/shop?category=gaming-laptops' },
+  { id: 'desk', label: 'Desktops, Mice & Gadgets', to: '/shop?category=desktops' },
 ]
-const mosaicClasses: Record<string, string> = {
-  'gaming-laptops': 'cat-card--wide',
-  laptops: 'cat-card--tall',
-}
 
-const trust = [
-  {
-    icon: ShieldCheck,
-    title: 'Quality Products',
-    body: 'Each device is presented with clear hardware specifications across computing, gaming and peripherals.',
-  },
-  {
-    icon: Layers,
-    title: 'Secure Shopping',
-    body: 'Clean client-side cart and wishlist storage keeps your selection organized on your device.',
-  },
-  {
-    icon: Headphones,
-    title: 'Reliable Support',
-    body: 'Direct enquiry routing and clear product comparisons help match hardware to your workflow.',
-  },
-  {
-    icon: Compass,
-    title: 'Easy Shopping Experience',
-    body: 'Fast category filtering, instant search and Quick View previews let you compare without friction.',
-  },
+const CURATED_SLUGS = [
+  'apple-macbook-air-13-m5',
+  'apple-macbook-air-13',
+  'asus-zenbook-14-oled',
+  'dell-xps-13',
+  'dell-14-plus',
+  'lenovo-loq',
+  'asus-rog-zephyrus-g14',
+  'msi-thin-15-gaming-laptop',
 ]
 
 export function Home() {
-  const [quickView, setQuickView] = useState<Product | null>(null)
-  const [activeCollection, setActiveCollection] = useState<CollectionKey>('laptops')
-  const { addToCart } = useStore()
+  useDocumentTitle('Home')
+  const { products } = useStore()
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null)
+  const [activeTab, setActiveTab] = useState<ShowcaseTab>('budget')
 
-  const activeGroup = useMemo(
-    () => bestCollections.find((group) => group.id === activeCollection) ?? bestCollections[0],
-    [activeCollection],
+  const laptopCount = useMemo(
+    () => products.filter((p) => p.category === 'laptops' || p.category === 'gaming-laptops').length,
+    [products],
   )
+
+  const curatedPicks = useMemo(() => {
+    const bySlug = new Map(products.map((p) => [p.slug, p]))
+    const picked = CURATED_SLUGS.map((slug) => bySlug.get(slug)).filter((p): p is Product => Boolean(p))
+    if (picked.length >= 8) return picked.slice(0, 8)
+    return products.filter((p) => p.featured).slice(0, 8)
+  }, [products])
+
+  const tabProducts = useMemo(() => {
+    switch (activeTab) {
+      case 'budget':
+        return products
+          .filter(
+            (p) =>
+              (p.category === 'laptops' || p.category === 'gaming-laptops') &&
+              p.priceStatus !== 'unavailable' &&
+              p.price > 0 &&
+              p.price <= 80000,
+          )
+          .slice(0, 4)
+      case 'ultrabook':
+        return products
+          .filter((p) => p.category === 'laptops' && p.price >= 85000 && p.priceStatus === 'verified')
+          .slice(0, 4)
+      case 'gaming':
+        return products
+          .filter((p) => p.category === 'gaming-laptops' && p.priceStatus !== 'unavailable')
+          .slice(0, 4)
+      case 'desk':
+        return products
+          .filter((p) => ['desktops', 'mice', 'gadgets', 'accessories', 'monitors'].includes(p.category))
+          .slice(0, 4)
+    }
+  }, [products, activeTab])
+
+  const currentTabMeta = TABS.find((t) => t.id === activeTab) ?? TABS[0]
 
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero" aria-labelledby="hero-heading">
         <div className="wrap hero__grid">
           <div className="hero__copy">
-            <p className="eyebrow hero-anim" style={{ '--d': '40ms' } as CSSProperties}>
-              Welcome to TechWorld
-            </p>
-            <h1 id="hero-title" className="hero-anim" style={{ '--d': '110ms' } as CSSProperties}>
-              Discover Technology. Experience What&rsquo;s Next.
+            <span className="eyebrow">India Hardware Catalog · Verified Specs</span>
+            <h1 id="hero-heading" className="hero__title">
+              Laptops & gear with verified India specs.
             </h1>
-            <p className="hero__lede hero-anim" style={{ '--d': '210ms' } as CSSProperties}>
-              From thin-and-light laptops and high-refresh gaming machines to precision monitors and
-              everyday desk tools.
+            <p className="lede">
+              Explore Indian laptop configurations from Apple, ASUS, Lenovo, Dell, HP, Acer, MSI,
+              Samsung, and Microsoft—paired with transparent INR pricing checked December 2026 and
+              plain-spoken tradeoffs.
             </p>
-            <div className="hero__actions hero-anim" style={{ '--d': '300ms' } as CSSProperties}>
-              <Button to="/shop">
-                Explore Our Products
+            <div className="hero__actions">
+              <Button to="/shop" variant="primary">
+                <span>Browse full shop</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Button>
-              <Button to="/about" variant="quiet">
-                Discover TechWorld
+              <Button to="/shop?category=laptops" variant="quiet">
+                Explore laptops
               </Button>
             </div>
+
+            <dl className="hero__facts" aria-label="Catalog verification snapshot">
+              <div>
+                <dt>India catalog</dt>
+                <dd>{products.length} items</dd>
+              </div>
+              <div>
+                <dt>Laptop models</dt>
+                <dd>{laptopCount} verified SKUs</dd>
+              </div>
+              <div>
+                <dt>Retail audit</dt>
+                <dd>Dec 9, 2026</dd>
+              </div>
+            </dl>
           </div>
-          <div className="hero__media">
+
+          <figure className="hero__media">
             <img
-              src={siteImages.hero.src}
-              alt={siteImages.hero.alt}
+              src={assetUrl(siteImages.heroMain.src)}
+              alt={siteImages.heroMain.alt}
+              width={1280}
+              height={840}
+              loading="eager"
               fetchPriority="high"
-              width={1600}
-              height={1200}
             />
+            <figcaption className="hero__caption">
+              <span>
+                Featured: <strong>Apple MacBook Air 13 (M5, 16GB / 512GB)</strong>
+              </span>
+              <Link to="/product/apple-macbook-air-13-m5" className="link-underline">
+                View SKU
+              </Link>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="band band--tight" aria-labelledby="paths-heading">
+        <div className="wrap">
+          <SectionHead
+            id="paths-heading"
+            eyebrow="Direct Categories"
+            title="Start with the setup you need"
+            action={
+              <Link to="/categories" className="link-underline">
+                See all {categories.length} categories
+              </Link>
+            }
+          />
+          <div className="home-paths">
+            <Link to="/shop?category=laptops" className="home-path">
+              <span className="home-path__kicker">Everyday & Ultraportables</span>
+              <h3>Laptops & Gaming Rigs</h3>
+              <p>M4/M5 MacBooks, Zenbook OLED, ThinkPad E14, LOQ, and Zephyrus G14.</p>
+            </Link>
+            <Link to="/shop?category=desktops" className="home-path">
+              <span className="home-path__kicker">Compact & All-in-One PCs</span>
+              <h3>Desktops</h3>
+              <p>Mac mini M4, iMac 24 4.5K, ThinkCentre neo 50t, Inspiron, and HP AIO 24.</p>
+            </Link>
+            <Link to="/shop?category=mice" className="home-path">
+              <span className="home-path__kicker">Productivity & Esports</span>
+              <h3>Precision Mice</h3>
+              <p>MX Master 3S, MX Anywhere 3S, Magic Mouse USB-C, G PRO X Superlight 2 & Viper V3.</p>
+            </Link>
+            <Link to="/shop?category=gadgets" className="home-path">
+              <span className="home-path__kicker">Docks, Audio & Desk Tech</span>
+              <h3>Accessories & Gadgets</h3>
+              <p>Dell WD19S docks, Belkin GaN chargers, Wacom Intuos, Stream Deck & YubiKey 5C.</p>
+            </Link>
           </div>
-          <dl className="hero__facts">
-            <div className="hero__fact">
-              <dt>curated products</dt>
-              <dd>{products.length}</dd>
-            </div>
-            <div className="hero__fact">
-              <dt>product categories</dt>
-              <dd>{categories.length}</dd>
-            </div>
-            <div className="hero__fact">
-              <dt>featured brands</dt>
-              <dd>{brands.length}</dd>
-            </div>
-          </dl>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="categories-title">
+      <section className="band band--white" aria-labelledby="curated-heading">
         <div className="wrap">
-          <Reveal>
-            <SectionHead
-              id="categories-title"
-              eyebrow="Categories"
-              title="Start with the hardware you need"
-              aside="Eight focused categories covering everyday ultrabooks, gaming machines, displays and workstation accessories."
-              action={
-                <Link className="link-underline" to="/categories">
-                  All categories <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              }
-            />
-          </Reveal>
-          <Reveal delay={60}>
-            <div className="cat-mosaic">
-              {mosaicOrder.map((id) => {
-                const category = categories.find((item) => item.id === id)
-                if (!category) return null
-                const cardClass = `cat-card ${mosaicClasses[category.id] ?? 'cat-card--small'}`
-                return (
-                  <Link
-                    key={category.id}
-                    className={cardClass}
-                    to={`/shop?category=${category.id}`}
-                  >
-                    <img
-                      src={category.image.src}
-                      alt={category.image.alt}
-                      width={900}
-                      height={675}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span className="cat-card__overlay">
-                      <span>
-                        <span className="cat-card__name">{category.name}</span>
-                        <span className="cat-card__desc">{category.description}</span>
-                        <span className="cat-card__count">
-                          {categoryCount(category.id)} products · Explore category
-                        </span>
-                      </span>
-                      <span className="cat-card__go" aria-hidden="true">
-                        <ArrowUpRight size={17} />
-                      </span>
-                    </span>
-                  </Link>
-                )
-              })}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section section--dark showcase" aria-labelledby="featured-title">
-        <div className="wrap">
-          <Reveal>
-            <SectionHead
-              id="featured-title"
-              eyebrow="Featured Laptops"
-              title="Performance machines ready for the desk or road"
-              aside="Browse selected ultrabooks and workstation notebooks with specs, pricing and quick preview."
-              action={
-                <Link className="link-underline" to="/shop?category=laptops,gaming-laptops">
-                  All laptops <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              }
-            />
-          </Reveal>
-          <Carousel
-            label="Featured laptops"
-            items={featuredLaptops.map((product) => (
+          <SectionHead
+            id="curated-heading"
+            eyebrow="Verified Lineup"
+            title="Notable models in India"
+            aside="Each listing displays real retail INR pricing checked on December 9, 2026 alongside model-specific photography."
+            action={
+              <Link to="/shop" className="link-underline">
+                Open complete filterable shop
+              </Link>
+            }
+          />
+          <div className="product-grid">
+            {curatedPicks.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
-                onQuickView={setQuickView}
-                showSummary
+                onQuickView={setQuickViewProduct}
               />
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="band" aria-labelledby="tabs-heading">
+        <div className="wrap">
+          <SectionHead
+            id="tabs-heading"
+            eyebrow="Quick Shortlists"
+            title="Filter by workload or budget"
+            aside="Pick a track to scan specs and tradeoffs quickly, or ask the Shopkeeper button for guided help."
           />
-        </div>
-      </section>
 
-      <section className="section" aria-labelledby="productivity-title">
-        <div className="wrap">
-          <Reveal>
-            <div className="promo promo--light">
-              <div className="promo__copy">
-                <p className="eyebrow">Workstation Focus</p>
-                <h2 id="productivity-title" className="serif">
-                  Power Your Productivity.
-                </h2>
-                <p>
-                  Thin-and-light laptops with low-noise thermals, crisp high-resolution panels and
-                  all-day battery life for focused work anywhere.
-                </p>
-                <div className="promo__actions">
-                  <Button to="/shop?category=laptops" variant="primary">
-                    Explore productivity laptops
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
-              <div className="promo__media">
-                <img
-                  src={promoImages.productivity.src}
-                  alt={promoImages.productivity.alt}
-                  width={1400}
-                  height={933}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="best-of-title" style={{ background: 'var(--paper-raised)' }}>
-        <div className="wrap">
-          <Reveal>
-            <SectionHead
-              id="best-of-title"
-              eyebrow="Featured collections"
-              title="Find the right setup for your day"
-              aside="Explore a focused selection across four hardware groups."
-              action={
-                <Link className="link-underline" to="/shop">
-                  View all products <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              }
-            />
-          </Reveal>
-
-          <div className="collection-tabs" role="tablist" aria-label="Featured product collections">
-            {bestCollections.map((group) => (
+          <div className="tabs" role="tablist" aria-label="Workload filter">
+            {TABS.map((tab) => (
               <button
-                key={group.id}
+                key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={activeCollection === group.id}
-                className="collection-tab"
-                onClick={() => setActiveCollection(group.id)}
+                className="tab-btn"
+                aria-selected={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
               >
-                {group.label}
+                {tab.label}
               </button>
             ))}
           </div>
 
-          <div className="acc-grid" role="tabpanel" aria-label={activeGroup.label}>
-            {activeGroup.items.map((product) => (
+          <div className="product-grid">
+            {tabProducts.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
-                onQuickView={setQuickView}
+                onQuickView={setQuickViewProduct}
               />
             ))}
+          </div>
+
+          <div style={{ marginTop: 22 }}>
+            <Button to={currentTabMeta.to} variant="quiet">
+              <span>See all {currentTabMeta.label.toLowerCase()} in Shop</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Button>
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="setup-title">
+      <section className="band band--white" aria-labelledby="trust-heading">
         <div className="wrap">
-          <Reveal>
-            <div className="promo">
-              <div className="promo__copy">
-                <p className="eyebrow" style={{ color: 'rgba(21, 24, 27, 0.78)' }}>
-                  Desk Architecture
-                </p>
-                <h2 id="setup-title" className="serif">
-                  Build Your Ultimate Setup.
-                </h2>
-                <p>
-                  Combine calibrated 4K and ultrawide monitors with tactile mechanical keyboards
-                  and ergonomic mice tailored for daily comfort.
-                </p>
-                <div className="promo__actions">
-                  <Button to="/shop?category=monitors,keyboards,mice" variant="primary">
-                    Shop desk essentials
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Button>
-                </div>
-                <Link className="link-underline" to="/shop?category=accessories">
-                  Hubs, stands and cooling <ArrowUpRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-              <div className="promo__media">
-                <img
-                  src={promoImages.setup.src}
-                  alt={promoImages.setup.alt}
-                  width={1400}
-                  height={933}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="gaming" aria-labelledby="gaming-title">
-        <div className="gaming__grid">
-          <div className="gaming__media">
-            <img
-              src={promoImages.gaming.src}
-              alt={promoImages.gaming.alt}
-              width={1400}
-              height={933}
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="gaming__overlay">
-              <p className="eyebrow" style={{ color: 'var(--accent)' }}>
-                Gaming Technology
-              </p>
-              <h2 id="gaming-title">Gaming Without Limits.</h2>
-              <p>
-                High-refresh 144Hz to 165Hz panels and RTX series graphics built for smooth play
-                and creative rendering alike.
-              </p>
-              <div style={{ marginTop: 20 }}>
-                <Button to="/shop?category=gaming-laptops" variant="light">
-                  Shop gaming laptops
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-          </div>
-          <div className="gaming__list">
-            <p className="eyebrow" style={{ color: 'var(--muted-on-dark)', marginBottom: 8 }}>
-              Gaming Lineup
-            </p>
-            {gamingMachines.map((product) => (
-              <div className="gaming__row" key={product.id}>
-                <Link to={`/product/${product.slug}`} tabIndex={-1} aria-hidden="true">
-                  <ProductImage src={product.images[0].src} alt="" width={136} height={104} />
-                </Link>
-                <div>
-                  <p className="gaming__row-name">
-                    <Link to={`/product/${product.slug}`}>{product.name}</Link>
-                  </p>
-                  <p className="gaming__row-price">
-                    {formatPrice(product.price)} · {product.specs[1]?.value ?? product.brand}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  onClick={() => addToCart(product.id)}
-                  aria-label={`Add ${product.name} to cart`}
-                  disabled={product.stock === 'out-of-stock'}
-                >
-                  <ShoppingBag size={17} strokeWidth={1.6} aria-hidden="true" />
-                </button>
-              </div>
-            ))}
-            <Link className="link-underline" to="/shop?category=gaming-laptops" style={{ marginTop: 18, color: 'var(--paper)' }}>
-              All gaming laptops <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-        <div className="wrap gaming__carousel-wrap">
-          <Carousel
-            label="Gaming technology"
-            items={gamingMachines.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onQuickView={setQuickView}
-                showSummary
-              />
-            ))}
+          <SectionHead
+            id="trust-heading"
+            eyebrow="TechWorld Standards"
+            title="Verified specs, transparent pricing, built for clarity"
           />
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="best-title">
-        <div className="wrap">
-          <Reveal>
-            <SectionHead
-              id="best-title"
-              eyebrow="Featured technology"
-              title="A few places to start"
-              aside="Selected products from across the TechWorld catalogue."
-              action={
-                <Link className="link-underline" to="/shop">
-                  View all products <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              }
-            />
-          </Reveal>
-          <div className="best-list">
-            {catalogueHighlights.map((product) => (
-              <div className="best-row" key={product.id}>
-                <Link to={`/product/${product.slug}`} tabIndex={-1} aria-hidden="true">
-                  <ProductImage
-                    className="best-row__thumb"
-                    src={product.images[0].src}
-                    alt=""
-                    width={208}
-                    height={156}
-                  />
-                </Link>
-                <div className="best-row__body">
-                  <p className="best-row__brand">{product.brand}</p>
-                  <p className="best-row__name">
-                    <Link to={`/product/${product.slug}`}>{product.name}</Link>
-                  </p>
-                  <p className="best-row__summary">{product.summary}</p>
-                </div>
-                <div className="best-row__price">
-                  <span className="price__now">{formatPrice(product.price)}</span>
-                </div>
-                <div className="best-row__actions">
-                  <Link className="card-link" to={`/product/${product.slug}`}>
-                    View
-                  </Link>
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    onClick={() => addToCart(product.id)}
-                    disabled={product.stock === 'out-of-stock'}
-                    aria-label={`Add ${product.name} to cart`}
-                  >
-                    <ShoppingBag size={14} aria-hidden="true" />
-                    Add
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="accessories-showcase-title" style={{ background: 'var(--paper-raised)' }}>
-        <div className="wrap">
-          <Reveal>
-            <SectionHead
-              id="accessories-showcase-title"
-              eyebrow="Essential Accessories"
-              title="Complete your workstation"
-              aside="Mechanical keyboards, precision mice, external drives, cooling pads and USB-C hubs built to travel and perform."
-              action={
-                <Link className="link-underline" to="/shop?category=monitors,keyboards,mice,headphones,storage,accessories">
-                  All accessories <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              }
-            />
-          </Reveal>
-          <Carousel
-            label="Essential accessories"
-            items={essentialAccessories.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onQuickView={setQuickView}
-                showSummary
-              />
-            ))}
-          />
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="everyday-title">
-        <div className="wrap">
-          <Reveal>
-            <div className="promo promo--everyday">
-              <div className="promo__media">
-                <img
-                  src={promoImages.everyday.src}
-                  alt={promoImages.everyday.alt}
-                  width={1400}
-                  height={933}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="promo__copy">
-                <p className="eyebrow">Mobile Setup</p>
-                <h2 id="everyday-title" className="serif">
-                  Upgrade Your Everyday.
-                </h2>
-                <p>
-                  Portable SSDs, noise-cancelling headphones, multiport hubs and commuter packs
-                  built for reliable work on the move.
-                </p>
-                <div className="promo__actions">
-                  <Button to="/shop?category=accessories,storage,headphones" variant="primary">
-                    Explore everyday gear
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="story-title">
-        <div className="wrap">
-          <Reveal className="story">
-            <div>
-              <p className="eyebrow">Brand Story</p>
-              <h2 id="story-title" className="story__statement serif">
-                Technology Is More Than a Product. It&rsquo;s Possibility.
-              </h2>
-              <p>
-                TechWorld brings together everyday laptops, high-refresh gaming hardware and desk
-                accessories in one clear shopping experience. Every specification sheet is
-                presented transparently so you can compare processors, displays, memory and
-                connectivity without guesswork.
-              </p>
-              <p>
-                Whether you are assembling a focused workstation, equipping a creative setup or
-                upgrading portable peripherals, our goal is straightforward selection backed by
-                thoughtful presentation.
-              </p>
-              <div className="story__actions">
-                <Button to="/shop" variant="quiet">
-                  Explore Our Collection
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-            <div className="story__media">
-              <img
-                src={siteImages.story.src}
-                alt={siteImages.story.alt}
-                width={1400}
-                height={933}
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="trust-title" style={{ paddingTop: 0, borderTop: 0 }}>
-        <div className="wrap">
-          <h2 id="trust-title" className="visually-hidden">
-            Why choose TechWorld
-          </h2>
           <div className="trust-grid">
-            {trust.map(({ icon: Icon, title, body }) => (
-              <div className="trust-item" key={title}>
-                <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-            ))}
+            <article className="trust-card">
+              <CheckCircle2 size={20} strokeWidth={1.8} style={{ color: 'var(--brand)' }} aria-hidden="true" />
+              <h3>Verified India catalog data</h3>
+              <p>
+                Every laptop model links to an audited Indian store or manufacturer reference
+                checked December 9, 2026. Unavailable models like Razer Blade 14 are disclosed rather
+                than given guessed prices.
+              </p>
+            </article>
+            <article className="trust-card">
+              <Info size={20} strokeWidth={1.8} style={{ color: 'var(--brand)' }} aria-hidden="true" />
+              <h3>Editorial insights &amp; community reviews</h3>
+              <p>
+                TechWorld product insights summarize verified specifications and practical
+                tradeoffs alongside structured reviews and shopper notes.
+              </p>
+            </article>
+            <article className="trust-card">
+              <ShieldCheck size={20} strokeWidth={1.8} style={{ color: 'var(--brand)' }} aria-hidden="true" />
+              <h3>Account orders &amp; 4-stage tracking</h3>
+              <p>
+                Persistent carts, customer accounts, and live fulfillment milestones keep every order
+                easy to track from Accepted through Delivered.
+              </p>
+            </article>
           </div>
         </div>
       </section>
 
-      <section className="newsletter-band" aria-labelledby="newsletter-title">
-        <div className="wrap newsletter-band__grid">
-          <div>
-            <p className="eyebrow" style={{ color: 'var(--accent)' }}>
-              Newsletter
-            </p>
-            <h2 id="newsletter-title">Stay Ahead of Technology.</h2>
-            <p>
-              Receive updates on new hardware releases, desk setup guides and curated product
-              highlights from TechWorld.
-            </p>
-          </div>
-          <Newsletter />
-        </div>
-      </section>
-
-      <QuickView product={quickView} onClose={() => setQuickView(null)} />
+      <QuickView product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
     </>
   )
 }

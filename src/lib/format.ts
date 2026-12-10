@@ -14,6 +14,16 @@ export function formatPrice(value: number): string {
   return currency.format(value)
 }
 
+export function formatProductPrice(
+  value: number,
+  priceStatus?: 'verified' | 'indicative' | 'unavailable',
+): string {
+  if (priceStatus === 'unavailable' || value <= 0) {
+    return 'Unavailable in India'
+  }
+  return currency.format(value)
+}
+
 export function formatPricePrecise(value: number): string {
   return currencyPrecise.format(value)
 }
@@ -35,4 +45,19 @@ export function formatDate(value: string): string {
 
 export function cx(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(' ')
+}
+
+/** Resolve local /public assets safely regardless of Vite BASE_URL subpath. */
+export function assetUrl(src: string | undefined | null): string {
+  if (!src) return ''
+  if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:') || src.startsWith('blob:')) {
+    return src
+  }
+  const base = import.meta.env.BASE_URL || '/'
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`
+  const trimmed = src.replace(/^\/+/, '')
+  if (normalizedBase !== '/' && src.startsWith(normalizedBase)) {
+    return src
+  }
+  return `${normalizedBase}${trimmed}`
 }

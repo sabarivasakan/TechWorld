@@ -1,26 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import {
-  ArrowRight,
-  ChevronDown,
-  Heart,
-  Menu,
-  Search,
-  ShoppingBag,
-  UserRound,
-  X,
-} from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ChevronRight, Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
+import { formatCount } from '../../lib/format'
 import { useAuth } from '../../store/AuthProvider'
 import { useStore } from '../../store/StoreProvider'
-import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { BrandLogo } from '../ui/BrandLogo'
-import { MegaMenu, type MegaKind } from './MegaMenu'
-import { cx } from '../../lib/format'
 
-const megaItems: Array<{ kind: MegaKind; label: string; id: string }> = [
-  { kind: 'shop', label: 'Shop', id: 'mega-shop' },
-  { kind: 'laptops', label: 'Laptops', id: 'mega-laptops' },
-  { kind: 'accessories', label: 'Accessories', id: 'mega-accessories' },
+const NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Shop', to: '/shop' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
 ]
 
 export function Header({
@@ -32,171 +23,100 @@ export function Header({
   mobileOpen: boolean
   onToggleMobile: () => void
 }) {
-  const [openMega, setOpenMega] = useState<MegaKind | null>(null)
-  const hoverTimerRef = useRef<number | null>(null)
-  const headerRef = useRef<HTMLElement>(null)
-  const { cartCount, wishlist } = useStore()
-  const { user } = useAuth()
   const location = useLocation()
+  const { cartCount, wishlist } = useStore()
+  const { user, isLoading: authLoading } = useAuth()
 
-  const clearHoverTimer = () => {
-    if (hoverTimerRef.current !== null) {
-      window.clearTimeout(hoverTimerRef.current)
-      hoverTimerRef.current = null
-    }
-  }
+  const isActive = (path: string) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
 
-  useEffect(() => {
-    clearHoverTimer()
-    setOpenMega(null)
-  }, [location.pathname, location.search])
-
-  useEffect(() => {
-    const closeAll = () => {
-      clearHoverTimer()
-      setOpenMega(null)
-    }
-    const handleOutside = (event: PointerEvent) => {
-      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
-        closeAll()
-      }
-    }
-    window.addEventListener('scroll', closeAll, { passive: true })
-    window.addEventListener('resize', closeAll, { passive: true })
-    document.addEventListener('pointerdown', handleOutside)
-    return () => {
-      clearHoverTimer()
-      window.removeEventListener('scroll', closeAll)
-      window.removeEventListener('resize', closeAll)
-      document.removeEventListener('pointerdown', handleOutside)
-    }
-  }, [])
-
-  function isActive(to: string) {
-    if (to === '/') return location.pathname === '/'
-    return location.pathname === to
-  }
+  const accountLabel = authLoading
+    ? 'Account'
+    : user
+      ? user.name.split(' ')[0]
+      : 'Sign in'
 
   return (
-    <header className="site-header" ref={headerRef}>
-      <div className="wrap header-inner">
-        <Link className="brand" to="/" aria-label="TechWorld home">
-          <BrandLogo className="brand__mark" />
-          <span className="brand__word" translate="no">TECHWORLD</span>
-        </Link>
+    <>
+      <header className="site-header">
+        <div className="wrap site-header__inner">
+          <div className="header-left">
+            <button
+              type="button"
+              className="icon-btn nav-mobile-btn"
+              onClick={onToggleMobile}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+            >
+              <Menu size={20} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+            <Link to="/" className="brand-mark" aria-label="TechWorld home">
+              <BrandLogo />
+              <span>TechWorld</span>
+            </Link>
+          </div>
 
-        <nav className="nav" aria-label="Primary">
-          <Link className="nav-link" to="/" aria-current={isActive('/') ? 'page' : undefined}>
-            Home
-          </Link>
-          {megaItems.map((item) => {
-            const open = openMega === item.kind
-            return (
-              <div
-                key={item.kind}
-                className="nav-mega"
-                onMouseEnter={() => {
-                  clearHoverTimer()
-                  if (openMega) {
-                    setOpenMega(item.kind)
-                  } else {
-                    hoverTimerRef.current = window.setTimeout(() => {
-                      setOpenMega(item.kind)
-                      hoverTimerRef.current = null
-                    }, 140)
-                  }
-                }}
-                onMouseLeave={() => {
-                  clearHoverTimer()
-                  setOpenMega(null)
-                }}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                    clearHoverTimer()
-                    setOpenMega(null)
-                  }
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    clearHoverTimer()
-                    setOpenMega(null)
-                    const trigger = event.currentTarget.querySelector('button')
-                    trigger?.focus()
-                  }
-                }}
+          <nav className="nav" aria-label="Primary">
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.to}
+                className="nav-link"
+                to={item.to}
+                aria-current={isActive(item.to) ? 'page' : undefined}
               >
-                <button
-                  type="button"
-                  className={cx('nav-link', open && 'is-open')}
-                  aria-expanded={open}
-                  aria-controls={item.id}
-                  onClick={() => {
-                    clearHoverTimer()
-                    setOpenMega(open ? null : item.kind)
-                  }}
-                >
-                  {item.label}
-                  <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
-                </button>
-                {open ? (
-                  <MegaMenu
-                    kind={item.kind}
-                    id={item.id}
-                    onNavigate={() => setOpenMega(null)}
-                  />
-                ) : null}
-              </div>
-            )
-          })}
-          <Link className="nav-link" to="/about" aria-current={isActive('/about') ? 'page' : undefined}>
-            About
-          </Link>
-          <Link className="nav-link" to="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>
-            Contact
-          </Link>
-        </nav>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-        <div className="header-actions">
-          <button type="button" className="icon-btn" onClick={onOpenSearch} aria-label="Search">
-            <Search size={19} strokeWidth={1.6} aria-hidden="true" />
-          </button>
-          <Link
-            className="icon-btn"
-            to="/wishlist"
-            aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} saved` : ''}`}
-          >
-            <Heart size={19} strokeWidth={1.6} aria-hidden="true" />
-            {wishlist.length ? <span className="icon-btn__count">{wishlist.length}</span> : null}
-          </Link>
-          <Link
-            className="icon-btn"
-            to="/cart"
-            aria-label={`Cart${cartCount ? `, ${cartCount} items` : ''}`}
-          >
-            <ShoppingBag size={19} strokeWidth={1.6} aria-hidden="true" />
-            {cartCount ? <span className="icon-btn__count">{cartCount}</span> : null}
-          </Link>
-          <Link
-            className="account-link"
-            to={user ? '/account' : '/login'}
-            aria-label={user ? `Account for ${user.name}` : 'Sign in'}
-          >
-            <UserRound size={17} strokeWidth={1.6} aria-hidden="true" />
-            <span>{user ? user.name.split(' ')[0] : 'Sign in'}</span>
-          </Link>
-          <button
-            type="button"
-            className="icon-btn menu-toggle"
-            onClick={onToggleMobile}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          >
-            {mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-          </button>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onOpenSearch}
+              aria-label="Search catalog"
+              title="Search (/)"
+            >
+              <Search size={19} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+
+            <Link
+              to={user ? '/account' : '/login'}
+              className="account-link"
+              aria-label={user ? 'My account' : 'Sign in'}
+            >
+              <UserRound size={16} strokeWidth={1.8} aria-hidden="true" />
+              <span>{accountLabel}</span>
+            </Link>
+
+            <Link
+              to="/wishlist"
+              className="icon-btn"
+              aria-label={`Wishlist (${wishlist.length} saved)`}
+            >
+              <Heart size={19} strokeWidth={1.8} aria-hidden="true" />
+              {wishlist.length > 0 ? (
+                <span className="icon-btn__count">{formatCount(wishlist.length)}</span>
+              ) : null}
+            </Link>
+
+            <Link
+              to="/cart"
+              className="icon-btn"
+              aria-label={`Shopping cart (${cartCount} items)`}
+            >
+              <ShoppingBag size={19} strokeWidth={1.8} aria-hidden="true" />
+              {cartCount > 0 ? (
+                <span className="icon-btn__count icon-btn__count--brand">
+                  {formatCount(cartCount)}
+                </span>
+              ) : null}
+            </Link>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   )
 }
 
@@ -207,12 +127,11 @@ export function MobileMenu({
   open: boolean
   onClose: () => void
 }) {
-  const [query, setQuery] = useState('')
+  const location = useLocation()
   const { cartCount, wishlist } = useStore()
   const { user } = useAuth()
-  const navigate = useNavigate()
-  const sheetRef = useRef<HTMLDivElement | null>(null)
-  useFocusTrap(sheetRef, open, onClose)
+  const drawerRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(drawerRef, open, onClose)
 
   useEffect(() => {
     if (!open) return
@@ -220,146 +139,76 @@ export function MobileMenu({
     return () => document.body.classList.remove('no-scroll')
   }, [open])
 
-  useEffect(() => {
-    if (!open) setQuery('')
-  }, [open])
-
   if (!open) return null
+
+  const isActive = (path: string) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
 
   return (
     <div
-      className="mobile-menu"
-      id="mobile-menu"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Navigation menu"
-      ref={sheetRef}
+      className="mobile-drawer"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
-      <div className="mobile-menu__head">
-        <span className="eyebrow">Menu</span>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close menu">
-          <X size={20} aria-hidden="true" />
-        </button>
-      </div>
-
-      <form
-        className="mobile-menu__search"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const value = query.trim()
-          if (!value) return
-          onClose()
-          navigate(`/shop?q=${encodeURIComponent(value)}`)
-        }}
+      <div
+        id="mobile-menu"
+        ref={drawerRef}
+        className="mobile-drawer__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
       >
-        <Search size={18} strokeWidth={1.6} aria-hidden="true" style={{ color: 'var(--muted)' }} />
-        <label htmlFor="mobile-search" className="visually-hidden">
-          Search products
-        </label>
-        <input
-          id="mobile-search"
-          name="q"
-          type="search"
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="Search products…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </form>
+        <div className="mobile-drawer__top">
+          <Link to="/" className="brand-mark" onClick={onClose}>
+            <BrandLogo />
+            <span>TechWorld</span>
+          </Link>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+          >
+            <X size={20} strokeWidth={1.8} aria-hidden="true" />
+          </button>
+        </div>
 
-      <nav aria-label="Mobile">
-        <ul className="mobile-links">
-          <li>
-            <Link to="/" onClick={onClose}>
-              Home
+        <p className="mobile-drawer__section-label">Navigation</p>
+        <nav className="mobile-drawer__links" aria-label="Mobile links">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="mobile-drawer__link"
+              aria-current={isActive(item.to) ? 'page' : undefined}
+              onClick={onClose}
+            >
+              <span>{item.label}</span>
+              <ChevronRight size={16} aria-hidden="true" />
             </Link>
-          </li>
-          <li>
-            <Link to="/shop" onClick={onClose}>
-              Shop all
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </li>
-          <li>
-            <details>
-              <summary>Laptops</summary>
-              <div className="mobile-sub">
-                <Link to="/shop?category=laptops" onClick={onClose}>
-                  <span>Everyday laptops</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=gaming-laptops" onClick={onClose}>
-                  <span>Gaming laptops</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=laptops,gaming-laptops" onClick={onClose}>
-                  <span>All laptops</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            </details>
-          </li>
-          <li>
-            <details>
-              <summary>Accessories</summary>
-              <div className="mobile-sub">
-                <Link to="/shop?category=monitors" onClick={onClose}>
-                  <span>Monitors</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=keyboards" onClick={onClose}>
-                  <span>Keyboards</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=mice" onClick={onClose}>
-                  <span>Mice</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=headphones" onClick={onClose}>
-                  <span>Headphones</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=storage" onClick={onClose}>
-                  <span>Storage devices</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-                <Link to="/shop?category=accessories" onClick={onClose}>
-                  <span>Laptop accessories</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            </details>
-          </li>
-          <li>
-            <Link to="/categories" onClick={onClose}>
-              Categories
-            </Link>
-          </li>
-          <li>
-            <Link to="/about" onClick={onClose}>
-              About
-            </Link>
-          </li>
-          <li>
-            <Link to="/contact" onClick={onClose}>
-              Contact
-            </Link>
-          </li>
-        </ul>
-      </nav>
+          ))}
+          <Link to="/categories" className="mobile-drawer__link" onClick={onClose}>
+            <span>All categories</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </nav>
 
-      <div className="mobile-menu__foot">
-        <Link to={user ? '/account' : '/login'} onClick={onClose}>
-          {user ? `Account · ${user.name.split(' ')[0]}` : 'Sign in'}
-        </Link>
-        <Link to="/wishlist" onClick={onClose}>
-          Wishlist {wishlist.length ? `(${wishlist.length})` : ''}
-        </Link>
-        <Link to="/cart" onClick={onClose}>
-          Cart {cartCount ? `(${cartCount})` : ''}
-        </Link>
+        <p className="mobile-drawer__section-label">Account & Bag</p>
+        <div className="mobile-drawer__links">
+          <Link to={user ? '/account' : '/login'} className="mobile-drawer__link" onClick={onClose}>
+            <span>{user ? `${user.name} · Account` : 'Sign in'}</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+          <Link to="/wishlist" className="mobile-drawer__link" onClick={onClose}>
+            <span>Wishlist ({wishlist.length})</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+          <Link to="/cart" className="mobile-drawer__link" onClick={onClose}>
+            <span>Cart ({cartCount})</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   )

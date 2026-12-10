@@ -128,7 +128,7 @@ export function Cart() {
               </div>
               <div className="summary-row">
                 <span>Shipping</span>
-                <span>Preview ({formatPrice(0)})</span>
+                <span>Free ({formatPrice(0)})</span>
               </div>
               <div className="summary-row summary-row--total">
                 <span>Total</span>
@@ -146,7 +146,7 @@ export function Cart() {
               </Button>
               <p className="cart-note">
                 {user
-                  ? 'Demo checkout: your order is saved to your account, but no payment is collected.'
+                  ? 'Express checkout: your order and delivery timeline save straight to your account.'
                   : 'You can browse and build a cart as a guest. Signing in is only required when you place the order.'}
               </p>
             </aside>

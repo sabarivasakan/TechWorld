@@ -3,10 +3,12 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
 
-# Local database (it is created automatically)
+# Local database and vector index (both are created automatically)
 data/*.db
 data/*.db-journal
+data/chroma/
 
 # Editor / OS noise
 .DS_Store

@@ -24,6 +24,16 @@ router = APIRouter(prefix="/api", tags=["catalogue"])
 def _product_dict(row: sqlite3.Row) -> dict:
     """Convert a product row into JSON-friendly values."""
 
+    raw_meta = (
+        row["metadata_json"]
+        if "metadata_json" in row.keys() and row["metadata_json"]
+        else "{}"
+    )
+    try:
+        metadata = json.loads(raw_meta)
+    except json.JSONDecodeError:
+        metadata = {}
+
     return {
         "id": row["id"],
         "slug": row["slug"],
@@ -39,6 +49,14 @@ def _product_dict(row: sqlite3.Row) -> dict:
         "images": json.loads(row["images_json"]),
         "featured": bool(row["featured"]),
         "released_at": row["released_at"],
+        "priceStatus": metadata.get("priceStatus", "verified"),
+        "verifiedDate": metadata.get("verifiedDate", ""),
+        "sourceUrl": metadata.get("sourceUrl", ""),
+        "docsUrl": metadata.get("docsUrl", ""),
+        "imageSource": metadata.get("imageSource", ""),
+        "sku": metadata.get("sku", ""),
+        "missingFields": metadata.get("missingFields", []),
+        "insight": metadata.get("insight"),
     }
 
 

@@ -14,7 +14,7 @@
  * for a real cloud identity call when you are ready.
  */
 
-import { apiRequest, type ApiError } from './api'
+import { API_BASE_URL, apiRequest, resolveApiBaseUrl, type ApiError } from './api'
 import type {
   AdminComment,
   AdminOverview,
@@ -31,9 +31,10 @@ import type {
   SuggestionsResponse,
 } from '../types'
 
-export const ADMIN_API_URL = (import.meta.env.VITE_ADMIN_API_URL ?? '').replace(
-  /\/$/,
+export const ADMIN_API_URL = resolveApiBaseUrl(
+  import.meta.env.VITE_ADMIN_API_URL,
   '',
+  'VITE_ADMIN_API_URL',
 )
 
 type AdminRequestOptions = {
@@ -110,6 +111,7 @@ export function updateAdminProduct(
     stock_qty: number
     summary: string
     description: string
+    image_url: string
     featured: boolean
     archived: boolean
   }>,
@@ -119,6 +121,28 @@ export function updateAdminProduct(
     method: 'PATCH',
     body: payload,
   })
+}
+
+export async function uploadAdminImage(token: string, file: File): Promise<string> {
+  const dataBase64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result)
+      else reject(new Error('Could not read selected file.'))
+    }
+    reader.onerror = () => reject(new Error('Could not read selected file.'))
+    reader.readAsDataURL(file)
+  })
+
+  const response = await adminRequest<{ image_url: string }>('/api/admin/upload-image', {
+    token,
+    method: 'POST',
+    body: {
+      filename: file.name,
+      data_base64: dataBase64,
+    },
+  })
+  return response.image_url
 }
 
 export function archiveAdminProduct(
@@ -203,6 +227,101 @@ export function askAssistant(
   })
 }
 
+export async function streamAssistant(
+  token: string,
+  message: string,
+  history: ChatHistoryPayload[] = [],
+  handlers: {
+    onStatus?: (label: string) => void
+    onDelta?: (chunk: string) => void
+    onDone?: (response: AssistantResponse) => void
+    signal?: AbortSignal
+  } = {},
+): Promise<AssistantResponse> {
+  const baseUrl = ADMIN_API_URL || API_BASE_URL
+  const response = await fetch(`${baseUrl}/api/admin/assistant/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ message, history }),
+    signal: handlers.signal,
+  })
+
+  if (!response.ok) {
+    let detail = `Request failed (${response.status}).`
+    try {
+      const payload = (await response.json()) as { detail?: string }
+      if (payload?.detail) detail = payload.detail
+    } catch {
+      // Ignore non-JSON error payloads
+    }
+    throw new Error(detail)
+  }
+
+  if (!response.body) {
+    return askAssistant(token, message, history)
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let finalResponse: AssistantResponse | null = null
+
+  function dispatchBlock(rawBlock: string) {
+    const normalized = rawBlock.replace(/\r\n/g, '\n')
+    const lines = normalized.split('\n')
+    let eventName = 'message'
+    const dataLines: string[] = []
+    for (const line of lines) {
+      if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim()
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trim())
+      }
+    }
+    if (!dataLines.length) return
+    const payloadStr = dataLines.join('\n')
+    const data = JSON.parse(payloadStr) as Record<string, unknown>
+    if (eventName === 'status' && typeof data.label === 'string') {
+      handlers.onStatus?.(data.label)
+    } else if (eventName === 'delta' && typeof data.text === 'string') {
+      handlers.onDelta?.(data.text)
+    } else if (eventName === 'done') {
+      finalResponse = data as unknown as AssistantResponse
+      handlers.onDone?.(finalResponse)
+    } else if (eventName === 'error') {
+      throw new Error(
+        typeof data.detail === 'string'
+          ? data.detail
+          : 'Riko could not complete the response stream.',
+      )
+    }
+  }
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const normalizedBuf = buffer.replace(/\r\n/g, '\n')
+    const parts = normalizedBuf.split('\n\n')
+    buffer = parts.pop() || ''
+    for (const part of parts) {
+      if (part.trim()) dispatchBlock(part)
+    }
+  }
+
+  if (buffer.trim()) {
+    dispatchBlock(buffer)
+  }
+
+  if (!finalResponse) {
+    throw new Error('Riko response ended before completion.')
+  }
+  return finalResponse
+}
+
 export function confirmAssistantAction(
   token: string,
   actionId: string,
@@ -212,6 +331,18 @@ export function confirmAssistantAction(
     token,
     method: 'POST',
     body: { action_id: actionId, decision },
+  })
+}
+
+export function transcribeAdminAudio(
+  token: string,
+  mimeType: string,
+  dataBase64: string,
+): Promise<{ text: string; model?: string }> {
+  return adminRequest<{ text: string; model?: string }>('/api/admin/transcribe-audio', {
+    token,
+    method: 'POST',
+    body: { mime_type: mimeType, data_base64: dataBase64 },
   })
 }
 

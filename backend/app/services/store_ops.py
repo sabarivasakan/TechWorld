@@ -7,11 +7,18 @@ timestamps, and stock synchronization always stay consistent.
 """
 
 import json
+import pathlib
 import re
+import secrets
 import sqlite3
+import subprocess
+import tempfile
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
+
+ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent.parent.parent
+PUBLIC_PRODUCTS_DIR = ROOT_DIR / "public" / "products"
 
 from app.database import default_qty_for_stock, sync_stock_label
 from app.routers.orders import _order_dict
@@ -96,6 +103,139 @@ def _unique_slug(db: sqlite3.Connection, name: str) -> str:
     return slug
 
 
+def _normalize_image_to_jpg(src_path: pathlib.Path, out_path: pathlib.Path) -> None:
+    """Convert an image file into a clean 800x600 baseline sRGB JPEG under public/products."""
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            "magick",
+            str(src_path),
+            "-auto-orient",
+            "-background", "#ffffff",
+            "-alpha", "remove",
+            "-alpha", "off",
+            "-colorspace", "sRGB",
+            "-fuzz", "4%",
+            "-trim",
+            "+repage",
+            "-resize", "720x520>",
+            "-gravity", "center",
+            "-background", "#ffffff",
+            "-extent", "800x600",
+            "-interlace", "None",
+            "-quality", "88",
+            str(out_path),
+        ],
+        check=True,
+        capture_output=True,
+        timeout=15,
+    )
+
+
+def save_admin_uploaded_image(filename: str, raw_bytes: bytes) -> str:
+    """Validate and convert an admin-uploaded image into a local product JPEG asset."""
+
+    if not raw_bytes:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded image file is empty.")
+    if len(raw_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail="Image must be smaller than 5 MB.",
+        )
+
+    stem = pathlib.Path(filename or "upload").stem.lower()
+    clean_stem = re.sub(r"[^a-z0-9]+", "-", stem).strip("-")[:40] or "product"
+    out_name = f"admin-{clean_stem}-{secrets.token_hex(3)}.jpg"
+    out_path = PUBLIC_PRODUCTS_DIR / out_name
+
+    with tempfile.NamedTemporaryFile(delete=False) as tmp:
+        tmp.write(raw_bytes)
+        tmp_path = pathlib.Path(tmp.name)
+
+    try:
+        _normalize_image_to_jpg(tmp_path, out_path)
+    except Exception:
+        if out_path.exists():
+            out_path.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Could not process image file. Upload a valid PNG, JPG, or WebP image.",
+        )
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    return f"/products/{out_name}"
+
+
+def resolve_product_image_src(image_url: str | None, product_slug: str) -> str:
+    """
+    Resolve an explicit admin-provided image path or URL without automated
+    downloading, scraping, or image replacement.
+    """
+
+    if not image_url or not image_url.strip():
+        return "/placeholder.svg"
+
+    return image_url.strip()
+
+
+def _merge_product_metadata(
+    existing_raw: str | None,
+    *,
+    sku_mpn: str | None = None,
+    source_url: str | None = None,
+    docs_url: str | None = None,
+    verified_date: str | None = None,
+    missing_fields: list[str] | None = None,
+    price_status: str | None = None,
+) -> str:
+    """Merge non-empty source/SKU metadata into existing product metadata JSON."""
+
+    try:
+        metadata = json.loads(existing_raw or "{}")
+        if not isinstance(metadata, dict):
+            metadata = {}
+    except json.JSONDecodeError:
+        metadata = {}
+
+    if sku_mpn is not None:
+        cleaned = sku_mpn.strip()
+        if cleaned:
+            metadata["sku"] = cleaned
+        else:
+            metadata.pop("sku", None)
+    if source_url is not None:
+        cleaned = source_url.strip()
+        if cleaned:
+            metadata["sourceUrl"] = cleaned
+        else:
+            metadata.pop("sourceUrl", None)
+    if docs_url is not None:
+        cleaned = docs_url.strip()
+        if cleaned:
+            metadata["docsUrl"] = cleaned
+        else:
+            metadata.pop("docsUrl", None)
+    if verified_date is not None:
+        cleaned = verified_date.strip()
+        if cleaned:
+            metadata["verifiedDate"] = cleaned
+        else:
+            metadata.pop("verifiedDate", None)
+    elif source_url and not metadata.get("verifiedDate"):
+        metadata["verifiedDate"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    if missing_fields is not None:
+        cleaned_list = [item.strip() for item in missing_fields if item and item.strip()]
+        metadata["missingFields"] = cleaned_list
+
+    if price_status is not None:
+        metadata["priceStatus"] = price_status
+
+    return json.dumps(metadata)
+
+
 def create_product_record(
     db: sqlite3.Connection,
     payload: ProductCreateRequest,
@@ -104,7 +244,7 @@ def create_product_record(
 
     product_id = _next_product_id(db)
     slug = _unique_slug(db, payload.name)
-    image_url = payload.image_url or "/placeholder.svg"
+    image_url = resolve_product_image_src(payload.image_url, slug) if payload.image_url else "/placeholder.svg"
     images = [{"src": image_url, "alt": payload.name}]
 
     if payload.stock is None and payload.stock_qty is None:
@@ -116,13 +256,23 @@ def create_product_record(
         f"{payload.brand} {payload.name} in {payload.category}."
     )
     description = payload.description.strip() or summary
+    specs_list = [{"label": spec.label, "value": spec.value} for spec in payload.specs]
+    metadata_json = _merge_product_metadata(
+        "{}",
+        sku_mpn=payload.sku_mpn,
+        source_url=payload.source_url,
+        docs_url=payload.docs_url,
+        verified_date=payload.verified_date,
+        missing_fields=payload.missing_fields,
+        price_status=payload.price_status or ("verified" if payload.price > 0 else "unavailable"),
+    )
 
     db.execute(
         """
         INSERT INTO products
             (id, slug, name, brand, category, price_cents, stock, stock_qty, summary,
-             description, specs_json, images_json, featured, archived, released_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+             description, specs_json, images_json, featured, archived, released_at, metadata_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
         """,
         (
             product_id,
@@ -135,10 +285,11 @@ def create_product_record(
             stock_qty,
             summary,
             description,
-            "[]",
+            json.dumps(specs_list),
             json.dumps(images),
             1 if payload.featured else 0,
             datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            metadata_json,
         ),
     )
     db.commit()
@@ -197,6 +348,12 @@ def update_product_record(
         changes.append("description = ?")
         values.append(payload.description.strip())
 
+    if payload.image_url is not None:
+        final_src = resolve_product_image_src(payload.image_url, row["slug"])
+        alt_text = payload.name or row["name"]
+        changes.append("images_json = ?")
+        values.append(json.dumps([{"src": final_src, "alt": alt_text}]))
+
     if payload.featured is not None:
         changes.append("featured = ?")
         values.append(1 if payload.featured else 0)
@@ -204,6 +361,34 @@ def update_product_record(
     if payload.archived is not None:
         changes.append("archived = ?")
         values.append(1 if payload.archived else 0)
+
+    if payload.specs is not None:
+        changes.append("specs_json = ?")
+        values.append(json.dumps([{"label": s.label, "value": s.value} for s in payload.specs]))
+
+    if any(
+        field is not None
+        for field in (
+            payload.sku_mpn,
+            payload.source_url,
+            payload.docs_url,
+            payload.verified_date,
+            payload.missing_fields,
+            payload.price_status,
+        )
+    ):
+        existing_meta = row["metadata_json"] if "metadata_json" in row.keys() else "{}"
+        merged_meta = _merge_product_metadata(
+            existing_meta,
+            sku_mpn=payload.sku_mpn,
+            source_url=payload.source_url,
+            docs_url=payload.docs_url,
+            verified_date=payload.verified_date,
+            missing_fields=payload.missing_fields,
+            price_status=payload.price_status,
+        )
+        changes.append("metadata_json = ?")
+        values.append(merged_meta)
 
     if not changes:
         raise HTTPException(

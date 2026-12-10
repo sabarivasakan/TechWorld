@@ -1,0 +1,3774 @@
+[
+  {
+    "id": "p01",
+    "slug": "asus-zenbook-14-oled",
+    "name": "ASUS Zenbook 14 OLED (UX3405MA)",
+    "brand": "ASUS",
+    "category": "laptops",
+    "price": 125990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 18,
+    "featured": true,
+    "releasedAt": "2026-02-11",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://in.store.asus.com/light-weight-laptop-asus-zenbook-14-oled-ux3405ma.html",
+    "imageSource": "https://in.store.asus.com/media/catalog/product/z/e/zenbook_14_ux3405ca_product_photo_3b_ponder_blue_03_3.png",
+    "summary": "1.2 kg aluminium ultrabook with Core Ultra 7 155H and a 14-inch 3K 120Hz OLED display.",
+    "description": "ASUS Zenbook 14 OLED pairs Intel Core Ultra 7 155H efficiency, 16GB LPDDR5x memory, and 1TB NVMe storage inside a 1.2 kg Ponder Blue metal chassis with a 75Wh battery.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Intel Core Ultra 7 155H"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB LPDDR5x (soldered)"
+      },
+      {
+        "label": "Storage",
+        "value": "1TB PCIe 4.0 NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" 3K (2880x1800) 120Hz OLED"
+      },
+      {
+        "label": "Battery",
+        "value": "75Wh USB-C fast charge"
+      },
+      {
+        "label": "Weight",
+        "value": "1.20 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/asus-zenbook-14-oled.jpg",
+        "alt": "ASUS Zenbook 14 OLED UX3405MA in Ponder Blue"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Frequent commuters, analysts, and students needing crisp OLED contrast in a sub-1.3 kg build.",
+      "whatStandsOut": "Sharp 14-inch 3K 120Hz OLED display paired with a large 75Wh battery and full HDMI + Thunderbolt 4 ports.",
+      "tradeoff": "Onboard 16GB RAM cannot be upgraded after purchase, and the glossy OLED glass reflects bright ceiling lights.",
+      "sourceNote": "TechWorld editorial summary based on ASUS Store India UX3405MA specs and Notebookcheck display measurements."
+    },
+    "docsUrl": "https://www.asus.com/in/laptops/for-home/zenbook/asus-zenbook-14-oled-ux3405/techspec/"
+  },
+  {
+    "id": "p02",
+    "slug": "lenovo-ideapad-slim-5",
+    "name": "Lenovo IdeaPad Slim 5 Gen 10 (14\" AMD)",
+    "brand": "Lenovo",
+    "category": "laptops",
+    "price": 93991,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 20,
+    "featured": false,
+    "releasedAt": "2026-03-04",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lenovo.com/in/en/p/laptops/ideapad/ideapad-s-series/lenovo-ideapad-slim-5-gen-10-14-inch-amd/83hx001nin",
+    "imageSource": "https://p1-ofp.static.pub/medias/26817876566_IdeaPad_Slim_5_14_10_Luna_Grey_202411061016461742408802110.png",
+    "summary": "Balanced 14-inch AMD Ryzen Slim 5 Gen 10 ultrabook listed on Lenovo India (83HX001NIN).",
+    "description": "Designed for daily university and office workloads, the IdeaPad Slim 5 Gen 10 blends AMD Ryzen efficiency, quiet fan acoustic tuning, and generous everyday ports in Luna Grey.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "83HX001NIN"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen 7 Series"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB DDR5/LPDDR5x"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" WUXGA (1920x1200) 16:10"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-ideapad-slim-5.jpg",
+        "alt": "Lenovo IdeaPad Slim 5 Gen 10 14-inch Luna Grey laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "College students and remote workers seeking comfortable typing and balanced everyday speed.",
+      "whatStandsOut": "Quiet keyboard action and practical full-size USB-A, USB-C, and HDMI ports without dongle clutter.",
+      "tradeoff": "Peak speaker volume and outdoor brightness trail higher-priced Zenbook and MacBook Air tiers.",
+      "sourceNote": "TechWorld editorial summary based on Lenovo India 83HX001NIN product listing."
+    },
+    "docsUrl": "https://psref.lenovo.com/Product/IdeaPad/IdeaPad_Slim_5_14ARP10"
+  },
+  {
+    "id": "p03",
+    "slug": "hp-pavilion-15",
+    "name": "HP Pavilion 15 (15-eg3027TU)",
+    "brand": "HP",
+    "category": "laptops",
+    "price": 78477,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 16,
+    "featured": false,
+    "releasedAt": "2025-11-18",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/3/v/1/pavilion-thin-and-light-laptop-hp-original-imagptxhsxpkw2rz.jpeg",
+    "summary": "15.6-inch everyday home and office laptop with Intel Core i5-1340P and dedicated number pad.",
+    "description": "HP Pavilion 15-eg3027TU equips a 12-core Intel Core i5-1340P processor, 16GB RAM, and a full-width keyboard with numeric pad for spreadsheets, accounting, and home study.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-1340P (13th Gen)"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB DDR4"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD IPS Micro-Edge"
+      },
+      {
+        "label": "Weight",
+        "value": "1.75 kg"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hp-pavilion-15.jpg",
+        "alt": "HP Pavilion 15 15-eg3027TU Natural Silver laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Home offices and commerce students who prefer a 15.6-inch screen and dedicated numeric keypad.",
+      "whatStandsOut": "Full number pad alongside responsive P-series multitasking headroom.",
+      "tradeoff": "Standard 250-nit IPS panel feels dim outdoors and the 1.75 kg chassis is less pocket-friendly for daily train commutes.",
+      "sourceNote": "TechWorld editorial summary based on HP Pavilion 15-eg3027TU India retail specifications."
+    },
+    "docsUrl": "https://support.hp.com/in-en/products/laptops"
+  },
+  {
+    "id": "p04",
+    "slug": "dell-inspiron-15",
+    "name": "Dell Inspiron 15 (3530)",
+    "brand": "Dell",
+    "category": "laptops",
+    "price": 79990,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 3,
+    "featured": false,
+    "releasedAt": "2025-10-08",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/s/m/g/-original-imahrux9z6gju69q.jpeg",
+    "summary": "15.6-inch 120Hz FHD laptop with Intel Core i5-1334U, 16GB RAM, and built-in SD card slot.",
+    "description": "Dell Inspiron 15 3530 combines a smooth 120Hz 15.6-inch panel, Core i5-1334U processor, and lift-hinge ergonomic typing angle backed by Dell's wide India service footprint.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-1334U"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB DDR4"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD 120Hz WVA"
+      },
+      {
+        "label": "Ports",
+        "value": "HDMI 1.4, USB-C, USB-A, SD slot"
+      },
+      {
+        "label": "Weight",
+        "value": "1.66 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-inspiron-15.jpg",
+        "alt": "Dell Inspiron 15 3530 Platinum Silver laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Everyday Windows buyers wanting smooth 120Hz scrolling and broad Dell India support centers.",
+      "whatStandsOut": "120Hz display fluidity plus integrated SD card reader and full-size HDMI.",
+      "tradeoff": "Plastic outer shell flexes more than aluminum models and battery endurance is average during calls.",
+      "sourceNote": "TechWorld editorial summary based on Dell Inspiron 15 3530 Indian configuration listings."
+    },
+    "docsUrl": "https://www.dell.com/support/home/en-in"
+  },
+  {
+    "id": "p05",
+    "slug": "dell-xps-13",
+    "name": "Dell XPS 13 (DX13260)",
+    "brand": "Dell",
+    "category": "laptops",
+    "price": 96990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 12,
+    "featured": true,
+    "releasedAt": "2026-04-20",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.reliancedigital.in/",
+    "imageSource": "https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/original/dell/494794343/0/v4XED-w0HW-vdVuTtPCe-Feature-XPS-13-Image-1-Flipkart.jpg",
+    "summary": "Featherweight ~1 kg Dell XPS 13 with 500-nit 2.5K 120Hz Touch display and Core Series 3.",
+    "description": "Engineered for effortless daily carry, Dell XPS 13 DX13260 wraps a bright 500-nit 2.5K 120Hz touchscreen, 16GB LPDDR5x memory, and 512GB SSD in a slim ~1 kg machined shell.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Intel Core Series 3 (5-320)"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB LPDDR5x"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "13.4\" 2.5K 120Hz Touch, 500 nits"
+      },
+      {
+        "label": "Weight",
+        "value": "~1.0\u20131.18 kg"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-xps-13.jpg",
+        "alt": "Dell XPS 13 DX13260 13.4-inch 2.5K touchscreen ultrabook"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Traveling executives and minimalists seeking compact CNC finish under \u20b91 lakh.",
+      "whatStandsOut": "500-nit 2.5K 120Hz touch clarity in one of the smallest footprints in its class.",
+      "tradeoff": "Relying exclusively on USB-C ports means carrying an adapter for HDMI projectors or USB-A flash drives.",
+      "sourceNote": "TechWorld editorial summary based on Reliance Digital India DX13260 specifications and XPS 13 series reviews."
+    },
+    "docsUrl": "https://www.dell.com/support/home/en-in"
+  },
+  {
+    "id": "p06",
+    "slug": "acer-aspire-5",
+    "name": "Acer Aspire 5 (A515-58M-56E0)",
+    "brand": "Acer",
+    "category": "laptops",
+    "price": 54990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 22,
+    "featured": false,
+    "releasedAt": "2025-09-12",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/w/t/v/-original-imagqbudyzfmtqqw.jpeg",
+    "summary": "Practical \u20b955k student workhorse featuring 16GB LPDDR5 RAM and Intel Core i5-1335U.",
+    "description": "Acer Aspire 5 A515-58M-56E0 delivers 16GB LPDDR5 memory, 512GB Gen 4 NVMe SSD, and Thunderbolt 4 / USB-C connectivity for browser-heavy college assignments and coding.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-1335U"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB LPDDR5"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB PCIe 4.0 SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD IPS"
+      },
+      {
+        "label": "Weight",
+        "value": "1.77 kg"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/acer-aspire-5.jpg",
+        "alt": "Acer Aspire 5 A515-58M-56E0 Steel Gray laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "First-year university students and home learners prioritizing 16GB RAM around \u20b955,000.",
+      "whatStandsOut": "Strong multitasking value with fast LPDDR5 memory and modern port support at an entry budget.",
+      "tradeoff": "Standard 45% NTSC color gamut looks muted next to OLED rivals like the Vivobook Go 15 OLED.",
+      "sourceNote": "TechWorld editorial summary based on Acer Aspire 5 A515-58M-56E0 Flipkart India listing."
+    },
+    "docsUrl": "https://www.acer.com/in-en/support/drivers-and-manuals"
+  },
+  {
+    "id": "p07",
+    "slug": "apple-macbook-air-13",
+    "name": "Apple MacBook Air 13 (M4, 16GB/256GB)",
+    "brand": "Apple",
+    "category": "laptops",
+    "price": 97900,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": true,
+    "releasedAt": "2025-03-12",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/apple-macbook-air-m4-16-gb-256-gb-ssd-macos-sequoia-mc6t4hn-a/p/itm7c1831ce25509",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/computer/7/8/4/-original-imahayjpdhdyghzh.jpeg",
+    "summary": "Silent fanless Apple M4 MacBook Air (MC6T4HN/A) with 16GB unified memory under \u20b91 lakh.",
+    "description": "Even as Apple's official online store transitions to M5, the M4 MacBook Air 13-inch remains a standout value in India with 16GB unified memory, Liquid Retina brightness, and silent battery stamina.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "MC6T4HN/A"
+      },
+      {
+        "label": "Chip",
+        "value": "Apple M4 (10-core CPU)"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB Unified Memory"
+      },
+      {
+        "label": "Storage",
+        "value": "256GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "13.6\" Liquid Retina (500 nits)"
+      },
+      {
+        "label": "Weight",
+        "value": "1.24 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-macbook-air-13.jpg",
+        "alt": "Apple MacBook Air 13 M4 Sky Blue aluminum laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Developers, writers, and college students entering macOS under \u20b91,00,000.",
+      "whatStandsOut": "16GB base memory, crisp 500-nit screen, and zero fan noise even on long video calls.",
+      "tradeoff": "256GB SSD leaves tight local headroom for large media libraries or virtual machines; check the M5 512GB if you store locally.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart MC6T4HN/A retail listing and RTINGS battery testing."
+    },
+    "docsUrl": "https://support.apple.com/en-in/manuals/macbook-air"
+  },
+  {
+    "id": "p50",
+    "slug": "apple-macbook-air-13-m5",
+    "name": "Apple MacBook Air 13 (M5, 16GB/512GB)",
+    "brand": "Apple",
+    "category": "laptops",
+    "price": 125990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 16,
+    "featured": true,
+    "releasedAt": "2026-03-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/apple-macbook-air-m5-2026-m5-16-gb-512-gb-ssd-tahoe-mdhe4hn-a/p/itm8505e2f874525",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/computer/m/y/t/-enriched-transparent-2-original-imahzxavagexcfpp.png",
+    "summary": "2026 Apple M5 MacBook Air 13 (MDHE4HN/A) with 512GB SSD, MagSafe 3, and macOS Tahoe.",
+    "description": "Apple's current 2026 MacBook Air generation steps up to M5 silicon and 512GB starting SSD storage in India\u2014available around \u20b91,25,990 on Flipkart (Official Apple Store India MSRP starts at \u20b91,49,900).",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "MDHE4HN/A"
+      },
+      {
+        "label": "Chip",
+        "value": "Apple M5 chip"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB Unified Memory"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "13.6\" Liquid Retina"
+      },
+      {
+        "label": "Weight",
+        "value": "1.24 kg \u00b7 macOS Tahoe"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-macbook-air-13-m5.jpg",
+        "alt": "Apple MacBook Air 13 M5 Midnight laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Engineers, consultants, and postgraduate students wanting current M5 longevity and 512GB capacity.",
+      "whatStandsOut": "512GB storage relieves disk pressure for containers/photos while retail channel pricing undercuts official MRP.",
+      "tradeoff": "Remains a 60Hz display with two Thunderbolt ports and passive thermal throttling under sustained 3D renders.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart MDHE4HN/A & Apple Store India M5 specifications."
+    },
+    "docsUrl": "https://support.apple.com/en-in/111912"
+  },
+  {
+    "id": "p35",
+    "slug": "apple-macbook-air-15-m3",
+    "name": "Apple MacBook Air 15 (M5, 16GB/512GB)",
+    "brand": "Apple",
+    "category": "laptops",
+    "price": 179900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 8,
+    "featured": false,
+    "releasedAt": "2026-03-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/shop/buy-mac/macbook-air/15-inch",
+    "imageSource": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-size-select-202601-15inch",
+    "summary": "Spacious 15.3-inch M5 MacBook Air official India lineup with 6-speaker audio and 512GB SSD.",
+    "description": "Apple's official 15-inch MacBook Air (M5) brings split-screen legibility for code, financial sheets, and timelines in a thin 1.51 kg enclosure listed at \u20b91,79,900 on Apple Store India.",
+    "specs": [
+      {
+        "label": "Chip",
+        "value": "Apple M5 chip"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB Unified Memory"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.3\" Liquid Retina (2880x1864)"
+      },
+      {
+        "label": "Audio",
+        "value": "6-speaker force-cancelling woofers"
+      },
+      {
+        "label": "Weight",
+        "value": "1.51 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-macbook-air-15-m5.jpg",
+        "alt": "Apple MacBook Air 15 M5 finish lineup"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Split-window coders, editors, and educators who need a 15-inch display without MacBook Pro bulk.",
+      "whatStandsOut": "Larger 15.3-inch canvas with noticeably fuller six-speaker sound and complete fan silence.",
+      "tradeoff": "60Hz panel lacks ProMotion smoothness and price climbs close to 14-inch pro workstation alternatives.",
+      "sourceNote": "TechWorld editorial summary based on official Apple Store India 15-inch MacBook Air M5 listing."
+    },
+    "docsUrl": "https://support.apple.com/en-in/manuals/macbook-air"
+  },
+  {
+    "id": "p08",
+    "slug": "apple-macbook-pro-14",
+    "name": "Apple MacBook Pro 14 (M6, 16GB/1TB)",
+    "brand": "Apple",
+    "category": "laptops",
+    "price": 239900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 8,
+    "featured": true,
+    "releasedAt": "2026-10-30",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/shop/buy-mac/macbook-pro/14-inch",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/computer/p/f/l/-original-imah697na9bjbnsx.jpeg",
+    "summary": "14.2-inch Liquid Retina XDR powerhouse with Apple M6 chip, 120Hz ProMotion, HDMI, and 1TB SSD.",
+    "description": "Listed on Apple Store India from \u20b92,39,900, the 14-inch MacBook Pro pairs the 12-core Apple M6 CPU/GPU with 1TB SSD, 16GB unified memory, HDMI, SDXC slot, and a 1,600-nit HDR XDR screen.",
+    "specs": [
+      {
+        "label": "Chip",
+        "value": "Apple M6 (12-core CPU / 12-core GPU)"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB Unified Memory"
+      },
+      {
+        "label": "Storage",
+        "value": "1TB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14.2\" Liquid Retina XDR, 120Hz"
+      },
+      {
+        "label": "Ports",
+        "value": "HDMI, SDXC, MagSafe 3, 3x TB4"
+      },
+      {
+        "label": "Battery Rated",
+        "value": "Up to 24 hrs video streaming"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-macbook-pro-14.jpg",
+        "alt": "Apple MacBook Pro 14 Space Black studio front view"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Colorists, photographers, and software engineers needing HDR XDR accuracy, built-in ports, and active cooling.",
+      "whatStandsOut": "Mini-LED 120Hz screen, full HDMI + SD reader, Wi-Fi 7, and marathon battery life.",
+      "tradeoff": "Significantly pricier than Air tiers; heavy GPU compute studios may prefer M5 Pro/Max configurations.",
+      "sourceNote": "TechWorld editorial summary based on official Apple Store India 14-inch MacBook Pro M6 specifications."
+    },
+    "docsUrl": "https://support.apple.com/en-in/manuals/macbook-pro"
+  },
+  {
+    "id": "p09",
+    "slug": "asus-tuf-gaming-a15",
+    "name": "ASUS TUF Gaming A15 (FA506NCG-HN447W)",
+    "brand": "ASUS",
+    "category": "gaming-laptops",
+    "price": 124990,
+    "priceStatus": "indicative",
+    "stock": "in-stock",
+    "stock_qty": 10,
+    "featured": false,
+    "releasedAt": "2026-01-15",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://in.store.asus.com/gaming-laptop-asus-tuf-gaming-a15-fa506ncg-hn447w.html",
+    "imageSource": "https://in.store.asus.com/media/catalog/product/f/a/fa506ncg-hn447w_-_1.jpg",
+    "summary": "Durable MIL-STD-810H gaming chassis with Ryzen 7 155, RTX 3050 4GB, 16GB DDR5, and 1TB SSD.",
+    "description": "ASUS TUF Gaming A15 FA506NCG-HN447W brings upgradeable dual DDR5 SO-DIMM memory slots, 1TB PCIe 4.0 SSD, Ethernet, and a 144Hz FHD Adaptive-Sync panel in Graphite Black.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "FA506NCG-HN447W"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen 7 155 (6-core/12-thread)"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 3050 4GB (75W)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB DDR5 (dual slot) \u00b7 1TB NVMe"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD 144Hz IPS, 250 nits"
+      },
+      {
+        "label": "Battery / Weight",
+        "value": "48Wh \u00b7 2.30 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/asus-tuf-gaming-a15.jpg",
+        "alt": "ASUS TUF Gaming A15 FA506NCG-HN447W Graphite Black"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Engineering students and LAN players valuing tough MIL-STD durability, Ethernet, and RAM upgrade slots.",
+      "whatStandsOut": "Dual upgradeable SO-DIMM slots (up to 64GB) and spacious 1TB NVMe storage.",
+      "tradeoff": "ASUS Store lists MRP-level \u20b91,24,990 while RTX 3050 4GB GPU + 48Wh battery trail RTX 4050 rivals at street prices.",
+      "sourceNote": "TechWorld editorial summary based on ASUS India FA506NCG-HN447W specs; check seasonal sales before checkout."
+    },
+    "docsUrl": "https://www.asus.com/in/support/download-center/"
+  },
+  {
+    "id": "p10",
+    "slug": "lenovo-legion-5-pro-16",
+    "name": "Lenovo Legion 5 Gen 10 (15\" AMD)",
+    "brand": "Lenovo",
+    "category": "gaming-laptops",
+    "price": 176297,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 9,
+    "featured": true,
+    "releasedAt": "2026-07-27",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lenovo.com/in/en/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5-gen-10-15-inch-amd/len101g0045",
+    "imageSource": "https://ap-img.static.pub/ss/img/2026/07/27/img.20260727112907128325.png",
+    "summary": "Performance 15-inch AMD Legion 5 Gen 10 chassis listed on Lenovo India for AAA gaming & 3D.",
+    "description": "Built around Lenovo's clean dark cooling chassis and rear port deck, Legion 5 Gen 10 sustains high wattage across extended Blender renders, Unreal builds, and 1440p gaming.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen AI / 7 Series"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX Laptop GPU"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB+ DDR5"
+      },
+      {
+        "label": "Storage",
+        "value": "1TB PCIe 4.0 NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15\" High-Refresh Gaming Panel"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-legion-5-gen-10.jpg",
+        "alt": "Lenovo Legion 5 Gen 10 15-inch gaming laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Serious AAA gamers and 3D/ML students wanting clean matte styling with sustained thermal cooling.",
+      "whatStandsOut": "Strong Legion chassis airflow, tactile keyboard with full arrows, and rear I/O cable cleanliness.",
+      "tradeoff": "Higher price point and weighty AC brick reduce daily lecture-hall convenience.",
+      "sourceNote": "TechWorld editorial summary based on Lenovo India Legion 5 Gen 10 listing (len101g0045)."
+    },
+    "docsUrl": "https://psref.lenovo.com/Product/Legion/Legion_5_15AHP10"
+  },
+  {
+    "id": "p11",
+    "slug": "hp-victus-16",
+    "name": "HP Victus 16 (16-r1707TX)",
+    "brand": "HP",
+    "category": "gaming-laptops",
+    "price": 112853,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": false,
+    "releasedAt": "2026-01-22",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/j/m/p/-original-imahgpw3bq4h8yky.jpeg",
+    "summary": "16.1-inch 144Hz gaming laptop pairing Core i5-14450HX with 6GB RTX 3050 in a muted dark chassis.",
+    "description": "HP Victus 16-r1707TX matches an HX-series Intel 14th Gen processor, 6GB RTX 3050 GPU, and a 16.1-inch 144Hz panel for study during the day and esports after hours.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "16-r1707TX"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-14450HX"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 3050 6GB"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB DDR5 \u00b7 512GB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "16.1\" FHD 144Hz IPS"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hp-victus-16.jpg",
+        "alt": "HP Victus 16 16-r1707TX Mica Silver gaming laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Computer science students and gamers who prefer a subtle non-flashy matte aesthetic.",
+      "whatStandsOut": "Strong HX-series multi-core compile speed and generous 16.1-inch viewport.",
+      "tradeoff": "RTX 3050 6GB trails RTX 4050 competitors at \u20b91.12L in raw raster and DLSS 3 Frame Generation.",
+      "sourceNote": "TechWorld editorial summary based on HP Victus 16-r1707TX Flipkart India listing."
+    },
+    "docsUrl": "https://support.hp.com/in-en/products/laptops"
+  },
+  {
+    "id": "p12",
+    "slug": "acer-nitro-v-15",
+    "name": "Acer Nitro V 15 (ANV15-51 RTX 4050)",
+    "brand": "Acer",
+    "category": "gaming-laptops",
+    "price": 89999,
+    "priceStatus": "verified",
+    "stock": "out-of-stock",
+    "stock_qty": 0,
+    "featured": false,
+    "releasedAt": "2025-12-02",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/acer-nitro-v-intel-core-i5-13th-gen-13420h-16-gb-1-tb-ssd-windows-11-home-6-gb-graphics-nvidia-geforce-rtx-4050-anv15-51-gaming-laptop/p/itme74ffb0ccd83d",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/computer/j/m/v/-original-imahg5fxyskmgegr.jpeg",
+    "summary": "Core i5-13420H + 6GB RTX 4050 + 1TB SSD gaming value model (currently out of stock).",
+    "description": "Acer Nitro V 15 ANV15-51 delivers DLSS 3 GeForce RTX 4050 6GB performance, 16GB RAM, and a full 1TB SSD at \u20b989,999, though verified retail inventory is currently out of stock.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "ANV15-51"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-13420H"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 4050 6GB (75W)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB DDR5 \u00b7 1TB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD 144Hz IPS"
+      },
+      {
+        "label": "Weight",
+        "value": "2.11 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/acer-nitro-v-15.jpg",
+        "alt": "Acer Nitro V 15 ANV15-51 Obsidian Black gaming laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Budget 1080p gamers hunting maximum RTX 4050 FPS and 1TB storage under \u20b990,000 when restocked.",
+      "whatStandsOut": "Aggressive FPS-per-rupee with DLSS 3 Frame Generation and 1TB SSD included.",
+      "tradeoff": "Currently out of stock on verified listing; fans get loud on Turbo mode and display color gamut is entry-grade.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart ANV15-51 listing and Notebookcheck acoustic testing."
+    },
+    "docsUrl": "https://www.acer.com/in-en/support/drivers-and-manuals"
+  },
+  {
+    "id": "p49",
+    "slug": "lenovo-loq",
+    "name": "Lenovo LOQ 15ARP9 (Ryzen 5 / RTX 3050)",
+    "brand": "Lenovo",
+    "category": "laptops",
+    "price": 76590,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": true,
+    "releasedAt": "2026-01-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/lenovo-loq-15arp9-amd-ryzen-5-quad-core-7235hs-12-gb-512-gb-ssd-windows-11-home-6-graphics-nvidia-geforce-rtx-3050-144-hz-gaming-laptop/p/itm1ba40acbd856c",
+    "imageSource": "https://psrefstuff.lenovo.com/syspool/Sys/Image/LOQ/LOQ_15ARP9/Compressedimage/LOQ_15ARP9_CT2_06.png",
+    "summary": "Balanced \u20b976.5k creator & gaming laptop with 144Hz 100% sRGB display and 6GB RTX 3050.",
+    "description": "Lenovo LOQ 15ARP9 combines AMD Ryzen 5 7235HS, NVIDIA GeForce RTX 3050 6GB GPU, 12GB DDR5, and a color-accurate 15.6-inch 144Hz 100% sRGB screen inside a clean Luna Grey chassis.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "LOQ 15ARP9"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen 5 7235HS"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 3050 6GB"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "12GB DDR5 \u00b7 512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD 144Hz 100% sRGB IPS"
+      },
+      {
+        "label": "Weight",
+        "value": "2.38 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-loq.jpg",
+        "alt": "Lenovo LOQ 15ARP9 Luna Grey gaming laptop studio front"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Engineering students and hybrid creators seeking color accuracy and dedicated NVIDIA VRAM under \u20b980,000.",
+      "whatStandsOut": "100% sRGB 144Hz display and composed LOQ cooling far exceed typical washed-out budget gaming screens.",
+      "tradeoff": "Ryzen 5 7235HS lacks integrated graphics, reducing unplugged battery endurance compared to HS/U chips with iGPU.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart LOQ 15ARP9 listing and Notebookcheck LOQ thermal review."
+    },
+    "docsUrl": "https://psref.lenovo.com/Product/LOQ/LOQ_15ARP9"
+  },
+  {
+    "id": "p30",
+    "slug": "asus-vivobook-go-15-oled",
+    "name": "ASUS Vivobook Go 15 OLED (E1504F)",
+    "brand": "ASUS",
+    "category": "laptops",
+    "price": 52990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 19,
+    "featured": false,
+    "releasedAt": "2025-11-02",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://in.store.asus.com/student-laptop-asus-vivobook-go-15-e1504f.html",
+    "imageSource": "https://in.store.asus.com/media/catalog/product/e/1/e1504_oled_nonfngrprnt_silver_5__6.jpg",
+    "summary": "Entry-budget 15.6-inch Full HD OLED laptop at \u20b952,990 with Ryzen 5 7520U and 16GB RAM.",
+    "description": "ASUS Vivobook Go 15 OLED brings rich OLED blacks, slim bezels, 16GB LPDDR5 RAM, and a 512GB NVMe SSD to Indian students right around \u20b953,000.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "E1504F"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen 5 7520U"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB LPDDR5 \u00b7 512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD (1920x1080) OLED"
+      },
+      {
+        "label": "Weight",
+        "value": "1.63 kg"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/asus-vivobook-go-15-oled.jpg",
+        "alt": "ASUS Vivobook Go 15 OLED E1504F silver chassis"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "College writers, browsers, and OTT viewers who prioritize display contrast under \u20b955,000.",
+      "whatStandsOut": "Authentic Pantone-validated OLED contrast at a student-friendly price point.",
+      "tradeoff": "7520U uses older Zen 2 architecture tailored to office efficiency rather than 4K video cuts or modern gaming.",
+      "sourceNote": "TechWorld editorial summary based on ASUS Store India E1504F official page."
+    },
+    "docsUrl": "https://www.asus.com/in/support/download-center/"
+  },
+  {
+    "id": "p31",
+    "slug": "lenovo-thinkpad-e14-gen-6",
+    "name": "Lenovo ThinkPad E14 Gen 6 (14\" AMD)",
+    "brand": "Lenovo",
+    "category": "laptops",
+    "price": 89990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": false,
+    "releasedAt": "2026-01-18",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lenovo.com/in/en/p/laptops/thinkpad/thinkpade/lenovo-thinkpad-e14-gen-6-14-inch-amd/len101t0095",
+    "imageSource": "https://p2-ofp.static.pub//fes/cms/2024/04/01/dr07ur4ocsbpn2l9pu8doajktf16ev299382.png",
+    "summary": "Business-class ThinkPad with upgradeable SO-DIMM slots, RJ45 Ethernet, and matte 16:10 display.",
+    "description": "Built around Lenovo's renowned sculpted keyboard, matte 14-inch WUXGA anti-glare panel, gigabit Ethernet, and dual SO-DIMM slots, the ThinkPad E14 Gen 6 excels for developers and consultants.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen 5 / 7 Business Series"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB DDR5 (2x SO-DIMM slots)"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB NVMe SSD (dual M.2)"
+      },
+      {
+        "label": "Display",
+        "value": "14\" WUXGA (1920x1200) Anti-glare"
+      },
+      {
+        "label": "Weight",
+        "value": "1.44 kg"
+      },
+      {
+        "label": "Ports",
+        "value": "2x USB-C, HDMI, RJ45 LAN"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-thinkpad-e14-gen-6.jpg",
+        "alt": "Lenovo ThinkPad E14 Gen 6 14-inch Graphite Black"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Developers, Ubuntu/Linux users, and consultants typing long codebases or docs daily.",
+      "whatStandsOut": "Rare combination of tactile keyboard feel, Ethernet jack, and easy dual-slot RAM/SSD upgrades.",
+      "tradeoff": "Standard 45% NTSC office display lacks wide-gamut saturation for color work.",
+      "sourceNote": "TechWorld editorial summary based on Lenovo India len101t0095 listing and Notebookcheck ThinkPad reviews."
+    },
+    "docsUrl": "https://psref.lenovo.com/Product/ThinkPad/ThinkPad_E14_Gen_6_AMD"
+  },
+  {
+    "id": "p32",
+    "slug": "hp-omnibook-3-14",
+    "name": "HP OmniBook 3 14 (14-hz0024QU Snapdragon X)",
+    "brand": "HP",
+    "category": "laptops",
+    "price": 75494,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 15,
+    "featured": false,
+    "releasedAt": "2026-04-12",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/hp-omnibook-3-next-gen-ai-pc-snapdragon-x-16-gb-512-gb-ssd-windows-11-home-14-hz0024qu-laptop/p",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/computer/i/k/c/-original-imahrdy2y5gaxjys.jpeg",
+    "summary": "Copilot+ ultraportable powered by Snapdragon X (45 TOPS NPU), 16GB RAM, and 512GB SSD.",
+    "description": "HP OmniBook 3 14-hz0024QU uses Qualcomm's Snapdragon X ARM architecture to stretch unplugged battery endurance for docs, calls, and browser workflows at \u20b975,494.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "14-hz0024QU"
+      },
+      {
+        "label": "Processor",
+        "value": "Qualcomm Snapdragon X (45 TOPS NPU)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB LPDDR5x \u00b7 512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" 2K/WUXGA Anti-glare"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home (ARM64)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hp-omnibook-3-14.jpg",
+        "alt": "HP OmniBook 3 14-hz0024QU Snapdragon X silver laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Traveling students and cloud-first workers prioritizing unplugged endurance under \u20b980,000.",
+      "whatStandsOut": "Cool, quiet Windows-on-ARM power efficiency with Copilot+ NPU support.",
+      "tradeoff": "Verify Windows-on-ARM compatibility if you rely on legacy USB scanners, CAD tools, or x86-only games.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart India 14-hz0024QU listing."
+    },
+    "docsUrl": "https://support.hp.com/in-en/products/laptops"
+  },
+  {
+    "id": "p33",
+    "slug": "dell-14-plus",
+    "name": "Dell 14 Plus (Ryzen AI 5 340)",
+    "brand": "Dell",
+    "category": "laptops",
+    "price": 85014,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 5,
+    "featured": true,
+    "releasedAt": "2026-05-05",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/dell-14-plus-series-amd-ryzen-ai-5-hexa-core-340-16-gb-512-gb-ssd-windows-11-home-odb1425550701rinu1-thin-light-laptop/p/itm7a3471c3fcd36",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/computer/x/p/4/-original-imahfsjybdk457gt.jpeg",
+    "summary": "Modern 14-inch aluminum Windows laptop with AMD Ryzen AI 5 340, 16GB RAM, and 512GB SSD.",
+    "description": "Dell 14 Plus (ODB1425550701RINU1) combines AMD Ryzen AI 5 340 efficiency, 16GB memory, and a clean 16:10 display in Ice Blue for hybrid professionals.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "ODB1425550701RINU1"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen AI 5 340 (Hexa-Core)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB \u00b7 512GB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" FHD+ 16:10"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-14-plus.jpg",
+        "alt": "Dell 14 Plus ODB1425550701RINU1 Ice Blue laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Analysts and postgraduate students wanting modern x86 Ryzen AI efficiency without ARM caveats.",
+      "whatStandsOut": "Clean aluminum feel, quiet fan curve, and reliable x86 compatibility below XPS pricing.",
+      "tradeoff": "Fixed 16GB configuration and modest speaker bass for media.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart ODB1425550701RINU1 listing."
+    },
+    "docsUrl": "https://www.dell.com/support/home/en-in"
+  },
+  {
+    "id": "p34",
+    "slug": "acer-swift-go-14-oled",
+    "name": "Acer Swift Go 14 OLED (SFG14-73-53CL)",
+    "brand": "Acer",
+    "category": "laptops",
+    "price": 109990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 11,
+    "featured": false,
+    "releasedAt": "2026-01-25",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/acer-swift-go-14-oled-ai-pc-intel-core-ultra-5-125h-16-gb-512-gb-ssd-windows-11-home-sfg14-73-53cl-thin-light-laptop/p/itm7823289012f68",
+    "imageSource": "https://images.acer.com/is/image/acer/0-etailer-hero-acer-swift-go-14-sfg14-73-with-fingerprint-with-backlit-on-wp-ai-pure-silver-01",
+    "summary": "2.8K OLED ultrabook packing Intel Core Ultra 5 125H, 1440p QHD webcam, and dual Thunderbolt 4.",
+    "description": "Acer Swift Go 14 SFG14-73-53CL pairs a vibrant 14-inch 2.8K 90Hz OLED screen with full HDMI 2.1, microSD reader, USB-A, and dual Thunderbolt 4 ports in Pure Silver.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "SFG14-73-53CL"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core Ultra 5 125H"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB LPDDR5x \u00b7 512GB PCIe 4.0 SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" 2.8K (2880x1800) 90Hz OLED"
+      },
+      {
+        "label": "Webcam / Ports",
+        "value": "1440p QHD \u00b7 Dual TB4 + HDMI 2.1 + microSD"
+      },
+      {
+        "label": "Weight",
+        "value": "1.32 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/acer-swift-go-14-oled.jpg",
+        "alt": "Acer Swift Go 14 SFG14-73-53CL Pure Silver"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Remote workers and content editors needing crisp OLED sharpness without carrying USB hubs.",
+      "whatStandsOut": "Sharp QHD webcam, vibrant 2.8K 90Hz OLED panel, and one of the best port layouts on any 14-inch thin laptop.",
+      "tradeoff": "Lower-rear metal area warms under sustained CPU boosts, and battery trails ARM peers.",
+      "sourceNote": "TechWorld editorial summary based on Acer India SFG14-73-53CL listing and Notebookcheck testing."
+    },
+    "docsUrl": "https://www.acer.com/in-en/support/drivers-and-manuals"
+  },
+  {
+    "id": "p36",
+    "slug": "msi-thin-15-gaming-laptop",
+    "name": "MSI Thin 15 (B13VE-1802IN RTX 4050)",
+    "brand": "MSI",
+    "category": "gaming-laptops",
+    "price": 94990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 12,
+    "featured": true,
+    "releasedAt": "2026-02-09",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/a/f/w/-enriched-transparent-original-imahg533dp2zdbhv.png",
+    "summary": "Slim 1.86 kg gaming laptop pairing i5-13420H with RTX 4050 6GB and a full 1TB SSD.",
+    "description": "Built for hostel rooms and commutes, MSI Thin 15 B13VE-1802IN shaves weight down to 1.86 kg while retaining a 144Hz screen, RTX 4050 GPU, 16GB RAM, and 1TB SSD.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "B13VE-1802IN"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-13420H"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 4050 6GB (45W)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB \u00b7 1TB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD 144Hz"
+      },
+      {
+        "label": "Weight",
+        "value": "1.86 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/msi-thin-15.jpg",
+        "alt": "MSI Thin 15 B13VE-1802IN Cosmos Gray gaming laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Students carrying a discrete RTX laptop to classes daily who want sub-2 kg weight and 1TB capacity.",
+      "whatStandsOut": "Noticeably lighter (1.86 kg) than 2.4 kg gaming rigs while still offering RTX 4050 DLSS 3.",
+      "tradeoff": "Lower 45W GPU TGP caps peak 3D headroom and its single-fan cooler gets audible at max load.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart India B13VE-1802IN specifications."
+    },
+    "docsUrl": "https://in.msi.com/support"
+  },
+  {
+    "id": "p37",
+    "slug": "samsung-galaxy-book5-360",
+    "name": "Samsung Galaxy Book5 360 (NP750QHA)",
+    "brand": "Samsung",
+    "category": "laptops",
+    "price": 94990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 10,
+    "featured": false,
+    "releasedAt": "2026-03-18",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/a/d/x/-original-imahzbehhvuhdzhf.jpeg",
+    "summary": "Slim 1.46 kg 2-in-1 AMOLED convertible with Core Ultra 5 226V and S Pen included.",
+    "description": "Samsung Galaxy Book5 360 combines Intel Core Ultra 5 226V Lunar Lake efficiency, a 360-degree 15.6-inch Super AMOLED touch panel, and a bundled S Pen for sketching and PDF markup.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "NP750QHA"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core Ultra 5 226V"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB LPDDR5x \u00b7 512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "15.6\" FHD AMOLED Touch (360\u00b0 hinge)"
+      },
+      {
+        "label": "Stylus",
+        "value": "Samsung S Pen included"
+      },
+      {
+        "label": "Weight",
+        "value": "1.46 kg"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/samsung-galaxy-book5-360.jpg",
+        "alt": "Samsung Galaxy Book5 360 NP750QHA Gray 2-in-1 with S Pen"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Galaxy ecosystem users, teachers, and note-takers wanting a slim large-screen 2-in-1 convertible.",
+      "whatStandsOut": "Includes S Pen out of the box, ultra-thin 1.46 kg footprint for 15.6 inches, and deep AMOLED contrast.",
+      "tradeoff": "1080p 60Hz resolution shows lower pixel density over 15.6 inches than 2.8K ultraportables.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart NP750QHA India retail listing."
+    },
+    "docsUrl": "https://www.samsung.com/in/support/"
+  },
+  {
+    "id": "p38",
+    "slug": "microsoft-surface-laptop-7-13",
+    "name": "Microsoft Surface Laptop 7 (13.8\" X Elite)",
+    "brand": "Microsoft",
+    "category": "laptops",
+    "price": 154999,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": false,
+    "releasedAt": "2025-10-14",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/computer/5/a/4/-original-imahrbzt4whgdgn9.jpeg",
+    "summary": "Flagship 13.8-inch 3:2 120Hz PixelSense touchscreen ultrabook with Snapdragon X Elite.",
+    "description": "Configured under ZGP-00023 in India, Microsoft Surface Laptop 7 pairs a tall 3:2 120Hz touchscreen, haptic glass trackpad, and 12-core Snapdragon X Elite efficiency.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "ZGP-00023"
+      },
+      {
+        "label": "Processor",
+        "value": "Snapdragon X Elite (12-core)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB LPDDR5x \u00b7 512GB SSD"
+      },
+      {
+        "label": "Display",
+        "value": "13.8\" PixelSense 120Hz Touch (3:2)"
+      },
+      {
+        "label": "Weight",
+        "value": "1.34 kg \u00b7 Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/microsoft-surface-laptop-7.jpg",
+        "alt": "Microsoft Surface Laptop 7th Edition Platinum 13.8-inch"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Windows ultrabook loyalists wanting MacBook-grade haptic trackpad finish and a taller 3:2 document display.",
+      "whatStandsOut": "Smooth 120Hz PixelSense screen, refined anodized body, and strong unplugged office stamina.",
+      "tradeoff": "High INR street price plus ARM compatibility caveats for niche Windows drivers or kernel anti-cheat games.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart ZGP-00023 India listing and RTINGS review."
+    },
+    "docsUrl": "https://support.microsoft.com/en-in/surface"
+  },
+  {
+    "id": "p39",
+    "slug": "lg-gram-14",
+    "name": "LG gram 14 (14Z90S Core Ultra 7)",
+    "brand": "LG",
+    "category": "laptops",
+    "price": 109990,
+    "priceStatus": "indicative",
+    "stock": "low-stock",
+    "stock_qty": 6,
+    "featured": false,
+    "releasedAt": "2025-11-18",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lg.com/in/laptop/gram/",
+    "docsUrl": "https://www.lg.com/in/support",
+    "imageSource": "https://www.lg.com/content/dam/channel/wcms/in/images/computers/14z90r-g_cp75a2_eail_in_c/14Z90R-G.CP75A2-350.jpg",
+    "summary": "Featherweight ~1.12 kg 14-inch WUXGA magnesium alloy ultrabook built for multi-day battery life.",
+    "description": "LG gram 14 prioritizes extreme portability under 1.15 kg with a 14-inch 16:10 anti-glare IPS panel, 72Wh battery, dual Thunderbolt 4 ports, and MIL-STD-810H durability.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Intel Core Ultra Series"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB LPDDR5X (onboard)"
+      },
+      {
+        "label": "Storage",
+        "value": "512GB NVMe Gen4 SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" WUXGA (1920x1200) Anti-glare IPS"
+      },
+      {
+        "label": "Battery",
+        "value": "72Wh Lithium-ion"
+      },
+      {
+        "label": "Weight",
+        "value": "~1.12 kg (magnesium alloy)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lg-gram-14.jpg",
+        "alt": "LG gram 14 ultralight 14-inch laptop studio view"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Frequent flyers and students prioritizing sub-1.15 kg bag weight above metal rigidity.",
+      "whatStandsOut": "72Wh cell in a 14-inch chassis delivers standout endurance alongside HDMI and dual USB-C ports.",
+      "tradeoff": "Thin magnesium lid flexes slightly more than milled aluminum rivals under pressure.",
+      "sourceNote": "TechWorld editorial summary based on LG India gram catalog and MIL-STD-810H spec sheets."
+    }
+  },
+  {
+    "id": "p40",
+    "slug": "razer-blade-14",
+    "name": "Razer Blade 14 (RZ09-0530 Reference)",
+    "brand": "Razer",
+    "category": "gaming-laptops",
+    "price": 0,
+    "priceStatus": "unavailable",
+    "stock": "out-of-stock",
+    "stock_qty": 0,
+    "featured": false,
+    "releasedAt": "2026-03-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.razer.com/gaming-laptops/razer-blade-14",
+    "docsUrl": "https://mysupport.razer.com/app/answers/detail/a_id/14161",
+    "imageSource": "https://assets2.razerzone.com/images/pnx.assets/3df7902fb78730b5b8ca5a23dcfbfc7a/razer-blade-14-2023-ogimage-1200x630.png",
+    "summary": "CNC aluminum 14-inch Ryzen AI 9 / RTX 50-series laptop \u2014 no direct official Razer India storefront INR price.",
+    "description": "The 2025 Razer Blade 14 pairs AMD Ryzen AI 9 365 and NVIDIA GeForce RTX 5060/5070 graphics in a 15.7 mm CNC chassis. Listed transparently as unavailable in direct Indian retail rather than quoting grey-import prices.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "RZ09-0530 (2025)"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen AI 9 365 (10-Core)"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 5060 / 5070"
+      },
+      {
+        "label": "Display",
+        "value": "14\" 3K (2880x1800) 120Hz OLED"
+      },
+      {
+        "label": "Connectivity",
+        "value": "2x USB4, HDMI 2.1, Wi-Fi 7"
+      },
+      {
+        "label": "India Status",
+        "value": "Not sold direct by Razer IN"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/razer-blade-14.jpg",
+        "alt": "Razer Blade 14 CNC anodized black gaming laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Reference listing for buyers comparing Razer Blade 14 against locally stocked Zephyrus G14.",
+      "whatStandsOut": "Precision CNC aluminum build, 3K 120Hz OLED display, and dual USB4 in a compact 14-inch profile.",
+      "tradeoff": "No official direct INR retail SKU or warranty coverage on Razer India store; grey-market pricing varies.",
+      "sourceNote": "TechWorld editorial note based on Razer official RZ09-0530 specifications."
+    }
+  },
+  {
+    "id": "p51",
+    "slug": "asus-rog-zephyrus-g14",
+    "name": "ASUS ROG Zephyrus G14 (GA403UM-QS007WS)",
+    "brand": "ASUS",
+    "category": "gaming-laptops",
+    "price": 199990,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 5,
+    "featured": true,
+    "releasedAt": "2026-06-15",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://in.store.asus.com/gaming-laptop-rog-zephyrus-g14-ga403.html",
+    "imageSource": "https://in.store.asus.com/media/catalog/product/g/a/ga403um-qs007ws.jpg",
+    "summary": "Compact 14-inch aluminum creator/gaming flagship with Ryzen AI 9, RTX 5060 (90W), and 3K 120Hz OLED.",
+    "description": "ASUS ROG Zephyrus G14 GA403UM-QS007WS packs AMD Ryzen AI 9, NVIDIA GeForce RTX 5060 (90W TGP), 16GB RAM, and a 1TB SSD behind a 14-inch 3K 120Hz ROG Nebula OLED screen.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "GA403UM-QS007WS"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen AI 9"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 5060 (90W TGP)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB \u00b7 1TB PCIe 4.0 NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "14\" 3K 120Hz ROG Nebula OLED"
+      },
+      {
+        "label": "Weight",
+        "value": "~1.50 kg CNC Aluminium"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/asus-rog-zephyrus-g14.jpg",
+        "alt": "ASUS ROG Zephyrus G14 GA403UM-QS007WS Eclipse Gray"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Traveling game developers, video editors, and gamers seeking official 14-inch India warranty power.",
+      "whatStandsOut": "3K 120Hz Nebula OLED color quality combined with compact ~1.5 kg aluminum engineering.",
+      "tradeoff": "Fixed 16GB RAM may bottleneck giant Unreal scenes, and the thin underside heats up during long ray tracing.",
+      "sourceNote": "TechWorld editorial summary based on ASUS India GA403UM-QS007WS listing & Notebookcheck G14 reviews."
+    },
+    "docsUrl": "https://rog.asus.com/in/laptops/rog-zephyrus/rog-zephyrus-g14-2024/helpdesk_manual/"
+  },
+  {
+    "id": "p52",
+    "slug": "asus-vivobook-16",
+    "name": "ASUS Vivobook 16 (X1605V)",
+    "brand": "ASUS",
+    "category": "laptops",
+    "price": 72990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 17,
+    "featured": false,
+    "releasedAt": "2026-02-18",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://in.store.asus.com/light-weight-laptop-asus-vivobook-16-x1605v.html",
+    "imageSource": "https://in.store.asus.com/media/catalog/product/x/1/x1605va-mb541ws_90nb10n3-m006b0_1_.png",
+    "summary": "Tall 16-inch 16:10 workstation screen paired with Core i5 13th Gen, 16GB RAM, and 512GB SSD.",
+    "description": "Listed on ASUS Store India at \u20b972,990, Vivobook 16 X1605V pairs extra vertical 16:10 screen room with a full number pad, physical webcam privacy shield, and antimicrobial guard coating.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "X1605V"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5 (13th Gen)"
+      },
+      {
+        "label": "Memory / Storage",
+        "value": "16GB \u00b7 512GB NVMe SSD"
+      },
+      {
+        "label": "Display",
+        "value": "16\" WUXGA (1920x1200) 16:10"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/asus-vivobook-16.jpg",
+        "alt": "ASUS Vivobook 16 X1605V Indie Black laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Excel modelers, coders, and readers who appreciate tall 16:10 vertical viewport height under \u20b975,000.",
+      "whatStandsOut": "Generous 16-inch workspace plus integrated numpad for spreadsheets.",
+      "tradeoff": "42Wh battery size favors desk outlets over cross-city travel days.",
+      "sourceNote": "TechWorld editorial summary based on ASUS Store India X1605V official specifications."
+    },
+    "docsUrl": "https://www.asus.com/in/support/download-center/"
+  },
+  {
+    "id": "p53",
+    "slug": "hp-hyperx-omen-16",
+    "name": "HP HyperX OMEN 16 (16-ap1096AX)",
+    "brand": "HP",
+    "category": "gaming-laptops",
+    "price": 229999,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 6,
+    "featured": false,
+    "releasedAt": "2026-08-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.hp.com/in-en/shop/products/laptops/hyperx-omen-16-inch-gaming-laptop-pc-16-ap1096ax-dq1j2pa-acj",
+    "imageSource": "https://www.hp.com/in-en/shop/media/catalog/product/_/p/_product__product_only_center_facing_d1e30168-a050-4397-a717-f48e101a88a6.jpg.jpg",
+    "summary": "Official HP India flagship 16-inch Shadow Black gaming workstation with 16:10 high-refresh panel.",
+    "description": "Listed directly on HP Store India at \u20b92,29,999, HyperX OMEN 16 (16-ap1096AX) targets competitive AAA frame rates and 3D pipelines with four-zone backlit full keyboard and robust cooling.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "16-ap1096AX"
+      },
+      {
+        "label": "Chassis Finish",
+        "value": "Shadow Black \u00b7 HyperX OMEN Tuning"
+      },
+      {
+        "label": "Display",
+        "value": "16\" 16:10 Micro-Edge Anti-Glare"
+      },
+      {
+        "label": "Storage / Keyboard",
+        "value": "High-Speed NVMe \u00b7 4-Zone RGB Numpad"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hp-hyperx-omen-16.jpg",
+        "alt": "HP HyperX OMEN 16 16-ap1096AX Shadow Black gaming laptop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Desktop-replacement gamers and university labs ordering directly through official HP India support.",
+      "whatStandsOut": "Expansive 16:10 chassis thermal headroom with integrated numeric pad and official direct listing.",
+      "tradeoff": "\u20b92.3L price and heavyweight footprint prioritize fixed gaming setups over daily transit.",
+      "sourceNote": "TechWorld editorial summary based on HP Store India 16-ap1096AX product listing."
+    },
+    "docsUrl": "https://support.hp.com/in-en/products/laptops"
+  },
+  {
+    "id": "p13",
+    "slug": "dell-ultrasharp-27-4k",
+    "name": "Dell UltraSharp U2723QE 27\" 4K USB-C Hub",
+    "brand": "Dell",
+    "category": "monitors",
+    "price": 58699,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": true,
+    "releasedAt": "2025-11-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/dell-u2723qe-27-inch-4k-ultra-hd-led-backlit-ips-panel-monitor-with-usb-type-c-hub/p/itm669c0d6",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/monitor/y/f/j/with-usb-type-c-hub-4k-ultra-hd-27-2022-u2723qe-dell-original-imah8cn7ryrr9zfy.jpeg",
+    "summary": "27-inch 4K IPS Black USB-C monitor with 90W power delivery, RJ45 Ethernet, and integrated KVM hub.",
+    "description": "Single-cable workstation simplicity: Dell UltraSharp U2723QE drives crisp 4K text, 2000:1 IPS Black contrast, 90W laptop charging, Ethernet, and downstream USB ports cleanly.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "U2723QE"
+      },
+      {
+        "label": "Resolution",
+        "value": "27\" 3840x2160 4K 60Hz IPS Black"
+      },
+      {
+        "label": "Power Delivery",
+        "value": "Up to 90W USB-C + RJ45 + KVM"
+      },
+      {
+        "label": "Color",
+        "value": "98% DCI-P3, factory calibrated"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-ultrasharp-27-4k.jpg",
+        "alt": "Dell UltraSharp U2723QE 27-inch 4K USB-C monitor"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Developers, photographers, and Mac/Windows hybrid setups needing single-cable charging and ultra-sharp 4K text.",
+      "whatStandsOut": "Rich 2000:1 IPS Black contrast, zero fan noise, and built-in Ethernet + KVM hub eliminate desk dongles.",
+      "tradeoff": "Limited to 60Hz refresh rate and newer U2725QE siblings retail higher (~\u20b965k\u2013\u20b973k) for 120Hz.",
+      "sourceNote": "TechWorld editorial summary based on Dell U2723QE specifications and RTINGS monitor testing."
+    },
+    "docsUrl": "https://www.dell.com/support/home/en-in/product-support/product/u2723qe-monitor/overview"
+  },
+  {
+    "id": "p14",
+    "slug": "lg-ultrawide-34",
+    "name": "LG UltraWide 34\" Curved WQHD USB-C Monitor",
+    "brand": "LG",
+    "category": "monitors",
+    "price": 34899,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 3,
+    "featured": false,
+    "releasedAt": "2025-12-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/monitor/j/e/j/-original-imahdhdqmnqdfygr.jpeg",
+    "summary": "34-inch 21:9 curved WQHD screen with USB Type-C PD and split-timeline clarity.",
+    "description": "Ideal for multi-pane IDEs, financial models, and audio/video timelines, LG's 34-inch curved WQHD UltraWide delivers 3440x1440 resolution with USB-C convenience.",
+    "specs": [
+      {
+        "label": "Resolution",
+        "value": "34\" 3440x1440 (WQHD 21:9)"
+      },
+      {
+        "label": "Panel",
+        "value": "Curved VA \u00b7 HDR10 \u00b7 sRGB 99%"
+      },
+      {
+        "label": "Connectivity",
+        "value": "USB Type-C PD, HDMI, DisplayPort"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lg-ultrawide-34.jpg",
+        "alt": "LG UltraWide 34-inch Curved WQHD monitor"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Timeline editors, traders, and coders preferring two full windows side-by-side without a center bezel.",
+      "whatStandsOut": "Strong 34-inch WQHD value around \u20b935k with deep VA dark contrast and USB-C support.",
+      "tradeoff": "VA viewing angles wash slightly off-center compared to IPS UltraSharp panels.",
+      "sourceNote": "TechWorld editorial summary based on LG 34-inch WQHD USB-C India listing."
+    },
+    "docsUrl": "https://www.lg.com/in/support"
+  },
+  {
+    "id": "p15",
+    "slug": "keychron-k2-pro",
+    "name": "Keychron K2 Pro QMK/VIA Wireless Mechanical Keyboard",
+    "brand": "Keychron",
+    "category": "keyboards",
+    "price": 11505,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 12,
+    "featured": false,
+    "releasedAt": "2025-11-15",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/keyboard/multi-device-keyboard/r/q/f/k2-pro-wireless-mechanical-keyboard-hot-swappable-aluminum-rgb-original-imah8pvydcxb9gy3.jpeg",
+    "summary": "Compact 75% hot-swappable Bluetooth + USB-C mechanical keyboard with QMK/VIA macOS & Windows keys.",
+    "description": "Keychron K2 Pro delivers PBT double-shot keycaps, sound-absorbing foam, hot-swappable sockets, and QMK/VIA key remapping over 3-device Bluetooth or wired USB-C.",
+    "specs": [
+      {
+        "label": "Layout",
+        "value": "75% compact \u00b7 Mac & Windows toggle"
+      },
+      {
+        "label": "Programmability",
+        "value": "QMK / VIA open firmware"
+      },
+      {
+        "label": "Switches",
+        "value": "Hot-swappable mechanical"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Bluetooth 5.1 (3 hosts) + USB-C"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/keychron-k2-pro.jpg",
+        "alt": "Keychron K2 Pro 75-percent wireless mechanical keyboard"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Programmers switching between MacBook and Windows/Linux desktops.",
+      "whatStandsOut": "True QMK/VIA layer customization plus thick PBT keycaps included out of the box.",
+      "tradeoff": "Taller front chin height makes a wrist rest helpful during eight-hour coding days.",
+      "sourceNote": "TechWorld editorial summary based on Keychron K2 Pro India specifications."
+    },
+    "docsUrl": "https://www.keychron.com/pages/keychron-k2-pro-user-manual"
+  },
+  {
+    "id": "p16",
+    "slug": "apple-magic-keyboard",
+    "name": "Apple Magic Keyboard (MK2A3HN/A)",
+    "brand": "Apple",
+    "category": "keyboards",
+    "price": 8899,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": false,
+    "releasedAt": "2025-09-20",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/apple-magic-keyboard-mk2a3hn-a-bluetooth-laptop/p/itm55246faa4f889",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/laptop-keyboard/e/f/e/apple-mla22hn-a-magic-enriched-transparent-original-imaequbs8jjxmjgk.png",
+    "summary": "Featherweight compact scissor-switch wireless keyboard built for native Mac pairing.",
+    "description": "Apple Magic Keyboard MK2A3HN/A pairs instantly with macOS via Bluetooth and delivers crisp short-travel scissor switches lasting weeks between charges.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "MK2A3HN/A"
+      },
+      {
+        "label": "Switch Type",
+        "value": "Low-profile scissor mechanism"
+      },
+      {
+        "label": "Battery",
+        "value": "Internal rechargeable (month-long standby)"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Bluetooth \u00b7 macOS / iPadOS"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-magic-keyboard.jpg",
+        "alt": "Apple Magic Keyboard Silver/White wireless keyboard"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Mac users working at a stand who want identical key pitch to their MacBook.",
+      "whatStandsOut": "Ultra-flat aluminum footprint slips into any backpack and holds charge for weeks.",
+      "tradeoff": "Lacks Touch ID (reserved for \u20b914.5k+ Apple Store tiers) and backlighting.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart MK2A3HN/A & Apple Store India specs."
+    },
+    "docsUrl": "https://support.apple.com/en-in/guide/mac-help/mh35813/mac"
+  },
+  {
+    "id": "p42",
+    "slug": "logitech-mx-keys-s",
+    "name": "Logitech MX Keys S Wireless Keyboard",
+    "brand": "Logitech",
+    "category": "keyboards",
+    "price": 11995,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 16,
+    "featured": false,
+    "releasedAt": "2025-12-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/keyboard/x/v/k/-enriched-transparent-original-imahbg3nqu9bddh5.png",
+    "summary": "Whisper-quiet backlit wireless scissor keyboard with 3-device Easy-Switch and USB-C charge.",
+    "description": "Designed for fast office typing across Windows, macOS, and Linux, MX Keys S combines dished low-profile keys with proximity-sensing white backlighting and Logi Bolt receiver support.",
+    "specs": [
+      {
+        "label": "Multi-Device",
+        "value": "3-host Easy-Switch + Logi Bolt"
+      },
+      {
+        "label": "Backlight",
+        "value": "Smart hand-proximity white illumination"
+      },
+      {
+        "label": "Charging",
+        "value": "USB-C fast rechargeable"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-mx-keys-s.jpg",
+        "alt": "Logitech MX Keys S Graphite wireless illuminated keyboard"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Office managers and writers who prefer quiet low-travel typing with smart backlighting.",
+      "whatStandsOut": "Rock-solid multi-OS switching and automatic dimming preserve battery effortlessly.",
+      "tradeoff": "Integrated internal battery cannot be popped out for mechanical switch modding.",
+      "sourceNote": "TechWorld editorial summary based on Logitech MX Keys S Flipkart India listing."
+    },
+    "docsUrl": "https://support.logi.com/hc/en-in"
+  },
+  {
+    "id": "p17",
+    "slug": "logitech-mx-master-3s",
+    "name": "Logitech MX Master 3S",
+    "brand": "Logitech",
+    "category": "mice",
+    "price": 8999,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 15,
+    "featured": true,
+    "releasedAt": "2025-11-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/logitech-mx-master-3s-wireless-hybrid-mouse/p/itm1cbd42b917179",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/mouse/p/e/g/-enriched-transparent-original-imahbg3mw94zhfnp.png",
+    "summary": "Quiet-click ergonomic productivity mouse with MagSpeed electromagnetic wheel & 8000 DPI glass tracking.",
+    "description": "MX Master 3S brings quiet tactile switches, 8000 DPI glass-surface Darkfield tracking, electromagnetic free-spin scrolling, and side thumb scroll for timelines and spreadsheets.",
+    "specs": [
+      {
+        "label": "Sensor",
+        "value": "8000 DPI Darkfield (tracks on glass)"
+      },
+      {
+        "label": "Scroll Wheel",
+        "value": "MagSpeed electromagnetic + thumb wheel"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Bluetooth + Logi Bolt \u00b7 3 devices"
+      },
+      {
+        "label": "Weight",
+        "value": "141g right-handed ergonomic"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-mx-master-3s.jpg",
+        "alt": "Logitech MX Master 3S Graphite ergonomic wireless mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Video editors, software developers, and Excel analysts spending all day at a desk.",
+      "whatStandsOut": "Unmatched electromagnetic scroll speed + silent primary clicks across 3 paired computers.",
+      "tradeoff": "141g sculpted right-hand shape is too bulky for tiny sleeves and slower for twitch FPS aiming.",
+      "sourceNote": "TechWorld editorial summary based on Logitech MX Master 3S Flipkart listing and RTINGS review."
+    },
+    "docsUrl": "https://support.logi.com/hc/en-in"
+  },
+  {
+    "id": "p18",
+    "slug": "razer-deathadder-v3",
+    "name": "Razer DeathAdder V3 (Wired 59g)",
+    "brand": "Razer",
+    "category": "mice",
+    "price": 3999,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": false,
+    "releasedAt": "2025-10-20",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/mouse/r/t/u/-original-imagn5hnmq8hdevx.jpeg",
+    "summary": "Ultra-light 59g esports gaming mouse with optical switches and flexible Speedflex cable.",
+    "description": "Built for competitive tactical shooters, the wired Razer DeathAdder V3 pares weight down to 59g without honeycomb cutouts while featuring Razer's Focus Pro 30K sensor.",
+    "specs": [
+      {
+        "label": "Weight",
+        "value": "59g solid ergonomic shell"
+      },
+      {
+        "label": "Switches",
+        "value": "Gen-3 Optical Mouse Switches"
+      },
+      {
+        "label": "Connection",
+        "value": "Wired USB Speedflex Cable"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/razer-deathadder-v3.jpg",
+        "alt": "Razer DeathAdder V3 Wired Black 59g gaming mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Competitive FPS players seeking flagship optical sensor accuracy at \u20b93,999.",
+      "whatStandsOut": "59g weight and crisp optical clicks match wireless pro mice at a fraction of the cost.",
+      "tradeoff": "Wired-only Speedflex cable requires desk management compared to the pricey wireless Pro edition.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart India DeathAdder V3 Wired listing."
+    },
+    "docsUrl": "https://mysupport.razer.com/"
+  },
+  {
+    "id": "p43",
+    "slug": "logitech-pebble-mouse-2-m350s",
+    "name": "Logitech Pebble Mouse 2 M350s",
+    "brand": "Logitech",
+    "category": "mice",
+    "price": 2148,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 24,
+    "featured": false,
+    "releasedAt": "2026-01-05",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/logitech-pebble2-m350s-wireless-ambidextrous-optical-gaming-mouse-bluetooth/p/itmcd78cefa43832",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/mouse/f/z/c/pebble2-m350s-logitech-original-imahgv2vgurxtgv3.jpeg",
+    "summary": "Slim silent-click ambidextrous travel mouse with 3-device Bluetooth Easy-Switch.",
+    "description": "Pebble Mouse 2 M350s slides flat into any laptop pouch, operates quietly in libraries, and swaps across three Bluetooth devices with a base button.",
+    "specs": [
+      {
+        "label": "Connectivity",
+        "value": "Bluetooth (up to 3 devices)"
+      },
+      {
+        "label": "Noise Profile",
+        "value": "Silent Touch click damping"
+      },
+      {
+        "label": "Battery",
+        "value": "1x AA (long standby)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-pebble-mouse-2-m350s.jpg",
+        "alt": "Logitech Pebble Mouse 2 M350s minimal travel mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Students working in libraries, cafes, and lecture halls who carry only a slim laptop sleeve.",
+      "whatStandsOut": "Packable low profile, nearly silent clicks, and affordable 3-host Bluetooth switching.",
+      "tradeoff": "Flat shape offers less palm arch support than full-height ergonomic mice.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart M350s retail listing."
+    },
+    "docsUrl": "https://support.logi.com/hc/en-in"
+  },
+  {
+    "id": "p19",
+    "slug": "sony-wh-1000xm5",
+    "name": "Sony WH-1000XM5 Wireless ANC",
+    "brand": "Sony",
+    "category": "headphones",
+    "price": 26990,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": false,
+    "releasedAt": "2025-11-22",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/headphone/v/d/g/-original-imahgr295uvptwq7.jpeg",
+    "summary": "Class-leading active noise cancellation over-ear headphones with 30-hour ANC battery & multipoint.",
+    "description": "Built for flights, open offices, and commuter trains, Sony WH-1000XM5 combines eight noise-cancelling microphones with multi-device Bluetooth switching and soft synthetic leather cushions.",
+    "specs": [
+      {
+        "label": "Noise Cancellation",
+        "value": "Multi-mic Adaptive ANC"
+      },
+      {
+        "label": "Battery",
+        "value": "Up to 30 hrs (ANC ON) \u00b7 USB-C"
+      },
+      {
+        "label": "Audio Codecs",
+        "value": "LDAC, AAC, SBC + 3.5mm jack"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/sony-wh-1000xm5.jpg",
+        "alt": "Sony WH-1000XM5 Matte Black wireless headphones"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Daily train/flight commuters and open-office workers tuning out traffic and chatter.",
+      "whatStandsOut": "Outstanding active noise blocking and clear multipoint mic pickup at \u20b926,990 street price.",
+      "tradeoff": "Earcups fold flat rather than collapsing into a tiny ball, making the carry case wide.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart India WH-1000XM5 listing & RTINGS audio tests."
+    },
+    "docsUrl": "https://www.sony.co.in/electronics/support/wireless-headphones-bluetooth-headphones/wh-1000xm5"
+  },
+  {
+    "id": "p20",
+    "slug": "apple-airpods-pro-2",
+    "name": "Apple AirPods Pro (2nd Gen \u00b7 USB-C)",
+    "brand": "Apple",
+    "category": "headphones",
+    "price": 24900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 18,
+    "featured": false,
+    "releasedAt": "2025-10-05",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/apple-airpods-pro-2nd-generation-bluetooth-headset/p/itmbfc083335b35c",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/headphone/s/t/m/-original-imaghxgnjdgyghfw.jpeg",
+    "summary": "Pocket-sized H2 noise-cancelling in-ear buds with MagSafe USB-C charging and natural Transparency mode.",
+    "description": "Powered by Apple's H2 audio chip, AirPods Pro 2 switch automatically across Mac, iPad, and iPhone with crisp noise cancellation and natural pass-through awareness.",
+    "specs": [
+      {
+        "label": "Chip / ANC",
+        "value": "Apple H2 \u00b7 Adaptive Transparency"
+      },
+      {
+        "label": "Case Charging",
+        "value": "USB-C MagSafe Case + Find My speaker"
+      },
+      {
+        "label": "Resistance",
+        "value": "IP54 dust & sweat resistant"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-airpods-pro-2.jpg",
+        "alt": "Apple AirPods Pro 2nd Gen USB-C charging case and buds"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Mac and iPhone owners wanting lightweight pocket ANC for calls, gym, and travel.",
+      "whatStandsOut": "Best-in-class natural Transparency mode and automatic Apple ecosystem handoff.",
+      "tradeoff": "Android/Windows users miss spatial/seamless features and lossless wired fallback.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart AirPods Pro 2 USB-C listing & Apple specs."
+    },
+    "docsUrl": "https://support.apple.com/en-in/airpods-pro"
+  },
+  {
+    "id": "p46",
+    "slug": "hyperx-cloud-iii-headset",
+    "name": "HyperX Cloud III Wired Headset",
+    "brand": "HyperX",
+    "category": "headphones",
+    "price": 6408,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 5,
+    "featured": false,
+    "releasedAt": "2026-01-12",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/headphone/d/e/2/cloud-iii-wired-gaming-headset-hyperx-original-imahnt8gxyshaqyf.jpeg",
+    "summary": "Memory-foam wired gaming & Discord headset with 53mm angled drivers and clear detachable boom mic.",
+    "description": "Cloud III pairs HyperX's plush leatherette memory foam headband with 53mm angled drivers and a crisp 10mm noise-cancelling boom microphone over USB-C/USB-A/3.5mm.",
+    "specs": [
+      {
+        "label": "Drivers",
+        "value": "53mm angled dynamic drivers"
+      },
+      {
+        "label": "Connections",
+        "value": "3.5mm, USB-C & USB-A adapter"
+      },
+      {
+        "label": "Microphone",
+        "value": "Detachable mesh-pop boom mic"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hyperx-cloud-iii-headset.jpg",
+        "alt": "HyperX Cloud III Wired Black/Red gaming headset"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Students and team gamers wanting zero-latency wired comfort and clear voice chat under \u20b97,000.",
+      "whatStandsOut": "Long-session clamping comfort and much clearer mic voice tone than built-in laptop mics.",
+      "tradeoff": "Wired-only tether and no active outside noise cancellation.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart Cloud III Wired India listing."
+    },
+    "docsUrl": "https://support.hyperx.com/"
+  },
+  {
+    "id": "p21",
+    "slug": "sandisk-extreme-ssd-1tb",
+    "name": "SanDisk Extreme Portable SSD 1TB",
+    "brand": "SanDisk",
+    "category": "storage",
+    "price": 18999,
+    "priceStatus": "indicative",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": false,
+    "releasedAt": "2025-11-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/external-hard-drive/j/a/x/-original-imahfh6m7gcxh9tz.jpeg",
+    "summary": "IP65 ruggedized 1TB NVMe USB-C pocket drive (India NAND pricing varies sharply across sellers).",
+    "description": "With rugged silicone armor, carabiner loop, and up to 1050MB/s read bandwidth over USB-C, SanDisk Extreme 1TB expands tight 256GB/512GB laptops reliably. Street pricing in Dec 2026 spans \u20b918,999\u2013\u20b932,500 across marketplace sellers.",
+    "specs": [
+      {
+        "label": "Capacity",
+        "value": "1TB NVMe Portable SSD"
+      },
+      {
+        "label": "Durability",
+        "value": "IP65 water & dust resistance"
+      },
+      {
+        "label": "Interface",
+        "value": "USB 3.2 Gen 2 Type-C (10Gbps)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/sandisk-extreme-ssd-1tb.jpg",
+        "alt": "SanDisk Extreme Portable SSD 1TB rugged drive"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "MacBook Air 256GB owners and photographers backing up RAW footage in backpacks.",
+      "whatStandsOut": "Carabiner loop and weather seal protect field backups better than bare aluminum shells.",
+      "tradeoff": "Third-party seller NAND pricing in India fluctuates significantly\u2014confirm live cart cost before buying.",
+      "sourceNote": "TechWorld editorial summary \u2014 India price marked indicative due to wide \u20b918.9k\u2013\u20b932.5k seller spread."
+    },
+    "docsUrl": "https://support-en.sandisk.com/"
+  },
+  {
+    "id": "p22",
+    "slug": "wd-my-passport-ssd-2tb",
+    "name": "WD My Passport SSD 2TB",
+    "brand": "WD",
+    "category": "storage",
+    "price": 24000,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 4,
+    "featured": false,
+    "releasedAt": "2025-10-15",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/wd-my-passport-2-tb-wired-external-solid-state-drive/p/itme16609c6e3810",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/kjx6tu80/external-hard-drive/ssd/a/8/5/wdbagf0020bgy-wesn-wd-original-imafzdqzfyyfg2hd.jpeg",
+    "summary": "Slim metal-finish 2TB external NVMe SSD with 256-bit AES hardware encryption & USB-C.",
+    "description": "WD My Passport 2TB packs compact metal casing, drop resistance, and USB 3.2 Gen 2 speeds in a thin card-sized enclosure for editing timelines and archives.",
+    "specs": [
+      {
+        "label": "Capacity",
+        "value": "2TB NVMe SSD"
+      },
+      {
+        "label": "Interface",
+        "value": "USB 3.2 Gen 2 Type-C + Type-A adapter"
+      },
+      {
+        "label": "Security",
+        "value": "256-bit AES hardware encryption"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/wd-my-passport-ssd-2tb.jpg",
+        "alt": "WD My Passport SSD 2TB Space Gray external drive"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Video editors and engineers archiving 2TB project libraries off small laptop SSDs.",
+      "whatStandsOut": "Thin ribbed metal casing dissipates heat cleanly and fits flat inside a pocket.",
+      "tradeoff": "Uses USB-A only via adapter cable and sustains heavy write caches slightly warm.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart WD My Passport 2TB listing."
+    },
+    "docsUrl": "https://support-en.wd.com/"
+  },
+  {
+    "id": "p28",
+    "slug": "seagate-backup-plus-hdd-2tb",
+    "name": "Seagate Ultra Compact Portable SSD 2TB",
+    "brand": "Seagate",
+    "category": "storage",
+    "price": 17999,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 5,
+    "featured": false,
+    "releasedAt": "2026-01-20",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/external-hard-drive/y/z/w/-original-imahg8sqj4xwuzps.jpeg",
+    "summary": "Thumb-sized cord-free USB-C 2TB solid state drive rated up to 1000MB/s for laptops & phones.",
+    "description": "Ultra-compact direct USB-C flash-drive form factor with 2TB solid-state capacity that plugs straight into modern laptops and iPad/Android ports with zero cable clutter.",
+    "specs": [
+      {
+        "label": "Capacity",
+        "value": "2TB Solid State Drive"
+      },
+      {
+        "label": "Throughput",
+        "value": "Up to 1000 MB/s"
+      },
+      {
+        "label": "Connector",
+        "value": "Direct USB-C plug + rubber cap"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/seagate-ssd-2tb.jpg",
+        "alt": "Seagate Ultra Compact 2TB USB-C direct-plug SSD"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Mobile creators shooting on iPhone/iPad Pro or ultrabooks who dislike hanging USB cables.",
+      "whatStandsOut": "Direct USB-C thumb-drive convenience with 2TB SSD bandwidth at \u20b917,999.",
+      "tradeoff": "Adjacent USB-C ports on tight laptops can be crowded by the wide thumb-drive housing.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart Seagate Ultra Compact 2TB listing."
+    },
+    "docsUrl": "https://www.seagate.com/in/en/support/"
+  },
+  {
+    "id": "p23",
+    "slug": "anker-555-usb-c-hub",
+    "name": "Anker Nano USB-C Hub (7-in-1 4K HDMI)",
+    "brand": "Anker",
+    "category": "accessories",
+    "price": 6799,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": true,
+    "releasedAt": "2026-02-05",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/anker-nano-usb-c-hub-7-in-1-4k-hdmi-a83d2ha1-usb/p/itmd931a0d69ca7d",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/usb-gadget/g/m/g/a83d2ha1-anker-original-imahrfwfxp69xucn.jpeg",
+    "summary": "Compact 7-in-1 USB-C hub (A83D2HA1) adding 4K HDMI, SD/TF readers, and USB-A to slim ultrabooks.",
+    "description": "Designed for thin laptops like MacBook Air and Dell XPS 13 that omit HDMI and USB-A ports, Anker's A83D2HA1 Nano hub consolidates 7 essential connections over one cord.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "A83D2HA1"
+      },
+      {
+        "label": "Outputs",
+        "value": "4K HDMI + SD / microSD + USB-A + PD pass-through"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/anker-nano-7-in-1-hub.jpg",
+        "alt": "Anker Nano USB-C Hub 7-in-1 A83D2HA1"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "MacBook Air and XPS 13 travelers connecting to campus projectors and SD cameras.",
+      "whatStandsOut": "Reliable Anker thermal build in a travel-size 7-port bar.",
+      "tradeoff": "Consumes ~15W from pass-through charging bricks for hub power.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart India A83D2HA1 listing."
+    },
+    "docsUrl": "https://support.anker.com/"
+  },
+  {
+    "id": "p41",
+    "slug": "belkin-boostcharge-pro-65w",
+    "name": "Belkin BoostCharge Pro 65W Dual USB-C GaN",
+    "brand": "Belkin",
+    "category": "accessories",
+    "price": 2499,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 22,
+    "featured": false,
+    "releasedAt": "2026-01-14",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.belkin.com/p/dual-usb-c-gan-wall-charger-with-pps-65w/WCH013dqWH.html",
+    "docsUrl": "https://www.belkin.com/support-article/?articleNum=318944",
+    "imageSource": "https://www.belkin.com/dw/image/v2/BGBH_PRD/on/demandware.static/-/Sites-master-product-catalog-blk/default/dw76447a99/images/hi-res/6/6eba9cefdc53b129_WCH013_B_DualUSB-C_GaNWallCharger_65W_WHITE_Web.png",
+    "summary": "Compact 65W GaN dual USB-C PPS wall charger (up to 65W single port or 45W + 20W split).",
+    "description": "USB-C PD 3.0 and Programmable Power Supply (PPS) allow Belkin WCH013 to charge MacBook Air, ultrabooks, tablets, and flagship phones from one travel-friendly GaN brick.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "WCH013"
+      },
+      {
+        "label": "Total Output",
+        "value": "65W GaN (45W + 20W when dual-charging)"
+      },
+      {
+        "label": "Ports",
+        "value": "2x USB-C PD 3.0 / PPS"
+      },
+      {
+        "label": "Protection",
+        "value": "Over-voltage & thermal regulation"
+      },
+      {
+        "label": "Box Note",
+        "value": "Charging cables sold separately"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/belkin-boostcharge-pro-65w.jpg",
+        "alt": "Belkin BoostCharge Pro 65W Dual USB-C GaN Charger White"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Travelers wanting one pocket adapter to charge both a laptop (45W) and phone (20W).",
+      "whatStandsOut": "High efficiency GaN thermal control and official PPS negotiation for Galaxy/Pixel/Mac.",
+      "tradeoff": "Charging two laptops simultaneously is capped at 45W+20W.",
+      "sourceNote": "TechWorld editorial summary based on Belkin WCH013 specifications."
+    }
+  },
+  {
+    "id": "p44",
+    "slug": "logitech-brio-500-webcam",
+    "name": "Logitech Brio 500 Full HD Webcam",
+    "brand": "Logitech",
+    "category": "accessories",
+    "price": 14495,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 10,
+    "featured": false,
+    "releasedAt": "2025-12-08",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/webcam/1/0/o/-original-imahbg3mvu5tq7st.jpeg",
+    "summary": "1080p USB-C monitor webcam with RightLight 4 auto-exposure, physical privacy shutter & Show Mode.",
+    "description": "Clamps onto ultrathin monitors via magnetic mount, flipping down smoothly for Show Mode document demos and closing cleanly with an integrated privacy shutter.",
+    "specs": [
+      {
+        "label": "Resolution",
+        "value": "1080p 30fps \u00b7 USB-C direct"
+      },
+      {
+        "label": "Features",
+        "value": "Auto framing, dual mics, privacy shutter"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-brio-500-webcam.jpg",
+        "alt": "Logitech Brio 500 Graphite Full HD USB-C webcam"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Remote presenters and instructors running a docked laptop behind closed lids.",
+      "whatStandsOut": "Clean integrated privacy shutter and tilt-down Show Mode beat older C920 mounts.",
+      "tradeoff": "Pricier than basic 1080p cameras and caps at 1080p30 rather than 4K.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart Logitech Brio 500 India listing."
+    },
+    "docsUrl": "https://support.logi.com/hc/en-in"
+  },
+  {
+    "id": "p45",
+    "slug": "belkin-connect-7-in-1-usb-c-hub",
+    "name": "Belkin Connect USB-C 7-in-1 Hub (AVC009fqSGY-V2)",
+    "brand": "Belkin",
+    "category": "accessories",
+    "price": 5999,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 11,
+    "featured": false,
+    "releasedAt": "2026-01-22",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/belkin-connect-usb-c-7-in-1-multiport-hub-avc009fqsgy-v2-docking-station/p/itmb9f57d36015b0",
+    "imageSource": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/docking-station/v/2/j/1-avc009fqsgy-v2-belkin-original-imahs4shtkgsjrqh.jpeg",
+    "summary": "Aluminium 7-in-1 USB-C hub with 4K HDMI, SD/microSD, audio jack, and 100W PD pass-through.",
+    "description": "Belkin's AVC009fqSGY-V2 docking bar adds 4K HDMI, dual USB-A 3.0, SD/microSD slots, and 3.5mm audio while supporting up to 100W power delivery pass-through.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "AVC009fqSGY-V2"
+      },
+      {
+        "label": "Power Pass-Through",
+        "value": "Up to 100W USB-C PD"
+      },
+      {
+        "label": "Video",
+        "value": "HDMI up to 4K 30Hz"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/belkin-connect-7-in-1-usb-c-hub.jpg",
+        "alt": "Belkin Connect USB-C 7-in-1 Multiport Hub Silver"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Apple and Windows ultrabook owners prioritizing official retail stock and 100W pass-through.",
+      "whatStandsOut": "Includes 3.5mm combo jack plus full SD and microSD card readers.",
+      "tradeoff": "HDMI tops out at 4K 30Hz rather than 60Hz.",
+      "sourceNote": "TechWorld editorial summary based on Flipkart Belkin AVC009fqSGY-V2 India listing."
+    },
+    "docsUrl": "https://www.belkin.com/in/support-center/"
+  },
+  {
+    "id": "p24",
+    "slug": "tp-link-uh700",
+    "name": "TP-Link UH700 7-Port USB 3.0 Hub",
+    "brand": "TP-Link",
+    "category": "accessories",
+    "price": 2299,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 26,
+    "featured": false,
+    "releasedAt": "2025-09-14",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.tp-link.com/in/home-networking/usb-a-hub-and-converter/uh700/",
+    "docsUrl": "https://www.tp-link.com/in/support/download/uh700/",
+    "imageSource": "https://static.tp-link.com/upload/image-line/UH700_UN_5.0_overview_01_normal_20250213075429m.jpg",
+    "summary": "Powered 7-port USB 3.0 desktop hub (up to 5 Gbps) with three 1.5A fast-charging ports.",
+    "description": "TP-Link UH700 expands a single USB port into 7 high-speed USB 3.0 data ports backed by an external power adapter, surge protection, and plug-and-play support for Windows, macOS, and Linux.",
+    "specs": [
+      {
+        "label": "Ports",
+        "value": "7x USB 3.0 Type-A (up to 5 Gbps)"
+      },
+      {
+        "label": "Smart Charging",
+        "value": "3 ports supporting up to 5V/1.5A"
+      },
+      {
+        "label": "Power",
+        "value": "External 12V/2.5A adapter included"
+      },
+      {
+        "label": "Dimensions",
+        "value": "165 x 65.5 x 17.5 mm"
+      },
+      {
+        "label": "OS Support",
+        "value": "Windows, macOS, Linux"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/tp-link-uh700.jpg",
+        "alt": "TP-Link UH700 7-Port USB 3.0 Hub"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Developers and creators connecting external drives, dongles, capture gear, and peripherals cleanly.",
+      "whatStandsOut": "External AC power prevents voltage drops when spinning up multiple external HDDs or DACs.",
+      "tradeoff": "Uses Type-A host ports only (requires a USB-C adapter on modern USB-C-only ultrabooks).",
+      "sourceNote": "TechWorld editorial summary based on TP-Link India UH700 official datasheet."
+    }
+  },
+  {
+    "id": "p25",
+    "slug": "lenovo-thinkpad-usb-c-dock",
+    "name": "Lenovo ThinkPad Universal USB-C Dock",
+    "brand": "Lenovo",
+    "category": "accessories",
+    "price": 14999,
+    "priceStatus": "indicative",
+    "stock": "in-stock",
+    "stock_qty": 9,
+    "featured": false,
+    "releasedAt": "2026-01-22",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lenovo.com/in/en/p/accessories-and-software/docking/docking-usb-docks/40ay0090in",
+    "docsUrl": "https://support.lenovo.com/in/en/solutions/pd500519",
+    "imageSource": "https://p1-ofp.static.pub/fes/cms/2023/02/23/uddxnquvofnhqy58pa8nrq7tt9vujv541809.jpg",
+    "summary": "Single-cable commercial USB-C dock (40AY0090IN) with 2x DP, HDMI, RJ-45, and 65W\u2013100W laptop charging.",
+    "description": "Built for hybrid ThinkPad and multi-brand Windows laptops, the ThinkPad Universal USB-C Dock delivers one-cable display output, Gigabit Ethernet, PXE boot, and quiet silent firmware updates.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "40AY0090IN"
+      },
+      {
+        "label": "Video Outputs",
+        "value": "2x DisplayPort, 1x HDMI"
+      },
+      {
+        "label": "USB Ports",
+        "value": "3x USB 3.2 Gen 2, 2x USB 2.0, 1x USB-C"
+      },
+      {
+        "label": "Networking",
+        "value": "Gigabit Ethernet (RJ-45)"
+      },
+      {
+        "label": "Power Delivery",
+        "value": "Up to 65W standard (100W with 135W PSU)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-thinkpad-usb-c-dock.jpg",
+        "alt": "Lenovo ThinkPad Universal USB-C Dock 40AY0090IN"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Office workers and dual-monitor laptop setups wanting a clean single-cable desk.",
+      "whatStandsOut": "Enterprise reliability, multi-display support, and Lenovo Dock Manager firmware tools.",
+      "tradeoff": "Uses DisplayLink/USB-C alternate mode bandwidth limits when driving three high-refresh panels.",
+      "sourceNote": "TechWorld editorial summary based on Lenovo 40AY0090IN support documentation."
+    }
+  },
+  {
+    "id": "p26",
+    "slug": "targus-intellect-backpack",
+    "name": "Targus 15.6\" Intellect Advanced Backpack",
+    "brand": "Targus",
+    "category": "accessories",
+    "price": 4997,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 18,
+    "featured": false,
+    "releasedAt": "2025-11-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/targus-15-6-tsb968gl-intellect-advanced-backpack-15-l-laptop/p/itm3643ed2d6c2c2",
+    "docsUrl": "https://ap.targus.com/pages/support",
+    "imageSource": "https://rukminim1.flixcart.com/image/1500/1500/xif0q/backpack/a/l/b/15-15-6-tsb968gl-intellect-advanced-backpack-10-unisex-laptop-original-imahqczv4b7knwc3.jpeg",
+    "summary": "Slim water-repellent 15.6-inch commuter laptop backpack (TSB968GL) with air-mesh back padding.",
+    "description": "Targus Intellect Advanced combines a dedicated padded 15.6-inch notebook sleeve, water-resistant base materials, quick-access accessory pocket, and lightweight contoured straps for daily campus or metro commutes.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "TSB968GL"
+      },
+      {
+        "label": "Laptop Fit",
+        "value": "Up to 15.6-inch laptops"
+      },
+      {
+        "label": "Capacity",
+        "value": "15 Litres"
+      },
+      {
+        "label": "Material",
+        "value": "Water-resistant polyester"
+      },
+      {
+        "label": "Ergonomics",
+        "value": "Padded air-mesh back panel"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/targus-intellect-backpack.jpg",
+        "alt": "Targus 15.6-inch Intellect Advanced Backpack black"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Commuters and students carrying a 14-to-15.6 inch laptop plus charger and notebook without bulk.",
+      "whatStandsOut": "Minimalist professional profile and weather-resistant exterior stay light on transit.",
+      "tradeoff": "15L internal capacity is tight for large DSLR gear or overnight clothing.",
+      "sourceNote": "TechWorld editorial summary based on Targus TSB968GL specifications."
+    }
+  },
+  {
+    "id": "p27",
+    "slug": "logitech-streamcam",
+    "name": "Logitech StreamCam 1080p 60fps USB-C",
+    "brand": "Logitech",
+    "category": "accessories",
+    "price": 11495,
+    "priceStatus": "indicative",
+    "stock": "low-stock",
+    "stock_qty": 5,
+    "featured": false,
+    "releasedAt": "2025-12-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.logitech.com/en-us/shop/p/streamcam.960-001286",
+    "docsUrl": "https://support.logi.com/hc/en-in",
+    "imageSource": "https://resource.logitech.com/c_fill,q_auto,f_auto,dpr_1.0/content/dam/logitech/en/products/webcams/streamcam/gallery/streamcam-gallery-1-graphite.png",
+    "summary": "Full HD 1080p60 USB-C creator webcam with landscape and 9:16 vertical orientation.",
+    "description": "Engineered for coding streams, crisp remote presentations, and vertical reels, Logitech StreamCam delivers glass optics at 1080p 60 fps over a native USB-C 3.1 cable with smart auto-framing.",
+    "specs": [
+      {
+        "label": "Resolution",
+        "value": "1080p Full HD at 60 fps"
+      },
+      {
+        "label": "Interface",
+        "value": "Fixed USB Type-C 3.1 cable (1.5 m)"
+      },
+      {
+        "label": "Lens",
+        "value": "Premium glass lens f/2.0"
+      },
+      {
+        "label": "Field of View",
+        "value": "78 degrees diagonal"
+      },
+      {
+        "label": "Orientation",
+        "value": "Horizontal 16:9 & vertical 9:16 mount"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-streamcam.jpg",
+        "alt": "Logitech StreamCam Graphite USB-C 1080p60 webcam"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Educators, technical presenters, and solo creators wanting smooth 60fps clarity.",
+      "whatStandsOut": "True 60fps motion and reversible vertical mount stand out over standard 30fps office cams.",
+      "tradeoff": "Requires a free USB-C port (no USB-A adapter included in box) and built-in mics are backup-grade.",
+      "sourceNote": "TechWorld editorial summary based on Logitech StreamCam official optical specifications."
+    }
+  },
+  {
+    "id": "p29",
+    "slug": "coolermaster-notepal-x-slim",
+    "name": "Cooler Master NotePal X-Slim Cooling Pad",
+    "brand": "Cooler Master",
+    "category": "accessories",
+    "price": 2199,
+    "priceStatus": "indicative",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": false,
+    "releasedAt": "2025-10-15",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.coolermaster.com/en-global/products/notepal-x-slim.html",
+    "docsUrl": "https://www.coolermaster.com/en-global/products/notepal-x-slim.html",
+    "imageSource": "https://www.coolermaster.com/on/demandware.static/-/Sites-cooler-master-main/default/dw4837ea09/Assets/notepal-x-slim/large/418443108.webp",
+    "summary": "Full metal-mesh 160 mm fan laptop cooler up to 17 inches with two ergonomic height angles.",
+    "description": "Cooler Master NotePal X-Slim pairs a slim 28 mm chassis and full metal mesh intake with a whisper-quiet 160 mm fan powered via a pass-through USB port.",
+    "specs": [
+      {
+        "label": "Compatibility",
+        "value": "Supports laptops up to 17 inches"
+      },
+      {
+        "label": "Fan",
+        "value": "160 mm quiet fan (1400 RPM \u00b115%)"
+      },
+      {
+        "label": "Surface",
+        "value": "Full metal mesh + rubber grips"
+      },
+      {
+        "label": "Power",
+        "value": "USB 5V with pass-through connector"
+      },
+      {
+        "label": "Weight",
+        "value": "0.70 kg slim portable profile"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/coolermaster-notepal-x-slim.jpg",
+        "alt": "Cooler Master NotePal X-Slim metal mesh cooling pad"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Gaming laptops running long builds or gaming sessions on flat desks in warm rooms.",
+      "whatStandsOut": "Lightweight flat-folding design fits in a backpack and doesn't consume your only USB port.",
+      "tradeoff": "No fan-speed knob or RGB lighting; best at feeding ambient air rather than high-pressure sealing.",
+      "sourceNote": "TechWorld editorial summary based on Cooler Master NotePal X-Slim spec sheet."
+    }
+  },
+  {
+    "id": "p47",
+    "slug": "apple-70w-usb-c-adapter",
+    "name": "Apple 70W USB-C Power Adapter (India Plug)",
+    "brand": "Apple",
+    "category": "accessories",
+    "price": 5800,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 16,
+    "featured": false,
+    "releasedAt": "2026-01-20",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/shop/product/mkfp4hn/a/70w-power-adapter",
+    "docsUrl": "https://support.apple.com/en-in/109509",
+    "imageSource": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MKFP4_GEO_IN?wid=1144&hei=1144&fmt=jpeg&qlt=95",
+    "summary": "Official Apple India 70W USB-C charger (MKFP4HN/A) enabling fast charging on MacBook Air and 14\" Pro.",
+    "description": "Direct Apple India wall adapter (with standard BIS Indian pins) capable of fast-charging M2\u2013M5 MacBook Air models up to 50% in about 30 minutes via MagSafe 3 or USB-C cable.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "MKFP4HN/A (India)"
+      },
+      {
+        "label": "Output",
+        "value": "70W USB-C Power Delivery"
+      },
+      {
+        "label": "Recommended For",
+        "value": "MacBook Air 13\"/15\", MacBook Pro 14\""
+      },
+      {
+        "label": "Connector",
+        "value": "Single USB-C port (cable separate)"
+      },
+      {
+        "label": "Fast Charge",
+        "value": "Up to 50% in ~30 min on compatible Air"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-70w-usb-c-adapter.jpg",
+        "alt": "Apple 70W USB-C Power Adapter India plug"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "MacBook Air buyers wanting faster desk refills than the inbox 30W/35W brick.",
+      "whatStandsOut": "Native Indian BIS pins with zero wobble adapters and Apple thermal/ripple engineering.",
+      "tradeoff": "Single USB-C port only and USB-C / MagSafe cable is purchased separately.",
+      "sourceNote": "TechWorld editorial summary based on Apple Store India MKFP4HN/A listing."
+    }
+  },
+  {
+    "id": "p48",
+    "slug": "dell-da310-multiport-adapter",
+    "name": "Dell 7-in-1 USB-C Multiport Adapter (DA310)",
+    "brand": "Dell",
+    "category": "accessories",
+    "price": 6299,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 15,
+    "featured": false,
+    "releasedAt": "2026-01-05",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.dell.com/support/product-details/en-in/product/usb-c-mobile-adapter-da310/overview",
+    "docsUrl": "https://www.dell.com/support/product-details/en-in/product/usb-c-mobile-adapter-da310/overview",
+    "imageSource": "https://rukminim1.flixcart.com/image/1500/1500/kuef2q80/docking-station/x/3/u/da310-dell-original-imag7j9hdzzhkyqq.jpeg",
+    "summary": "Twist-retractable pocket 7-in-1 travel hub with 4K60 HDMI/DP, VGA, RJ-45 Ethernet, and 90W PD pass-through.",
+    "description": "Dell DA310 houses its own retractable USB-C host cable in a palm-sized puck offering legacy projector VGA alongside 4K@60Hz HDMI/DisplayPort, 10Gbps USB, and Gigabit LAN.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "DA310"
+      },
+      {
+        "label": "Display Outputs",
+        "value": "HDMI 2.0 (4K60), DisplayPort (4K60), VGA"
+      },
+      {
+        "label": "USB & Ethernet",
+        "value": "2x USB-A 10Gbps, 1x USB-C data/90W PD, RJ-45"
+      },
+      {
+        "label": "Design",
+        "value": "Retractable coaxial cable in body"
+      },
+      {
+        "label": "Compatibility",
+        "value": "Windows, macOS, Ubuntu, ChromeOS"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-da310-multiport-adapter.jpg",
+        "alt": "Dell DA310 7-in-1 USB-C compact multiport adapter"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Presenters and travelers walking into conference rooms with unknown HDMI or older VGA projectors.",
+      "whatStandsOut": "Retractable cable saves bag clutter and 90W pass-through beats cheap 45W hubs.",
+      "tradeoff": "Only one external video port can be driven actively at a time.",
+      "sourceNote": "TechWorld editorial summary based on Dell DA310 India support documentation."
+    }
+  },
+  {
+    "id": "p54",
+    "slug": "apple-mac-mini-m4",
+    "name": "Apple Mac mini (M4, 16GB / 256GB)",
+    "brand": "Apple",
+    "category": "desktops",
+    "price": 59900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 14,
+    "featured": true,
+    "releasedAt": "2026-02-01",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/mac-mini/",
+    "docsUrl": "https://support.apple.com/en-in/manuals/mac-mini",
+    "imageSource": "https://www.apple.com/v/mac-mini/ab/images/meta/mac-mini__dvce2jrm11w2_og.jpg",
+    "summary": "Tiny 12.7 cm desktop powerhouse with 10-core Apple M4, 16GB unified memory, and front USB-C.",
+    "description": "Redesigned in a palm-sized 5\u00d75-inch anodized aluminum footprint, Mac mini (M4) starts at 16GB unified RAM, three rear Thunderbolt 4 ports, HDMI, Gigabit Ethernet, and dual front USB-C ports.",
+    "specs": [
+      {
+        "label": "Processor",
+        "value": "Apple M4 (10-core CPU, 10-core GPU)"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB Unified Memory (fixed)"
+      },
+      {
+        "label": "Storage",
+        "value": "256GB SSD"
+      },
+      {
+        "label": "Ports",
+        "value": "3x Thunderbolt 4, 2x USB-C, HDMI, RJ-45"
+      },
+      {
+        "label": "Footprint",
+        "value": "12.7 x 12.7 x 5.0 cm (0.67 kg)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-mac-mini-m4.jpg",
+        "alt": "Apple Mac mini M4 compact desktop aluminum chassis"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Developers, Xcode builders, and compact home-office desks with an existing monitor.",
+      "whatStandsOut": "\u20b959,900 base price delivers 16GB RAM, whisper-quiet acoustics, and multi-display Thunderbolt 4.",
+      "tradeoff": "Power button sits underneath the rear corner, and monitor, keyboard, and mouse are separate.",
+      "sourceNote": "TechWorld editorial summary based on Apple Store India Mac mini (M4) technical specifications."
+    }
+  },
+  {
+    "id": "p55",
+    "slug": "apple-imac-24-m4",
+    "name": "Apple iMac 24-inch (M4, 16GB / 256GB)",
+    "brand": "Apple",
+    "category": "desktops",
+    "price": 134900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 7,
+    "featured": true,
+    "releasedAt": "2026-01-25",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/imac/",
+    "docsUrl": "https://support.apple.com/en-in/manuals/imac",
+    "imageSource": "https://www.apple.com/v/imac/y/images/meta/imac__kaqcgp2n4duu_og.png",
+    "summary": "All-in-one desktop featuring a 4.5K Retina 24-inch screen, M4 chip, and matching USB-C accessories.",
+    "description": "Apple's ultra-thin 11.5 mm iMac bundles a crisp 500-nit 24-inch 4.5K P3 display, 12MP Center Stage Desk View webcam, six-speaker spatial audio, M4 performance, and color-matched USB-C keyboard and Magic Mouse.",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "24\" (23.5\" viewable) 4.5K Retina (4480x2520)"
+      },
+      {
+        "label": "Processor",
+        "value": "Apple M4 (8-core CPU, 8-core GPU)"
+      },
+      {
+        "label": "Memory & SSD",
+        "value": "16GB Unified Memory / 256GB SSD"
+      },
+      {
+        "label": "Camera & Audio",
+        "value": "12MP Center Stage + 6-speaker spatial audio"
+      },
+      {
+        "label": "In Box",
+        "value": "Color-matched Magic Keyboard & USB-C Mouse"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-imac-24-m4.jpg",
+        "alt": "Apple iMac 24-inch M4 4.5K all-in-one desktop lineup"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Creative studios, reception desks, and home setups seeking a clean one-cord desktop aesthetic.",
+      "whatStandsOut": "Exceptional 4.5K P3 display and studio mics/camera eliminate external webcam and speaker clutter.",
+      "tradeoff": "Height cannot be adjusted on the standard aluminum stand, and base storage is 256GB.",
+      "sourceNote": "TechWorld editorial summary based on Apple Store India iMac M4 official specifications."
+    }
+  },
+  {
+    "id": "p56",
+    "slug": "dell-inspiron-24-aio-5430",
+    "name": "Dell Inspiron 24 All-in-One (5430, Core i5)",
+    "brand": "Dell",
+    "category": "desktops",
+    "price": 82120,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 9,
+    "featured": false,
+    "releasedAt": "2026-01-12",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/dell-aio-inspiron-5430-core-i5-8-gb-ddr4-512-ssd-windows-11-home-23-8-inch-screen-aio-5430-ms-office/p/itm28a9760183e63",
+    "docsUrl": "https://www.dell.com/support/product-details/en-in/product/inspiron-24-5430-aio/overview",
+    "imageSource": "https://rukminim2.flixcart.com/image/1500/1500/xif0q/allinone-desktop/z/6/e/-original-imahg5fxtggyg9rz.jpeg",
+    "summary": "23.8-inch FHD Windows 11 All-in-One with 13th Gen Core i5, pop-up privacy camera, and wireless peripherals.",
+    "description": "Designed around a ComfortView Plus anti-glare 23.8-inch display with triangle stand space to tuck the keyboard underneath, Inspiron 5430 includes Microsoft Office and HDMI-in/out dual connectivity.",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "23.8\" FHD (1920x1080) ComfortView Plus IPS"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5 (13th Gen / Core 5 series)"
+      },
+      {
+        "label": "Memory & SSD",
+        "value": "8GB RAM / 512GB NVMe SSD (upgradable)"
+      },
+      {
+        "label": "Privacy",
+        "value": "Retractable tiltable FHD pop-up webcam"
+      },
+      {
+        "label": "Software",
+        "value": "Windows 11 Home + Office Home & Student"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-inspiron-24-aio-5430.jpg",
+        "alt": "Dell Inspiron 24 5430 All-in-One desktop with keyboard and mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Family study stations and accounting offices wanting one sleek Windows desktop with Office included.",
+      "whatStandsOut": "Pop-up privacy camera and HDMI-in port allow using the screen with an external laptop too.",
+      "tradeoff": "8GB base memory config benefits from an extra RAM stick if juggling heavy browser suites.",
+      "sourceNote": "TechWorld editorial summary based on Dell 5430 AIO India documentation."
+    }
+  },
+  {
+    "id": "p57",
+    "slug": "lenovo-ideacentre-aio-24",
+    "name": "Lenovo IdeaCentre AIO i Gen 9 (24\" i5/16GB/1TB)",
+    "brand": "Lenovo",
+    "category": "desktops",
+    "price": 88491,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 10,
+    "featured": false,
+    "releasedAt": "2026-02-14",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lenovo.com/in/en/p/desktops/ideacentre/aio-500-series/ideacentre-aio-i-gen-9-(24-inch-intel)/len102d0035",
+    "docsUrl": "https://psref.lenovo.com/Product/IdeaCentre/IdeaCentre_AIO_24IRH9",
+    "imageSource": "https://p4-ofp.static.pub/fes/cms/2024/12/27/ohf33zozoifilr5spsc8ts0duffxb0871479.png",
+    "summary": "23.8-inch Harman-audio All-in-One desktop with 13th Gen Intel Core i5, 16GB DDR5, and 1TB SSD.",
+    "description": "Lenovo IdeaCentre AIO 24IRH9 pairs a 100Hz 23.8-inch IPS screen, Harman stereo speakers, low-noise 13th Gen H-series desktop/laptop hybrid CPU, and integrated Qi wireless phone charger pad in its base (select SKUs).",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "23.8\" FHD IPS 100Hz (99% sRGB)"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-13420H (8-core)"
+      },
+      {
+        "label": "Memory & SSD",
+        "value": "16GB DDR5-5200 / 1TB PCIe 4.0 SSD"
+      },
+      {
+        "label": "Audio",
+        "value": "Harman 2x 3W stereo speakers"
+      },
+      {
+        "label": "Ports",
+        "value": "HDMI-in, HDMI-out, USB-C, 3x USB-A, RJ-45"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-ideacentre-aio-24.jpg",
+        "alt": "Lenovo IdeaCentre AIO i Gen 9 24-inch Cloud Grey desktop"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Productive home workstations needing generous 16GB/1TB specs and smooth 100Hz scrolling out of the box.",
+      "whatStandsOut": "Full H-series i5 processor, DDR5 RAM, and 100Hz 99% sRGB display outperform typical 60Hz AIOs.",
+      "tradeoff": "Standalone HDMI monitor usage is limited to standard 1080p inputs without height lift.",
+      "sourceNote": "TechWorld editorial summary based on Lenovo PSREF IdeaCentre AIO 24IRH9 specs."
+    }
+  },
+  {
+    "id": "p58",
+    "slug": "lenovo-thinkcentre-neo-50t",
+    "name": "Lenovo ThinkCentre neo 50t Tower",
+    "brand": "Lenovo",
+    "category": "desktops",
+    "price": 65990,
+    "priceStatus": "indicative",
+    "stock": "in-stock",
+    "stock_qty": 8,
+    "featured": false,
+    "releasedAt": "2026-01-18",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.lenovo.com/in/en/p/desktops/thinkcentre/thinkcentre-neo-series/thinkcentre-neo-50t-tower/len102c0006",
+    "docsUrl": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_neo_50t/ThinkCentre_neo_50t_Spec.PDF",
+    "imageSource": "https://p1-ofp.static.pub/fes/cms/2024/07/15/919ky82tg5ljzndnp4kdhb4ueuxni5324581.png",
+    "summary": "Expandable 13.6L commercial mini-tower PC with desktop Intel Core processing, dual-DIMM slots, and PCIe bays.",
+    "description": "ThinkCentre neo 50t delivers a real socketed desktop processor, tool-less side panel access for extra RAM, SATA 3.5-inch HDD bays, or discrete low/mid-profile workstation cards.",
+    "specs": [
+      {
+        "label": "Chassis",
+        "value": "13.6L Business Mini-Tower"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5 Desktop Class"
+      },
+      {
+        "label": "Expandability",
+        "value": "2x UDIMM DDR4/DDR5, M.2 NVMe + 3.5\" bay"
+      },
+      {
+        "label": "Video Ports",
+        "value": "HDMI, DisplayPort, VGA"
+      },
+      {
+        "label": "Security",
+        "value": "dTPM 2.0 discrete security module"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/lenovo-thinkcentre-neo-50t.jpg",
+        "alt": "Lenovo ThinkCentre neo 50t commercial tower PC"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Engineering students, IT labs, and labs upgrading storage or PCIe cards over 4\u20135 years.",
+      "whatStandsOut": "Real desktop thermals, generous front I/O, and tool-less internal upgrade room beat sealed laptops.",
+      "tradeoff": "Monitor is sold separately and base 180W/260W PSU restricts high-wattage gaming GPUs.",
+      "sourceNote": "TechWorld editorial summary based on Lenovo PSREF ThinkCentre neo 50t PDF datasheet."
+    }
+  },
+  {
+    "id": "p59",
+    "slug": "hp-all-in-one-24-cr0471in",
+    "name": "HP All-in-One 24 (24-cr0471in, Core i5)",
+    "brand": "HP",
+    "category": "desktops",
+    "price": 98197,
+    "priceStatus": "verified",
+    "stock": "low-stock",
+    "stock_qty": 5,
+    "featured": false,
+    "releasedAt": "2026-02-20",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.hp.com/in-en/shop/products/desktops/hp-23-8-inch-all-in-one-24-cr0471in-pc-d07dcpa-acj",
+    "docsUrl": "https://support.hp.com/in-en/product/setup-user-guides/hp-all-in-one-desktop-pc-24-cr0000a/model/2101581946",
+    "imageSource": "https://www.hp.com/in-en/shop/media/catalog/product/2/3/23c1_opp_maokong_24_shellwhite_t_nt_has_captaincrunchwireless_win11_coreset_front_camup_whitebg_m1555957.png",
+    "summary": "Official HP India Shell White 23.8-inch AIO powered by 13th Gen Core i5 and 512GB NVMe SSD.",
+    "description": "Crafted with ocean-bound recycled plastics and a slim Shell White pedestal stand, HP 24-cr0471in pairs Core i5 multitasking with an anti-glare three-sided micro-edge IPS display and pop-up webcam.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "24-cr0471in (D07DCPA)"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5 (13th Gen)"
+      },
+      {
+        "label": "Display",
+        "value": "23.8\" FHD (1920x1080) IPS Anti-glare"
+      },
+      {
+        "label": "Memory & SSD",
+        "value": "8GB RAM / 512GB PCIe NVMe SSD"
+      },
+      {
+        "label": "OS & Accessories",
+        "value": "Windows 11 + White wireless KB & Mouse"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hp-all-in-one-24-cr0471in.jpg",
+        "alt": "HP All-in-One 24-cr0471in Shell White desktop with keyboard"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Clean home study desks or clinics wanting HP direct India warranty and white desktop styling.",
+      "whatStandsOut": "Quiet daily acoustic profile with three-sided thin bezels and inbox matching wireless peripherals.",
+      "tradeoff": "Premium official HP Store India pricing makes 16GB RAM DIY upgrade worthwhile later.",
+      "sourceNote": "TechWorld editorial summary based on HP Store India D07DCPA#ACJ specifications."
+    }
+  },
+  {
+    "id": "p60",
+    "slug": "logitech-mx-anywhere-3s",
+    "name": "Logitech MX Anywhere 3S Wireless Mouse",
+    "brand": "Logitech",
+    "category": "mice",
+    "price": 7995,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 20,
+    "featured": false,
+    "releasedAt": "2026-01-11",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.logitech.com/en-in/shop/p/mx-anywhere-3s",
+    "docsUrl": "https://support.logi.com/hc/en-in",
+    "imageSource": "https://resource.logitech.com/c_fill,q_auto,f_auto,dpr_1.0/content/dam/logitech/en/products/mice/mx-anywhere-3s/product-gallery/graphite/mx-anywhere-3s-mouse-top-view-graphite.png",
+    "summary": "Compact 99g MagSpeed electromagnetic scroll mouse with quiet clicks and 8000 DPI glass tracking.",
+    "description": "Designed to pack all MX productivity into a bag-friendly shell, MX Anywhere 3S tracks directly on glass tables, switches between three Bluetooth devices, and runs up to 70 days on USB-C.",
+    "specs": [
+      {
+        "label": "Sensor",
+        "value": "Darkfield 200\u20138000 DPI (tracks on glass)"
+      },
+      {
+        "label": "Scroll Wheel",
+        "value": "MagSpeed electromagnetic free-spin/ratchet"
+      },
+      {
+        "label": "Switches",
+        "value": "Quiet tactile low-noise switches"
+      },
+      {
+        "label": "Battery",
+        "value": "USB-C rechargeable (up to 70 days)"
+      },
+      {
+        "label": "Weight",
+        "value": "99 g"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-mx-anywhere-3s.jpg",
+        "alt": "Logitech MX Anywhere 3S Graphite compact wireless mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Travelers, students, and analysts switching between laptops and tablets without carrying a bulk mouse.",
+      "whatStandsOut": "MagSpeed metal wheel feels effortless in long code files and tracks reliably on caf\u00e9 glass.",
+      "tradeoff": "Bluetooth / Logi Bolt only (Bolt USB receiver sold separately) and lacks thumb horizontal wheel.",
+      "sourceNote": "TechWorld editorial summary based on Logitech India MX Anywhere 3S specs."
+    }
+  },
+  {
+    "id": "p61",
+    "slug": "logitech-g-pro-x-superlight-2",
+    "name": "Logitech G PRO X SUPERLIGHT 2 Wireless",
+    "brand": "Logitech",
+    "category": "mice",
+    "price": 13995,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 12,
+    "featured": true,
+    "releasedAt": "2026-02-05",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.logitechg.com/en-in/shop/p/pro-x2-superlight-wireless-mouse",
+    "docsUrl": "https://support.logi.com/hc/en-in",
+    "imageSource": "https://resource.logitechg.com/c_fill,q_auto,f_auto,dpr_1.0/content/dam/gaming/en/products/pro-x-superlight-2/new-gallery-assets-2025/pro-x-superlight-2-mice-top-angle-white-gallery-1.png",
+    "summary": "60g championship esports mouse with HERO 2 44,000 DPI sensor, Lightforce switches, and 8kHz polling.",
+    "description": "Used across global CS2 and Valorant tournaments, PRO X SUPERLIGHT 2 drops to 60 grams while adding USB-C charging, hybrid optical-mechanical Lightforce switches, and up to 95 hours of Lightspeed battery.",
+    "specs": [
+      {
+        "label": "Sensor",
+        "value": "HERO 2 Optical (up to 44,000 DPI, 888+ IPS)"
+      },
+      {
+        "label": "Weight",
+        "value": "60 g ultralight symmetrical shape"
+      },
+      {
+        "label": "Polling Rate",
+        "value": "Up to 8000 Hz LIGHTSPEED wireless"
+      },
+      {
+        "label": "Switches",
+        "value": "LIGHTFORCE hybrid optical-mechanical"
+      },
+      {
+        "label": "Battery Life",
+        "value": "Up to 95 hours (USB-C recharge)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-g-pro-x-superlight-2.jpg",
+        "alt": "Logitech G PRO X SUPERLIGHT 2 White wireless esports mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Competitive FPS players seeking an iconic safe-shape ultralight wireless frame.",
+      "whatStandsOut": "95-hour stamina, crisp Lightforce click latency, and clean zero-hole 60g rigidity.",
+      "tradeoff": "No Bluetooth mode for work tablets, and pure neutral potato shape lacks aggressive palm contour.",
+      "sourceNote": "TechWorld editorial summary based on Logitech G India PRO X SUPERLIGHT 2 datasheet."
+    }
+  },
+  {
+    "id": "p62",
+    "slug": "logitech-g502-x",
+    "name": "Logitech G502 X Wired Gaming Mouse",
+    "brand": "Logitech",
+    "category": "mice",
+    "price": 5995,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 19,
+    "featured": false,
+    "releasedAt": "2026-01-08",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.logitechg.com/en-in/shop/p/g502-x-wired-lightforce",
+    "docsUrl": "https://support.logi.com/hc/en-in",
+    "imageSource": "https://resource.logitechg.com/c_fill,q_auto,f_auto,dpr_1.0/content/dam/gaming/en/products/g502x-corded/gallery/g502x-corded-gallery-1-white.png",
+    "summary": "Sculpted 89g HERO 25K wired gaming & macro mouse with 13 programmable controls and dual-mode wheel.",
+    "description": "Modernizing the iconic G502 ergonomics down to 89 grams, G502 X equips Lightforce optical switches, reversible DPI-shift paddle, and a dual-mode hyper-fast/ratcheted scroll wheel.",
+    "specs": [
+      {
+        "label": "Sensor",
+        "value": "HERO 25K (up to 25,600 DPI)"
+      },
+      {
+        "label": "Controls",
+        "value": "13 programmable buttons + removable DPI thumb cap"
+      },
+      {
+        "label": "Weight",
+        "value": "89 g (wired flexible cable)"
+      },
+      {
+        "label": "Scroll Wheel",
+        "value": "Lightweight dual-mode hyper-fast + tilt"
+      },
+      {
+        "label": "Switches",
+        "value": "LIGHTFORCE hybrid optical-mechanical"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/logitech-g502-x.jpg",
+        "alt": "Logitech G502 X White sculpted wired gaming mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "RPG, MOBA, CAD, and video timeline users wanting thumb macros alongside hyper-fast scrolling.",
+      "whatStandsOut": "13 bindable controls plus tilt wheel deliver huge productivity outside games as well.",
+      "tradeoff": "Wired USB connection only, and 89g ergonomic frame is heavier than esports FPS mice.",
+      "sourceNote": "TechWorld editorial summary based on Logitech G India G502 X official specs."
+    }
+  },
+  {
+    "id": "p63",
+    "slug": "apple-magic-mouse-usbc",
+    "name": "Apple Magic Mouse (USB-C, White)",
+    "brand": "Apple",
+    "category": "mice",
+    "price": 8900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 17,
+    "featured": false,
+    "releasedAt": "2026-01-19",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/shop/product/mxk53zm/a/magic-mouse-usb%E2%80%91c-white-multi-touch-surface",
+    "docsUrl": "https://support.apple.com/en-in/guide/mac-help/mh35813/mac",
+    "imageSource": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MXK53?wid=1200&hei=1200&fmt=jpeg&qlt=95",
+    "summary": "Low-profile macOS Multi-Touch glass mouse updated with a USB-C port and woven USB-C cable.",
+    "description": "Apple Magic Mouse pairs seamlessly with MacBook, iMac, and Mac mini via Bluetooth and brings smooth two-finger swipes, Mission Control gestures, and omnidirectional scrolling onto a clean white Multi-Touch top.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "MXK53ZM/A (USB-C)"
+      },
+      {
+        "label": "Surface",
+        "value": "Full-shell Multi-Touch gesture glass"
+      },
+      {
+        "label": "Battery & Port",
+        "value": "Rechargeable lithium-ion via USB-C (~1 month)"
+      },
+      {
+        "label": "In Box",
+        "value": "Woven USB-C Charge Cable"
+      },
+      {
+        "label": "Weight",
+        "value": "99 g"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-magic-mouse-usbc.jpg",
+        "alt": "Apple Magic Mouse USB-C white multi-touch mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Dedicated macOS users hooked on smooth trackpad-like sideways Timeline and Spaces gestures.",
+      "whatStandsOut": "360-degree inertia swipe across Final Cut/Logic timelines feels natural right on the desktop.",
+      "tradeoff": "Bottom-mounted USB-C charging port still prevents using the mouse while plugged in, and flat shape lacks palm arch.",
+      "sourceNote": "TechWorld editorial summary based on Apple Store India MXK53ZM/A specs."
+    }
+  },
+  {
+    "id": "p64",
+    "slug": "razer-viper-v3-pro",
+    "name": "Razer Viper V3 Pro Wireless Gaming Mouse",
+    "brand": "Razer",
+    "category": "mice",
+    "price": 14999,
+    "priceStatus": "indicative",
+    "stock": "in-stock",
+    "stock_qty": 9,
+    "featured": false,
+    "releasedAt": "2026-02-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.razer.com/gaming-mice/razer-viper-v3-pro",
+    "docsUrl": "https://mysupport.razer.com/app/answers/detail/a_id/14155",
+    "imageSource": "https://assets2.razerzone.com/images/pnx.assets/474a68bae599387eb85e884c484e9ce3/sequence_00000.webp",
+    "summary": "54g matte-coated esports mouse bundling a native 8000 Hz HyperPolling wireless dongle in box.",
+    "description": "Engineered with Valorant and Counter-Strike pros, Viper V3 Pro reaches 54 grams with Razer's Focus Pro 35K Gen-2 optical sensor, Gen-3 90M switches, and an included 8000 Hz HyperPolling puck.",
+    "specs": [
+      {
+        "label": "Weight",
+        "value": "54 g ultralight matte finish"
+      },
+      {
+        "label": "Sensor",
+        "value": "Focus Pro 35K Gen-2 (35,000 DPI, 750 IPS)"
+      },
+      {
+        "label": "Polling Rate",
+        "value": "Native 8000 Hz wireless (dongle included)"
+      },
+      {
+        "label": "Switches",
+        "value": "Razer Optical Gen-3 (90M clicks)"
+      },
+      {
+        "label": "Battery",
+        "value": "Up to 95 hrs at 1000Hz (USB-C cable included)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/razer-viper-v3-pro.jpg",
+        "alt": "Razer Viper V3 Pro matte black wireless esports mouse"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Claw and fingertip FPS competitors wanting the fastest included wireless polling without separate dongle purchases.",
+      "whatStandsOut": "54g weight with huge virgin-PTFE skates feels remarkably nimble on cloth pads.",
+      "tradeoff": "8000 Hz mode trims battery runtime significantly compared to 1000 Hz office/casual use.",
+      "sourceNote": "TechWorld editorial summary based on Razer Viper V3 Pro RZ01-0512 technical manual."
+    }
+  },
+  {
+    "id": "p65",
+    "slug": "dell-wd19s-docking-station",
+    "name": "Dell Docking Station WD19S (130W)",
+    "brand": "Dell",
+    "category": "accessories",
+    "price": 15574,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 8,
+    "featured": false,
+    "releasedAt": "2026-01-10",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.flipkart.com/dell-docking-dock-wd19s/p/itm44eb9db680821",
+    "docsUrl": "https://www.dell.com/support/manuals/en-in/dell-wd19s-130w-dock/wd19s_user_guide/docking-specifications",
+    "imageSource": "https://rukminim1.flixcart.com/image/1500/1500/xif0q/docking-station/c/7/c/3-performance-dock-wd19dcs-dell-docking-original-imaghf3kywszacak.jpeg",
+    "summary": "Heavy-duty 180W-brick USB-C dock delivering 130W Dell / 90W non-Dell power plus dual DisplayPort & HDMI.",
+    "description": "Designed as a true one-plug workstation hub, Dell WD19S outputs up to 130W USB-C power for compatible Dell laptops (90W for others), supports dual 4K@60Hz displays over HBR3 DP 1.4, and includes Gigabit LAN.",
+    "specs": [
+      {
+        "label": "Power Brick / Delivery",
+        "value": "180W AC adapter (up to 130W Dell / 90W universal)"
+      },
+      {
+        "label": "Display Outputs",
+        "value": "2x DisplayPort 1.4, 1x HDMI 2.0b, 1x USB-C MFDP"
+      },
+      {
+        "label": "USB & Ethernet",
+        "value": "3x USB-A 3.1, 2x USB-C 3.1, Gigabit RJ-45"
+      },
+      {
+        "label": "Note",
+        "value": "3.5mm audio jack omitted on 'S' model"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/dell-wd19s-docking-station.jpg",
+        "alt": "Dell WD19S 130W commercial USB-C docking station"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Dell XPS/Precision/Latitude owners or power workstations driving dual QHD/4K monitors plus fast charging.",
+      "whatStandsOut": "180W power supply means reliable 90W\u2013130W charging unlike unpowered compact hubs.",
+      "tradeoff": "Large desktop brick footprint and excludes the 3.5mm headset jack.",
+      "sourceNote": "TechWorld editorial summary based on Dell WD19S 130W User Guide."
+    }
+  },
+  {
+    "id": "p66",
+    "slug": "apple-usb-c-digital-av-adapter",
+    "name": "Apple USB-C Digital AV Multiport Adapter",
+    "brand": "Apple",
+    "category": "accessories",
+    "price": 7900,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 21,
+    "featured": false,
+    "releasedAt": "2026-01-16",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.apple.com/in/shop/product/mw5m3zm/a/usb-c-digital-av-multiport-adapter",
+    "docsUrl": "https://support.apple.com/en-in/102561",
+    "imageSource": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MUF82?wid=1144&hei=1144&fmt=jpeg&qlt=95",
+    "summary": "Genuine Apple 3-port adapter adding 4K60 HDMI, USB-A data, and USB-C pass-through power.",
+    "description": "Tested directly with Mac, USB-C iPad, and USB-C iPhone models, Apple's compact Digital AV adapter prevents handshake dropouts when connecting classroom projectors or 4K TVs while charging.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "MW5M3ZM/A (MUF82 successor)"
+      },
+      {
+        "label": "Ports",
+        "value": "HDMI 2.0, USB-A, USB-C charge pass-through"
+      },
+      {
+        "label": "Video Support",
+        "value": "Up to 3840x2160 at 60Hz"
+      },
+      {
+        "label": "Compatibility",
+        "value": "macOS 10.14.6+, iPadOS, USB-C iPhone"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/apple-usb-c-digital-av-adapter.jpg",
+        "alt": "Apple USB-C Digital AV Multiport Adapter White"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "MacBook Air, iPad Air/Pro, and iPhone 15/16 Pro owners needing rock-solid projector HDMI reliability.",
+      "whatStandsOut": "Zero macOS sleep-wake color glitches compared to budget uncertified third-party dongles.",
+      "tradeoff": "High \u20b97,900 MRP for just three ports without Ethernet or SD slot.",
+      "sourceNote": "TechWorld editorial summary based on Apple Support HT207806 / 102561 documentation."
+    }
+  },
+  {
+    "id": "p67",
+    "slug": "wacom-intuos-s-bluetooth",
+    "name": "Wacom Intuos Small Bluetooth (CTL-4100WL)",
+    "brand": "Wacom",
+    "category": "gadgets",
+    "price": 7999,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 13,
+    "featured": true,
+    "releasedAt": "2026-01-24",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.wacom.com/en-in/products/pen-tablets/wacom-intuos",
+    "docsUrl": "https://www.wacom.com/en-in/support",
+    "imageSource": "https://cdn-media.wacom.com/-/media/images/products/pen-tablets/wacom-intuos/2025-generics/wacom-intuos-bluetooth-f8_x.jpg",
+    "summary": "Wireless pen tablet with 4,096-level battery-free EMR stylus for teaching, diagrams, and illustration.",
+    "description": "Compact enough for narrow study desks, Wacom Intuos Small (CTL-4100WL) includes four programmable ExpressKeys, Bluetooth connectivity, a tray slot for its EMR pen, and cross-platform Windows/macOS/Android support.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "CTL-4100WL (Bluetooth + USB)"
+      },
+      {
+        "label": "Active Area",
+        "value": "152 x 95 mm (6.0 x 3.7 in)"
+      },
+      {
+        "label": "Pen Pressure",
+        "value": "4,096 levels (battery-free EMR Pen 4K)"
+      },
+      {
+        "label": "Shortcut Keys",
+        "value": "4 customizable ExpressKeys"
+      },
+      {
+        "label": "Compatibility",
+        "value": "Windows, macOS, Chromebook, select Android"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/wacom-intuos-s-bluetooth.jpg",
+        "alt": "Wacom Intuos Small Bluetooth pen tablet with stylus"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Instructors annotating math/code slides, OSU players, and digital art beginners.",
+      "whatStandsOut": "Battery-free EMR stylus never needs charging, and Bluetooth removes wire tangle.",
+      "tradeoff": "Screenless pad takes a few days of hand-eye coordination practice vs screen tablets.",
+      "sourceNote": "TechWorld editorial summary based on Wacom India CTL-4100WL specifications."
+    }
+  },
+  {
+    "id": "p68",
+    "slug": "elgato-stream-deck-mk2",
+    "name": "Elgato Stream Deck MK.2 (15 LCD Keys)",
+    "brand": "Elgato",
+    "category": "gadgets",
+    "price": 16499,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 9,
+    "featured": true,
+    "releasedAt": "2026-02-08",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.elgato.com/us/en/p/stream-deck-mk2-black",
+    "docsUrl": "https://help.elgato.com/hc/en-us/sections/4405196136973-Stream-Deck-MK-2",
+    "imageSource": "https://elgato-assets.imgix.net/image/upload/f_auto/q_auto/w_1920,c_limit/v1747487041/Products/10GBA9901/above-the-fold/New/SD-ATF-07.jpg",
+    "summary": "15-key tactile LCD macro console automating OBS scenes, VS Code workflows, Zoom muting, and API scripts.",
+    "description": "More than a streaming keypad, Elgato Stream Deck MK.2 maps dynamic icons per active window across macOS and Windows\u2014triggering multi-step scripts, camera cuts, smart lighting, or editor macros at a touch.",
+    "specs": [
+      {
+        "label": "Model Code",
+        "value": "10GBA9901 (MK.2)"
+      },
+      {
+        "label": "Keys",
+        "value": "15 customizable dynamic LCD keys"
+      },
+      {
+        "label": "Stand & Cable",
+        "value": "Weighted 45\u00b0 desk stand + detachable USB-C cable"
+      },
+      {
+        "label": "Faceplate",
+        "value": "Swappable magnetic front faceplate"
+      },
+      {
+        "label": "OS Support",
+        "value": "Windows 10/11 & macOS 13+"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/elgato-stream-deck-mk2.jpg",
+        "alt": "Elgato Stream Deck MK.2 15 LCD macro controller on desk"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Live coders, video editors, broadcasters, and heavy hotkey users automating repeatable desktop steps.",
+      "whatStandsOut": "Rich plugin marketplace (OBS, Spotify, GitHub/VS Code, Home Assistant) and crisp visual labels.",
+      "tradeoff": "Software app must remain running in background, and keys are membrane tactile rather than mechanical.",
+      "sourceNote": "TechWorld editorial summary based on Elgato Help Center MK.2 documentation."
+    }
+  },
+  {
+    "id": "p69",
+    "slug": "hyperx-solocast",
+    "name": "HyperX SoloCast USB Condenser Microphone",
+    "brand": "HyperX",
+    "category": "gadgets",
+    "price": 5490,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 18,
+    "featured": false,
+    "releasedAt": "2026-01-03",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://hyperx.com/products/hyperx-solocast-usb-microphone",
+    "docsUrl": "https://support.hyperx.com/",
+    "imageSource": "https://hyperx.com/cdn/shop/files/hyperx_solocast_01_main.jpg?v=1795114339",
+    "summary": "Plug-and-play cardioid USB-C condenser desk mic featuring top tap-to-mute LED sensor.",
+    "description": "Built cleanly around vocal clarity for Discord calls, coding screencasts, and interviews, HyperX SoloCast pairs a compact flexible stand with a red status LED top mute cap and standard boom-arm threading.",
+    "specs": [
+      {
+        "label": "Polar Pattern",
+        "value": "Cardioid electret condenser"
+      },
+      {
+        "label": "Resolution",
+        "value": "16-bit / 48 kHz (NGENUITY updatable)"
+      },
+      {
+        "label": "Control",
+        "value": "Capacitive tap-to-mute top sensor + LED"
+      },
+      {
+        "label": "Mounting",
+        "value": "Built-in 3/8\" & 5/8\" boom-arm threads"
+      },
+      {
+        "label": "Cable",
+        "value": "USB-C to USB-A 2m cable included"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/hyperx-solocast.jpg",
+        "alt": "HyperX SoloCast black cardioid USB condenser microphone"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Students, podcasters, and gamers upgrading dramatically beyond built-in laptop array mics.",
+      "whatStandsOut": "Smallest desk footprint in its class with unmistakable red mute status LED.",
+      "tradeoff": "Desk stand lacks shock isolation, so mechanical keyboard thumps travel unless mounted on a boom arm.",
+      "sourceNote": "TechWorld editorial summary based on HyperX SoloCast official manual."
+    }
+  },
+  {
+    "id": "p70",
+    "slug": "tp-link-archer-ax73",
+    "name": "TP-Link Archer AX73 AX5400 Wi-Fi 6 Router",
+    "brand": "TP-Link",
+    "category": "gadgets",
+    "price": 11499,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 11,
+    "featured": false,
+    "releasedAt": "2026-01-28",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.tp-link.com/in/home-networking/wifi-router/archer-ax73/",
+    "docsUrl": "https://www.tp-link.com/in/support/download/archer-ax73/",
+    "imageSource": "https://static.tp-link.com/Archer_AX73(US)1.0_A_rgb_large_1598425219977a.jpg",
+    "summary": "6-stream AX5400 Dual-Band Wi-Fi 6 router (160MHz channels, 1.5GHz triple-core CPU, USB 3.0 NAS sharing).",
+    "description": "Designed for fiber broadband apartments with 15\u201340 connected laptops, phones, and consoles, Archer AX73 combines 4\u00d74 5GHz MU-MIMO, OFDMA scheduling, OneMesh/EasyMesh compatibility, and vents across its top shell.",
+    "specs": [
+      {
+        "label": "Wi-Fi Speed",
+        "value": "AX5400 (4804 Mbps 5GHz + 574 Mbps 2.4GHz)"
+      },
+      {
+        "label": "Processor",
+        "value": "1.5 GHz Triple-Core CPU"
+      },
+      {
+        "label": "Antennas & Channels",
+        "value": "6 external antennas, HT160 support"
+      },
+      {
+        "label": "Wired Ports",
+        "value": "1x Gigabit WAN, 4x Gigabit LAN, 1x USB 3.0"
+      },
+      {
+        "label": "Mesh Support",
+        "value": "TP-Link EasyMesh / OneMesh compatible"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/tp-link-archer-ax73.jpg",
+        "alt": "TP-Link Archer AX73 AX5400 6-antenna Wi-Fi 6 router"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Shared flats and high-throughput fiber homes eliminating ISP ONT router buffering and range drops.",
+      "whatStandsOut": "Cool vent topology and real 160MHz width saturate Gigabit Wi-Fi laptops reliably.",
+      "tradeoff": "WAN/LAN ports top out at 1 Gbps rather than 2.5G multi-gig.",
+      "sourceNote": "TechWorld editorial summary based on TP-Link India Archer AX73 official datasheet."
+    }
+  },
+  {
+    "id": "p71",
+    "slug": "benq-screenbar-pro",
+    "name": "BenQ ScreenBar Pro LED Monitor Light Bar",
+    "brand": "BenQ",
+    "category": "gadgets",
+    "price": 13490,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 10,
+    "featured": false,
+    "releasedAt": "2026-02-16",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.benq.com/en-in/lighting/monitor-light/screenbar-pro.html",
+    "docsUrl": "https://www.benq.com/en-in/support/downloads-faq/products/monitor-light/screenbar-pro/manual.html",
+    "imageSource": "https://image.benq.com/is/image/benqco/black-45-nocable?$ResponsivePreset$",
+    "summary": "Zero-glare asymmetric USB-C monitor task lamp with ultrasonic presence wake and CRI >95 LEDs.",
+    "description": "BenQ ScreenBar Pro mounts directly onto flat or curved monitors (0.43\u20136.5 cm thick) without adhesive, illuminating keyboard and desk notes up to 1000 lux while casting zero reflection onto display glass.",
+    "specs": [
+      {
+        "label": "Optical Design",
+        "value": "Asymmetric >1000 lux center illumination"
+      },
+      {
+        "label": "Presence Sensor",
+        "value": "Ultrasonic auto-on/off + ambient auto-dim"
+      },
+      {
+        "label": "Color Rendering",
+        "value": "Ra > 95 (2700K\u20136500K stepless steps)"
+      },
+      {
+        "label": "Clamp Compatibility",
+        "value": "Flat & curved displays (0.43\u20136.5 cm) without blocking webcams"
+      },
+      {
+        "label": "Power",
+        "value": "USB-C powered (5V/1.7A adapter included)"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/benq-screenbar-pro.jpg",
+        "alt": "BenQ ScreenBar Pro black LED monitor light bar with clamp"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Night owls, coders, and editors on tight desks needing warm reading light without screen glare.",
+      "whatStandsOut": "Redesigned counterweight clamp avoids squeezing external webcams or ultra-thin monitor panels.",
+      "tradeoff": "USB-C power brick draw requires a high-output port or using its bundled AC adapter.",
+      "sourceNote": "TechWorld editorial summary based on BenQ India ScreenBar Pro manual."
+    }
+  },
+  {
+    "id": "p72",
+    "slug": "yubikey-5c-nfc",
+    "name": "Yubico YubiKey 5C NFC Security Key",
+    "brand": "Yubico",
+    "category": "gadgets",
+    "price": 7999,
+    "priceStatus": "verified",
+    "stock": "in-stock",
+    "stock_qty": 24,
+    "featured": false,
+    "releasedAt": "2026-01-30",
+    "verifiedDate": "2026-12-09",
+    "sourceUrl": "https://www.yubico.com/in/product/yubikey-5-series/yubikey-5c-nfc/",
+    "docsUrl": "https://docs.yubico.com/hardware/yubikey/yk-tech-manual/",
+    "imageSource": "https://resources.yubico.com/53ZDUYE6/at/chfm3rzmsrfff4tkgs94sj3/yubikey5cnfc-hero.webp?width=1000&height=1000",
+    "summary": "Hardware FIDO2 passkey, SSH/PGP smart-card, and IP68 waterproof USB-C + tap-NFC security token.",
+    "description": "Phishing-resistant hardware authentication for GitHub, AWS, Google Workspace, password managers, and SSH keys over USB-C laptops or NFC smartphones\u2014requiring zero batteries or mobile reception.",
+    "specs": [
+      {
+        "label": "Interfaces",
+        "value": "USB-C connector + NFC tap-and-go"
+      },
+      {
+        "label": "Protocols",
+        "value": "FIDO2/WebAuthn (Passkeys), FIDO U2F, PIV, OpenPGP, OATH"
+      },
+      {
+        "label": "Passkey Storage",
+        "value": "Up to 100 discoverable FIDO2 resident keys"
+      },
+      {
+        "label": "Durability",
+        "value": "IP68 waterproof, crush-resistant fiberglass reinforced"
+      },
+      {
+        "label": "OS Support",
+        "value": "Windows, macOS, Linux, iOS, Android"
+      }
+    ],
+    "images": [
+      {
+        "src": "/products/yubikey-5c-nfc.jpg",
+        "alt": "Yubico YubiKey 5C NFC USB-C hardware security key"
+      }
+    ],
+    "insight": {
+      "whoItSuits": "Developers, DevOps engineers, and cloud administrators securing GitHub, SSH, and primary email accounts.",
+      "whatStandsOut": "Battery-free IP68 keyring durability plus native tap NFC handles both laptop and phone logins cleanly.",
+      "tradeoff": "Always keep a registered backup key or recovery codes stored safely in case a key is lost.",
+      "sourceNote": "TechWorld editorial summary based on Yubico 5C NFC technical manual."
+    }
+  }
+]

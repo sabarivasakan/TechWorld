@@ -22,12 +22,14 @@ STOCK_STATES = ("in-stock", "low-stock", "out-of-stock")
 PRODUCT_CATEGORIES = (
     "laptops",
     "gaming-laptops",
+    "desktops",
     "monitors",
     "keyboards",
     "mice",
     "headphones",
     "storage",
     "accessories",
+    "gadgets",
 )
 
 
@@ -47,6 +49,49 @@ def _clean_required_text(value: str, field_name: str, minimum: int = 2) -> str:
     if len(text) < minimum:
         raise ValueError(f"Please enter your {field_name} (at least {minimum} characters).")
     return text
+
+
+def _clean_image_url(value: str | None) -> str | None:
+    """Allow safe local asset paths (/products/..., /media/...) or http(s) URLs."""
+
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if cleaned.startswith(("/products/", "/media/", "/placeholder.svg")):
+        if ".." in cleaned or "\\" in cleaned:
+            raise ValueError("Invalid local image path.")
+        return cleaned
+    if re.match(r"^https?://[^\s]+$", cleaned, re.IGNORECASE):
+        return cleaned
+    raise ValueError("Image URL must start with https://, http://, or /products/.")
+
+
+def _clean_http_url(value: str | None) -> str | None:
+    """Allow optional public http(s) reference URLs cleanly."""
+
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if re.match(r"^https?://[^\s]+$", cleaned, re.IGNORECASE):
+        return cleaned
+    raise ValueError("Source URL must start with https:// or http://.")
+
+
+PRICE_STATUSES = ("verified", "indicative", "unavailable")
+
+
+class ProductSpecItem(BaseModel):
+    label: str = Field(min_length=1, max_length=64)
+    value: str = Field(min_length=1, max_length=280)
+
+    @field_validator("label", "value")
+    @classmethod
+    def validate_pair(cls, value: str, info) -> str:
+        return _clean_required_text(value, info.field_name, minimum=1)
 
 
 # ---------------------------------------------------------------------------
@@ -265,6 +310,13 @@ class ProductCreateRequest(BaseModel):
     description: str = Field(default="", max_length=2000)
     image_url: str | None = Field(default=None, max_length=500)
     featured: bool = False
+    specs: list[ProductSpecItem] = Field(default_factory=list, max_length=25)
+    sku_mpn: str | None = Field(default=None, max_length=120)
+    source_url: str | None = Field(default=None, max_length=500)
+    docs_url: str | None = Field(default=None, max_length=500)
+    verified_date: str | None = Field(default=None, max_length=32)
+    missing_fields: list[str] = Field(default_factory=list, max_length=25)
+    price_status: str | None = Field(default=None, max_length=24)
 
     @field_validator("name", "brand")
     @classmethod
@@ -290,6 +342,26 @@ class ProductCreateRequest(BaseModel):
             raise ValueError("Stock must be in-stock, low-stock or out-of-stock.")
         return value
 
+    @field_validator("image_url")
+    @classmethod
+    def validate_image_url(cls, value: str | None) -> str | None:
+        return _clean_image_url(value)
+
+    @field_validator("source_url", "docs_url")
+    @classmethod
+    def validate_ref_url(cls, value: str | None) -> str | None:
+        return _clean_http_url(value)
+
+    @field_validator("price_status")
+    @classmethod
+    def validate_price_status(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().lower()
+        if cleaned not in PRICE_STATUSES:
+            raise ValueError("price_status must be verified, indicative, or unavailable.")
+        return cleaned
+
 
 class ProductUpdateRequest(BaseModel):
     name: str | None = Field(default=None, max_length=120)
@@ -300,8 +372,16 @@ class ProductUpdateRequest(BaseModel):
     stock_qty: int | None = Field(default=None, ge=0, le=100_000)
     summary: str | None = Field(default=None, max_length=300)
     description: str | None = Field(default=None, max_length=2000)
+    image_url: str | None = Field(default=None, max_length=500)
     featured: bool | None = None
     archived: bool | None = None
+    specs: list[ProductSpecItem] | None = Field(default=None, max_length=25)
+    sku_mpn: str | None = Field(default=None, max_length=120)
+    source_url: str | None = Field(default=None, max_length=500)
+    docs_url: str | None = Field(default=None, max_length=500)
+    verified_date: str | None = Field(default=None, max_length=32)
+    missing_fields: list[str] | None = Field(default=None, max_length=25)
+    price_status: str | None = Field(default=None, max_length=24)
 
     @field_validator("name", "brand")
     @classmethod
@@ -330,6 +410,36 @@ class ProductUpdateRequest(BaseModel):
         if value not in STOCK_STATES:
             raise ValueError("Stock must be in-stock, low-stock or out-of-stock.")
         return value
+
+    @field_validator("image_url")
+    @classmethod
+    def validate_image_url(cls, value: str | None) -> str | None:
+        return _clean_image_url(value)
+
+    @field_validator("source_url", "docs_url")
+    @classmethod
+    def validate_ref_url(cls, value: str | None) -> str | None:
+        return _clean_http_url(value)
+
+    @field_validator("price_status")
+    @classmethod
+    def validate_price_status(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().lower()
+        if cleaned not in PRICE_STATUSES:
+            raise ValueError("price_status must be verified, indicative, or unavailable.")
+        return cleaned
+
+
+class AdminImageUploadRequest(BaseModel):
+    filename: str = Field(default="product-image.png", max_length=120)
+    data_base64: str = Field(max_length=7_500_000)
+
+
+class AdminAudioTranscribeRequest(BaseModel):
+    mime_type: str = Field(default="audio/webm", max_length=80)
+    data_base64: str = Field(max_length=4_500_000)
 
 
 # ---------------------------------------------------------------------------
@@ -395,3 +505,70 @@ class AssistantConfirmRequest(BaseModel):
         if cleaned not in ("confirm", "cancel"):
             raise ValueError("Decision must be confirm or cancel.")
         return cleaned
+
+
+# ---------------------------------------------------------------------------
+# RAG knowledge base
+# ---------------------------------------------------------------------------
+
+RAG_SOURCE_TYPES = ("product", "review", "doc", "policy")
+
+
+class RagSearchRequest(BaseModel):
+    """Body of POST /api/rag/search."""
+
+    query: str = Field(max_length=500, examples=["gaming laptop under 80000"])
+    top_k: int = Field(default=6, ge=1, le=20)
+    source_type: str | None = Field(default=None, max_length=20)
+
+    @field_validator("query")
+    @classmethod
+    def validate_query(cls, value: str) -> str:
+        return _clean_required_text(value, "query", minimum=1)
+
+    @field_validator("source_type")
+    @classmethod
+    def validate_source_type(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().lower()
+        if cleaned not in RAG_SOURCE_TYPES:
+            raise ValueError(
+                "source_type must be one of: " + ", ".join(RAG_SOURCE_TYPES)
+            )
+        return cleaned
+
+
+class RagSearchResult(BaseModel):
+    """One retrieved chunk."""
+
+    text: str
+    score: float
+    metadata: dict[str, str | int | float | bool] = Field(default_factory=dict)
+
+
+class RagAskRequest(BaseModel):
+    """Body of POST /api/rag/ask."""
+
+    question: str = Field(max_length=500, examples=["Do you ship to Pune?"])
+    top_k: int = Field(default=6, ge=1, le=20)
+
+    @field_validator("question")
+    @classmethod
+    def validate_question(cls, value: str) -> str:
+        return _clean_required_text(value, "question", minimum=1)
+
+
+class RagSource(BaseModel):
+    """A source used to build a grounded answer."""
+
+    title: str
+    url: str = ""
+    score: float
+
+
+class RagAskResponse(BaseModel):
+    """Answer produced from retrieved context."""
+
+    answer: str
+    sources: list[RagSource] = Field(default_factory=list)

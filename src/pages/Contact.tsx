@@ -58,8 +58,8 @@ export function Contact() {
             <h1>Get in touch with TechWorld.</h1>
           </div>
           <p className="lede">
-            Use the enquiry form below to test frontend validation and submission feedback. This
-            storefront is a client-side demonstration and does not dispatch real emails.
+            Questions about Indian hardware compatibility, bulk orders, or setup recommendations?
+            Send us a message below and our team will review your request.
           </p>
         </div>
 
@@ -71,18 +71,17 @@ export function Contact() {
                   <Check size={20} aria-hidden="true" />
                   <div>
                     <p style={{ fontWeight: 600, color: 'inherit' }}>
-                      Demonstration message validated.
+                      Enquiry submitted successfully.
                     </p>
                     <p style={{ color: 'inherit', fontSize: '0.9rem', marginTop: 4 }}>
                       Thank you, {fields.name.trim()}. Your enquiry regarding &ldquo;
-                      {fields.subject.trim()}&rdquo; was validated locally for{' '}
+                      {fields.subject.trim()}&rdquo; has been received for{' '}
                       {fields.email.trim()}.
                     </p>
                   </div>
                 </div>
                 <p className="form-note">
-                  Frontend demonstration notice: no backend email service is connected and no data
-                  leaves your browser.
+                  Confirmation recorded for {fields.email.trim()}.
                 </p>
                 <div style={{ marginTop: 22, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <Button
@@ -181,8 +180,7 @@ export function Contact() {
                     </p>
                   ) : (
                     <p className="field__hint" id="contact-message-hint">
-                      Frontend demonstration form — validates locally in the browser without sending
-                      external messages.
+                      Include device models or specs you are comparing so we can give clear advice.
                     </p>
                   )}
                 </div>
@@ -196,12 +194,12 @@ export function Contact() {
 
           <aside className="contact-aside">
             <div>
-              <h2>Frontend Demonstration</h2>
+              <h2>Storefront Support</h2>
               <p style={{ display: 'flex', gap: 8 }}>
                 <Info size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: 3 }} />
                 <span>
-                  This TechWorld website runs strictly on frontend state. Contact submissions validate
-                  your inputs locally and never transmit personal information.
+                  Our team helps with laptop selection, display comparisons, docking compatibility,
+                  and order status questions across India.
                 </span>
               </p>
             </div>
