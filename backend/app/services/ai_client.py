@@ -13,6 +13,8 @@ Model pools are backend-configurable via environment variables:
 
 from __future__ import annotations
 
+import base64
+import binascii
 import os
 import threading
 import time
@@ -33,6 +35,12 @@ DEFAULT_COMPLEX_MODELS = (
     "gemini-3.1-flash-lite",
 )
 DEFAULT_TRANSCRIBE_MODEL = "gemini-3.5-transcribe"
+DEFAULT_VOICE_MODELS = (
+    "gemini-3.5-transcribe",
+    "gemini-transcribe-1",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+)
 
 REQUEST_TIMEOUT_MS = 12_000
 MAX_HISTORY_TURNS = 8
@@ -83,7 +91,29 @@ MODEL_SPECS: dict[str, dict[str, Any]] = {
         "rpd": 25,
         "supports_tools": False,
     },
+    "gemini-transcribe-1": {
+        "tier": "transcribe",
+        "rpm": 3,
+        "tpm": 10_000,
+        "rpd": 25,
+        "supports_tools": False,
+    },
 }
+
+EXCLUDED_VOICE_SUBSTRINGS = (
+    "image",
+    "imagen",
+    "nano-banana",
+    "-tts",
+    "-live",
+    "native-audio",
+    "embedding",
+    "robotics",
+    "gemma",
+    "deep-research",
+    "antigravity",
+    "computer-use",
+)
 
 # Models/families excluded from the general text-chat and tool-calling pool:
 # - non-text capabilities (image generation, TTS, transcription, live audio, embeddings, robotics)
@@ -201,27 +231,6 @@ class _LocalQuotaTracker:
             return (1, max_ratio)
         return (0, max_ratio)
 
-    def can_attempt_transcribe(self, approx_tokens: int = 1200) -> tuple[bool, str]:
-        spec = MODEL_SPECS[DEFAULT_TRANSCRIBE_MODEL]
-        now_mono = time.monotonic()
-        with self._lock:
-            self._roll_day_locked()
-            q = self._prune_rpm_locked(DEFAULT_TRANSCRIBE_MODEL, now_mono)
-            rpm_used = len(q)
-            tpm_used = sum(tok for _, tok in q)
-            rpd_used = self._rpd_counts.get(DEFAULT_TRANSCRIBE_MODEL, 0)
-            cooldown = self._cooldown_until.get(DEFAULT_TRANSCRIBE_MODEL, 0.0)
-
-        if cooldown > now_mono:
-            return False, "Transcription fallback is cooling down after a rate limit or transient error."
-        if rpd_used >= spec["rpd"]:
-            return False, "Daily conservative transcription quota reached (25 RPD limit)."
-        if rpm_used >= spec["rpm"]:
-            return False, "Per-minute conservative transcription limit reached (3 RPM). Wait a few seconds or type your message."
-        if tpm_used + approx_tokens > spec["tpm"]:
-            return False, "Per-minute conservative transcription token budget reached (10K TPM)."
-        return True, ""
-
     def snapshot(self) -> dict[str, Any]:
         now_mono = time.monotonic()
         with self._lock:
@@ -282,6 +291,48 @@ def is_approved_text_model(model_id: str, require_tools: bool = False) -> bool:
         if require_tools and not spec.get("supports_tools", False):
             return False
     return True
+
+
+def is_approved_voice_model(model_id: str) -> bool:
+    """Verify a model ID is an approved Gemini voice/transcription model."""
+
+    normalized = _normalize_model_id(model_id).lower()
+    if not normalized or normalized in EXCLUDED_TEXT_MODELS:
+        return False
+    return not any(bad in normalized for bad in EXCLUDED_VOICE_SUBSTRINGS)
+
+
+def get_voice_candidate_models() -> list[str]:
+    """Return approved Gemini speech-to-text models ordered by local quota health."""
+
+    raw = os.getenv("GEMINI_VOICE_MODELS", "")
+    items = [_normalize_model_id(item).lower() for item in raw.split(",") if item.strip()]
+    if not items:
+        items = list(DEFAULT_VOICE_MODELS)
+
+    primary_raw = os.getenv("GEMINI_TRANSCRIBE_MODEL", "").strip()
+    if primary_raw:
+        primary = _normalize_model_id(primary_raw).lower()
+        items = [primary, *[m for m in items if m != primary]]
+
+    seen: set[str] = set()
+    approved: list[str] = []
+    for item in items:
+        if item in seen or not is_approved_voice_model(item):
+            continue
+        seen.add(item)
+        approved.append(item)
+
+    if not approved:
+        approved = [m for m in DEFAULT_VOICE_MODELS if is_approved_voice_model(m)]
+
+    scored = sorted(
+        enumerate(approved),
+        key=lambda pair: (_QUOTA_TRACKER.pressure_score(pair[1])[0], pair[0]),
+    )
+    ordered = [model_id for _, model_id in scored]
+    healthy = [m for m in ordered if _QUOTA_TRACKER.pressure_score(m)[0] < 3]
+    return healthy or ordered
 
 
 def _parse_model_list(raw: str | None, defaults: tuple[str, ...], require_tools: bool = False) -> list[str]:
@@ -813,13 +864,30 @@ def stream_gemini_with_tools(
     yield {"type": "done", "result": AiResult(ok=False, text="", mode=last_category, reason=last_category)}
 
 
-def transcribe_audio_with_gemini(audio_bytes: bytes, mime_type: str = "audio/webm") -> AiResult:
-    """
-    Transcribe a short spoken admin command using `gemini-3.5-transcribe` on v1beta.
+_SILENCE_MARKERS = {"", "none", "no_speech", "no speech", "[silence]", "[inaudible]", "[no speech]"}
 
-    Respects the conservative project snapshot limits (3 RPM / 10K TPM / 25 RPD)
-    and is intended strictly as a fallback when browser SpeechRecognition is
-    unavailable.
+
+def _clean_transcript_text(raw_text: str) -> str:
+    """Strip common non-speech markers and tidy whitespace from transcription output."""
+
+    cleaned = raw_text.strip()
+    if cleaned.lower() in _SILENCE_MARKERS:
+        return ""
+    return cleaned
+
+
+def transcribe_audio_with_gemini(
+    audio_bytes: bytes,
+    mime_type: str = "audio/webm",
+    *,
+    speaker_role: str = "customer",
+) -> AiResult:
+    """
+    Transcribe short spoken voice input using Gemini voice/multimodal models on v1beta.
+
+    Tries approved candidates in priority order (`gemini-3.5-transcribe`,
+    `gemini-transcribe-1`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`), failing
+    over at most once per model on transient 429/503/404/timeout responses.
     """
 
     api_key = get_api_key()
@@ -835,45 +903,116 @@ def transcribe_audio_with_gemini(audio_bytes: bytes, mime_type: str = "audio/web
     if not clean_mime.startswith("audio/"):
         return AiResult(ok=False, text="", mode="invalid_request", reason="Only audio MIME types are accepted.")
 
-    model_id = _normalize_model_id(os.getenv("GEMINI_TRANSCRIBE_MODEL", DEFAULT_TRANSCRIBE_MODEL)).lower()
-    allowed, reason = _QUOTA_TRACKER.can_attempt_transcribe()
-    if not allowed:
-        return AiResult(ok=False, text="", mode="quota_exhausted", reason=reason, model_used=model_id)
+    candidates = get_voice_candidate_models()
+    if all(_QUOTA_TRACKER.pressure_score(m)[0] >= 3 for m in candidates):
+        return AiResult(
+            ok=False,
+            text="",
+            mode="quota_exhausted",
+            reason="Voice transcription quota limit reached for now. Wait a few seconds or type your message.",
+            model_used=candidates[0],
+        )
+
+    prompt = (
+        (
+            "Transcribe the spoken administrator voice command cleanly into plain text. "
+            "Return only the exact spoken words with basic punctuation and no commentary. "
+            "If there is no intelligible speech, return an empty response."
+        )
+        if speaker_role == "admin"
+        else (
+            "Transcribe the spoken TechWorld customer query cleanly into plain text. "
+            "Preserve hardware names and specs accurately (for example RTX, OLED, SSD, RAM, MacBook, Zenbook, ThinkPad, INR). "
+            "Return only the exact spoken words with basic punctuation and no commentary. "
+            "If there is no intelligible speech, return an empty response."
+        )
+    )
 
     try:
         from google.genai import types
 
         client = _new_client(api_key, timeout_ms=20_000)
-        _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=1200)
-        response = client.models.generate_content(
-            model=model_id,
-            contents=[
-                types.Part.from_text(
-                    text=(
-                        "Transcribe the spoken administrator voice command cleanly into plain text. "
-                        "Return only the exact spoken words with basic punctuation and no commentary."
-                    )
-                ),
-                types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime),
-            ],
-            config=types.GenerateContentConfig(temperature=0.0),
-        )
-        text = _extract_visible_text(response)
-        if not text:
-            return AiResult(
-                ok=False,
-                text="",
-                mode="empty_response",
-                reason="No clear speech was detected in the recording.",
-                model_used=model_id,
-            )
-        return AiResult(ok=True, text=text, mode="gemini", model_used=model_id)
+        parts = [
+            types.Part.from_text(text=prompt),
+            types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime),
+        ]
     except Exception as exc:
-        category = _classify_exception(exc)
-        _log_router_event(model_id, category, "transcribe")
-        if category in RETRYABLE_ERROR_CATEGORIES:
-            _QUOTA_TRACKER.mark_cooldown(model_id, category)
-        return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+        _log_router_event(candidates[0], type(exc).__name__, f"transcribe-{speaker_role}")
+        return AiResult(ok=False, text="", mode="unavailable", reason=type(exc).__name__)
+
+    last_category = "unavailable"
+    for model_id in candidates:
+        _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=1200)
+        try:
+            response = client.models.generate_content(
+                model=model_id,
+                contents=parts,
+                config=types.GenerateContentConfig(temperature=0.0),
+            )
+            text = _clean_transcript_text(_extract_visible_text(response))
+            if not text:
+                return AiResult(
+                    ok=False,
+                    text="",
+                    mode="empty_response",
+                    reason="No clear speech was detected in the recording.",
+                    model_used=model_id,
+                )
+            _log_router_event(model_id, "ok", f"transcribe-{speaker_role}")
+            return AiResult(ok=True, text=text, mode="gemini", model_used=model_id)
+        except Exception as exc:
+            category = _classify_exception(exc)
+            last_category = category
+            _log_router_event(model_id, category, f"transcribe-{speaker_role}")
+            if category in ("auth_error", "invalid_request"):
+                return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+            if category in RETRYABLE_ERROR_CATEGORIES:
+                _QUOTA_TRACKER.mark_cooldown(model_id, category)
+                continue
+            return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
+
+    return AiResult(
+        ok=False,
+        text="",
+        mode=last_category,
+        reason=last_category,
+        model_used=candidates[-1] if candidates else DEFAULT_TRANSCRIBE_MODEL,
+    )
+
+
+def decode_and_transcribe_base64(
+    data_base64: str,
+    mime_type: str,
+    *,
+    speaker_role: str = "customer",
+) -> tuple[int, dict[str, str] | str]:
+    """
+    Decode base64-encoded audio and convert speech into words via Gemini voice models.
+
+    Returns `(200, payload_dict)` on success or `(http_status_code, detail_message)` on error.
+    """
+
+    raw_b64 = (data_base64 or "").strip()
+    if "," in raw_b64 and raw_b64.lower().startswith("data:"):
+        raw_b64 = raw_b64.split(",", 1)[1]
+    try:
+        audio_bytes = base64.b64decode(raw_b64, validate=True)
+    except (binascii.Error, ValueError):
+        return 400, "Invalid base64 audio recording."
+
+    result = transcribe_audio_with_gemini(
+        audio_bytes,
+        mime_type,
+        speaker_role=speaker_role,
+    )
+    if result.ok:
+        return 200, {"text": result.text, "model": result.model_used, "mode": result.mode}
+
+    if result.mode == "quota_exhausted":
+        return 429, result.reason
+    if result.mode in ("invalid_request", "empty_response"):
+        return 400, result.reason
+    return 503, "Voice transcription is temporarily unavailable. Please try again or type your message."
 
 
 def get_router_diagnostics() -> dict[str, Any]:
@@ -883,6 +1022,7 @@ def get_router_diagnostics() -> dict[str, Any]:
         "configured": is_ai_configured(),
         "routine_models": get_candidate_models("routine"),
         "complex_models": get_candidate_models("complex", require_tools=True),
+        "voice_models": get_voice_candidate_models(),
         "transcribe_model": _normalize_model_id(
             os.getenv("GEMINI_TRANSCRIBE_MODEL", DEFAULT_TRANSCRIBE_MODEL)
         ).lower(),

@@ -66,7 +66,7 @@ from app.schemas import (
     ProductUpdateRequest,
 )
 from app.security import create_signed_token, now_iso, session_expiry, token_revocation_key
-from app.services.ai_client import transcribe_audio_with_gemini
+from app.services.ai_client import decode_and_transcribe_base64
 from app.services.riko_assistant import execute_pending_action, handle_riko_message, stream_riko_message
 from app.services.store_ops import (
     admin_product_dict,
@@ -367,43 +367,21 @@ def upload_product_image(
 @api_router.post("/transcribe-audio")
 def transcribe_admin_audio(
     payload: AdminAudioTranscribeRequest,
-    admin: sqlite3.Row = Depends(get_current_admin),
+    admin: sqlite3.Row | dict = Depends(get_current_admin),
 ):
     """
-    Admin-only voice-to-text fallback using `gemini-3.5-transcribe` when
-    browser SpeechRecognition is unavailable. Does not execute any command.
+    Admin-only voice-to-text endpoint powered by Gemini voice models.
+    Does not execute any database write or store command automatically.
     """
 
-    raw_b64 = payload.data_base64.strip()
-    if "," in raw_b64 and raw_b64.lower().startswith("data:"):
-        raw_b64 = raw_b64.split(",", 1)[1]
-    try:
-        audio_bytes = base64.b64decode(raw_b64, validate=True)
-    except (binascii.Error, ValueError):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid base64 audio recording.",
-        )
-
-    result = transcribe_audio_with_gemini(audio_bytes, payload.mime_type)
-    if not result.ok:
-        status_code = (
-            status.HTTP_429_TOO_MANY_REQUESTS
-            if result.mode == "quota_exhausted"
-            else (
-                status.HTTP_400_BAD_REQUEST
-                if result.mode in ("invalid_request", "empty_response")
-                else status.HTTP_503_SERVICE_UNAVAILABLE
-            )
-        )
-        detail = (
-            result.reason
-            if result.mode in ("quota_exhausted", "invalid_request", "empty_response")
-            else "Voice transcription is temporarily unavailable. Use browser speech or type your message."
-        )
-        raise HTTPException(status_code=status_code, detail=detail)
-
-    return {"text": result.text, "model": result.model_used}
+    status_code, outcome = decode_and_transcribe_base64(
+        payload.data_base64,
+        payload.mime_type,
+        speaker_role="admin",
+    )
+    if status_code != 200 or not isinstance(outcome, dict):
+        raise HTTPException(status_code=status_code, detail=str(outcome))
+    return outcome
 
 
 @api_router.patch("/products/{product_id}")

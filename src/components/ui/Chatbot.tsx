@@ -1,11 +1,30 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Check, LoaderCircle, MessageCircle, RotateCcw, Send, ShieldCheck, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Check,
+  LoaderCircle,
+  MessageCircle,
+  Mic,
+  MicOff,
+  RotateCcw,
+  Send,
+  ShieldCheck,
+  Square,
+  X,
+} from 'lucide-react'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { API_BASE_URL, apiRequest, resolveApiBaseUrl } from '../../lib/api'
 import { sanitizeChatText } from '../../lib/chatFormat'
 import { assetUrl, formatPrice, formatProductPrice } from '../../lib/format'
 import { getBrowserSessionId } from '../../lib/session'
+import {
+  blobToBase64,
+  canRecordAudio,
+  describeMicAccessError,
+  formatRecordingDuration,
+  pickSupportedAudioMimeType,
+} from '../../lib/voiceRecorder'
 import { useAuth } from '../../store/AuthProvider'
 import { useStore } from '../../store/StoreProvider'
 import type {
@@ -279,6 +298,10 @@ export function Chatbot() {
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
   const [lastFailedPrompt, setLastFailedPrompt] = useState('')
   const [pageContext, setPageContext] = useState<CustomerChatContextResponse | null>(null)
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'transcribing' | 'ready' | 'error'>('idle')
+  const [voiceMessage, setVoiceMessage] = useState<string | null>(null)
+  const [recordingSec, setRecordingSec] = useState(0)
+  const [micSupported] = useState(() => canRecordAudio())
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome-default',
@@ -291,6 +314,12 @@ export function Chatbot() {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const seqRef = useRef(1)
+  const mountedRef = useRef(true)
+  const mediaStreamRef = useRef<MediaStream | null>(null)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const recorderChunksRef = useRef<Blob[]>([])
+  const recorderIntentRef = useRef<'transcribe' | 'cancel'>('transcribe')
+  const timerRef = useRef<number | null>(null)
 
   const pageMeta = useMemo(() => detectPageMeta(location.pathname), [location.pathname])
   const chatApiBase = useMemo(
@@ -298,7 +327,50 @@ export function Chatbot() {
     [],
   )
 
-  useFocusTrap(panelRef, open, () => setOpen(false))
+  const stopRecordingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current)
+      timerRef.current = null
+    }
+  }, [])
+
+  const cleanupVoice = useCallback(() => {
+    stopRecordingTimer()
+    recorderIntentRef.current = 'cancel'
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      try {
+        recorderRef.current.stop()
+      } catch {
+        // Ignore already-stopped MediaRecorder on cleanup
+      }
+    }
+    recorderRef.current = null
+    recorderChunksRef.current = []
+    if (mediaStreamRef.current) {
+      for (const track of mediaStreamRef.current.getTracks()) {
+        track.stop()
+      }
+      mediaStreamRef.current = null
+    }
+  }, [stopRecordingTimer])
+
+  const closePanel = useCallback(() => {
+    cleanupVoice()
+    setVoiceStatus('idle')
+    setVoiceMessage(null)
+    setRecordingSec(0)
+    setOpen(false)
+  }, [cleanupVoice])
+
+  useFocusTrap(panelRef, open, closePanel)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      cleanupVoice()
+    }
+  }, [cleanupVoice])
 
   useEffect(() => {
     if (!open) return
@@ -388,6 +460,8 @@ export function Chatbot() {
 
     setMessages((prev) => [...prev.slice(-18), userMsg])
     setInput('')
+    setVoiceStatus('idle')
+    setVoiceMessage(null)
     setLastFailedPrompt('')
     setSending(true)
 
@@ -532,16 +606,158 @@ export function Chatbot() {
     }
   }
 
+  function stopVoiceCapture(commit: boolean) {
+    stopRecordingTimer()
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderIntentRef.current = commit ? 'transcribe' : 'cancel'
+      recorderRef.current.stop()
+      if (!commit) {
+        setVoiceStatus('idle')
+        setVoiceMessage(null)
+        setRecordingSec(0)
+      }
+    }
+  }
+
+  async function toggleVoiceMic() {
+    if (voiceStatus === 'listening') {
+      stopVoiceCapture(true)
+      return
+    }
+    if (voiceStatus === 'transcribing' || sending || confirmingOrderId) return
+
+    if (!micSupported) {
+      setVoiceStatus('error')
+      setVoiceMessage('Voice recording is not supported in this browser. Type your message below.')
+      return
+    }
+
+    setVoiceStatus('idle')
+    setVoiceMessage('Requesting microphone access…')
+    setRecordingSec(0)
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (!mountedRef.current) {
+        for (const track of stream.getTracks()) track.stop()
+        return
+      }
+
+      mediaStreamRef.current = stream
+      recorderChunksRef.current = []
+      recorderIntentRef.current = 'transcribe'
+
+      const mimeType = pickSupportedAudioMimeType()
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      recorderRef.current = recorder
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          recorderChunksRef.current.push(ev.data)
+        }
+      }
+
+      recorder.onerror = () => {
+        stopRecordingTimer()
+        for (const track of stream.getTracks()) track.stop()
+        mediaStreamRef.current = null
+        recorderRef.current = null
+        if (!mountedRef.current) return
+        setVoiceStatus('error')
+        setVoiceMessage('Microphone recording failed. Tap the mic to try again or type below.')
+      }
+
+      recorder.onstop = async () => {
+        stopRecordingTimer()
+        for (const track of stream.getTracks()) track.stop()
+        mediaStreamRef.current = null
+        recorderRef.current = null
+        const chunks = recorderChunksRef.current
+        recorderChunksRef.current = []
+
+        if (!mountedRef.current) return
+        if (recorderIntentRef.current === 'cancel') {
+          setVoiceStatus('idle')
+          setVoiceMessage(null)
+          setRecordingSec(0)
+          return
+        }
+
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
+        if (audioBlob.size < 400) {
+          setVoiceStatus('error')
+          setVoiceMessage('No clear audio captured. Speak into your mic and tap Stop to convert.')
+          return
+        }
+
+        setVoiceStatus('transcribing')
+        setVoiceMessage('Converting speech to words with Gemini…')
+
+        try {
+          const dataBase64 = await blobToBase64(audioBlob)
+          const res = await apiRequest<{ text: string; model?: string }>(
+            '/api/user/transcribe-audio',
+            {
+              method: 'POST',
+              baseUrl: chatApiBase,
+              body: {
+                mime_type: audioBlob.type || 'audio/webm',
+                data_base64: dataBase64,
+              },
+            },
+          )
+          if (!mountedRef.current) return
+          const spoken = res.text.trim()
+          if (spoken) {
+            setInput((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+            setVoiceStatus('ready')
+            setVoiceMessage('Converted via Gemini voice · Review or press Send.')
+            window.setTimeout(() => inputRef.current?.focus(), 40)
+          } else {
+            setVoiceStatus('error')
+            setVoiceMessage('No clear speech detected. Tap the mic and try again.')
+          }
+        } catch (err) {
+          if (!mountedRef.current) return
+          setVoiceStatus('error')
+          setVoiceMessage(
+            err instanceof Error
+              ? err.message
+              : 'Voice transcription failed. Try again or type your message.',
+          )
+        }
+      }
+
+      recorder.start()
+      setVoiceStatus('listening')
+      setVoiceMessage(null)
+      const startedAt = Date.now()
+      stopRecordingTimer()
+      timerRef.current = window.setInterval(() => {
+        if (mountedRef.current) {
+          setRecordingSec(Math.floor((Date.now() - startedAt) / 1000))
+        }
+      }, 500)
+    } catch (err) {
+      stopRecordingTimer()
+      if (!mountedRef.current) return
+      setVoiceStatus('error')
+      setVoiceMessage(describeMicAccessError(err))
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (voiceStatus === 'listening') {
+      stopVoiceCapture(true)
+      return
+    }
     void sendMessage(input)
   }
 
-  function closePanel() {
-    setOpen(false)
-  }
-
   const contextLabel = pageContext?.page_label || activeProduct?.name || 'Storefront help'
+  const isListening = voiceStatus === 'listening'
+  const isTranscribing = voiceStatus === 'transcribing'
 
   return (
     <div className="chatbot">
@@ -682,6 +898,53 @@ export function Chatbot() {
             ))}
           </div>
 
+          {isListening || voiceMessage ? (
+            <div
+              className={`chatbot__voice-bar chatbot__voice-bar--${voiceStatus}`}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="chatbot__voice-dot" aria-hidden="true" />
+              <span className="chatbot__voice-text">
+                {isListening
+                  ? `Listening ${formatRecordingDuration(recordingSec)} · Tap Stop to convert`
+                  : voiceMessage}
+              </span>
+              {isListening ? (
+                <div className="chatbot__voice-actions">
+                  <button
+                    type="button"
+                    className="chatbot__voice-btn chatbot__voice-btn--stop"
+                    onClick={() => stopVoiceCapture(true)}
+                  >
+                    <Check size={13} aria-hidden="true" />
+                    Done
+                  </button>
+                  <button
+                    type="button"
+                    className="chatbot__voice-btn"
+                    onClick={() => stopVoiceCapture(false)}
+                    aria-label="Cancel voice recording"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="chatbot__voice-dismiss"
+                  onClick={() => {
+                    setVoiceStatus('idle')
+                    setVoiceMessage(null)
+                  }}
+                  aria-label="Dismiss voice status"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ) : null}
+
           <form className="chatbot__form" onSubmit={handleSubmit}>
             <label htmlFor="chatbot-input" className="visually-hidden">
               Ask Rioto
@@ -690,16 +953,61 @@ export function Chatbot() {
               ref={inputRef}
               id="chatbot-input"
               type="text"
-              placeholder="Ask Rioto about models, specs, policy, or book an order…"
+              placeholder={
+                isListening
+                  ? 'Listening… speak your question'
+                  : isTranscribing
+                    ? 'Converting speech to words…'
+                    : 'Ask Rioto or tap the mic to speak…'
+              }
               value={input}
-              onChange={(event) => setInput(event.target.value)}
-              disabled={sending || Boolean(confirmingOrderId)}
+              onChange={(event) => {
+                setInput(event.target.value)
+                if (voiceStatus === 'ready') {
+                  setVoiceStatus('idle')
+                  setVoiceMessage(null)
+                }
+              }}
+              disabled={sending || isTranscribing || Boolean(confirmingOrderId)}
               autoComplete="off"
             />
             <button
+              type="button"
+              className={`chatbot__mic${isListening ? ' is-listening' : ''}${!micSupported ? ' is-unsupported' : ''}`}
+              onClick={() => void toggleVoiceMic()}
+              disabled={!micSupported || sending || isTranscribing || Boolean(confirmingOrderId)}
+              aria-pressed={isListening}
+              aria-label={
+                !micSupported
+                  ? 'Microphone unavailable in this browser'
+                  : isListening
+                    ? 'Stop recording and convert speech to text'
+                    : isTranscribing
+                      ? 'Converting speech to text'
+                      : 'Speak question using Gemini voice'
+              }
+              title={
+                !micSupported
+                  ? 'Microphone recording is unavailable in this browser'
+                  : isListening
+                    ? 'Stop and convert speech via Gemini'
+                    : 'Speak to convert speech into words via Gemini'
+              }
+            >
+              {isTranscribing ? (
+                <LoaderCircle size={16} className="chatbot__spinner" aria-hidden="true" />
+              ) : !micSupported ? (
+                <MicOff size={16} strokeWidth={1.9} aria-hidden="true" />
+              ) : isListening ? (
+                <Square size={14} strokeWidth={2.2} aria-hidden="true" />
+              ) : (
+                <Mic size={16} strokeWidth={1.9} aria-hidden="true" />
+              )}
+            </button>
+            <button
               type="submit"
               className="chatbot__send"
-              disabled={!input.trim() || sending || Boolean(confirmingOrderId)}
+              disabled={!input.trim() || sending || isListening || isTranscribing || Boolean(confirmingOrderId)}
               aria-label="Send message"
             >
               <Send size={16} strokeWidth={1.9} aria-hidden="true" />

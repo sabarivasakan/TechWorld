@@ -7,11 +7,12 @@ customers only ever read their own orders and never gain admin permissions.
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.database import get_db
 from app.dependencies import get_current_user, get_optional_user
-from app.schemas import CustomerChatOrderConfirmRequest, CustomerChatRequest
+from app.schemas import AudioTranscribeRequest, CustomerChatOrderConfirmRequest, CustomerChatRequest
+from app.services.ai_client import decode_and_transcribe_base64
 from app.services.customer_chat import (
     build_page_context_response,
     confirm_customer_chat_order,
@@ -64,3 +65,17 @@ def customer_chat_order_confirm(
         user=user,
         payload=payload,
     )
+
+
+@router.post("/transcribe-audio")
+def customer_transcribe_audio(payload: AudioTranscribeRequest):
+    """Convert recorded customer speech into words via Gemini voice models."""
+
+    status_code, outcome = decode_and_transcribe_base64(
+        payload.data_base64,
+        payload.mime_type,
+        speaker_role="customer",
+    )
+    if status_code != 200 or not isinstance(outcome, dict):
+        raise HTTPException(status_code=status_code, detail=str(outcome))
+    return outcome

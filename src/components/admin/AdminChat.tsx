@@ -22,6 +22,12 @@ import {
   uploadAdminImage,
 } from '../../lib/adminApi'
 import { assetUrl, formatPrice } from '../../lib/format'
+import {
+  blobToBase64,
+  canRecordAudio,
+  describeMicAccessError,
+  pickSupportedAudioMimeType,
+} from '../../lib/voiceRecorder'
 import { useAdminAuth } from '../../store/AdminAuthProvider'
 import { useStore } from '../../store/StoreProvider'
 import type { ChatHistoryPayload, RikoPendingAction, Spec } from '../../types'
@@ -82,14 +88,6 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return win.SpeechRecognition || win.webkitSpeechRecognition || null
 }
 
-function canRecordAudioFallback(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof MediaRecorder !== 'undefined' &&
-    Boolean(navigator.mediaDevices?.getUserMedia)
-  )
-}
-
 function mapSpeechError(code: string | undefined): string {
   switch (code) {
     case 'not-allowed':
@@ -106,22 +104,6 @@ function mapSpeechError(code: string | undefined): string {
     default:
       return 'Voice dictation could not complete. Click Speak to retry or type your message.'
   }
-}
-
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const comma = reader.result.indexOf(',')
-        resolve(comma >= 0 ? reader.result.slice(comma + 1) : reader.result)
-      } else {
-        reject(new Error('Could not encode audio recording.'))
-      }
-    }
-    reader.onerror = () => reject(new Error('Could not encode audio recording.'))
-    reader.readAsDataURL(blob)
-  })
 }
 
 const QUICK_PROMPTS = [
@@ -385,7 +367,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
     mountedRef.current = true
     if (getSpeechRecognitionCtor()) {
       setVoiceEngine('speech')
-    } else if (canRecordAudioFallback()) {
+    } else if (canRecordAudio()) {
       setVoiceEngine('recorder')
     } else {
       setVoiceEngine('none')
@@ -431,7 +413,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
   async function startAudioFallback(fallbackReason?: string) {
     if (!token) return
-    if (!canRecordAudioFallback()) {
+    if (!canRecordAudio()) {
       setVoiceStatus('error')
       setVoiceMessage('Voice input is not supported in this browser. Type your message below.')
       return
@@ -454,12 +436,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       recorderChunksRef.current = []
       recorderIntentRef.current = 'transcribe'
 
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : MediaRecorder.isTypeSupported('audio/webm')
-          ? 'audio/webm'
-          : ''
-
+      const mimeType = pickSupportedAudioMimeType()
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
       recorderRef.current = recorder
 
@@ -500,7 +477,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
         }
 
         setVoiceStatus('transcribing')
-        setVoiceMessage('Transcribing voice clip via gemini-3.5-transcribe…')
+        setVoiceMessage('Converting speech with Gemini voice model…')
 
         try {
           const b64 = await blobToBase64(blob)
@@ -532,15 +509,8 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       setVoiceMessage('Recording short command… Click Stop to convert to text (only sent when you click Stop).')
     } catch (err) {
       if (!mountedRef.current) return
-      const name = err instanceof Error ? err.name : ''
       setVoiceStatus('error')
-      setVoiceMessage(
-        name === 'NotAllowedError' || name === 'PermissionDeniedError'
-          ? 'Microphone permission was denied. Enable mic access or type below.'
-          : name === 'NotFoundError' || name === 'DevicesNotFoundError'
-            ? 'No working microphone was detected on this device. Connect a mic or type below.'
-            : 'Could not access microphone on this browser. Type your message below.',
-      )
+      setVoiceMessage(describeMicAccessError(err))
     }
   }
 
@@ -603,14 +573,14 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
         (ev.error === 'network' ||
           ev.error === 'service-not-allowed' ||
           ev.error === 'language-not-supported') &&
-        canRecordAudioFallback() &&
+        canRecordAudio() &&
         !recognizedAny
       ) {
         fellBackToRecorder = true
         speechUnavailableRef.current = true
         setVoiceEngine('recorder')
         void startAudioFallback(
-          'Browser cloud speech is unavailable here — switching to microphone recording (gemini-3.5-transcribe)…',
+          'Browser cloud speech is unavailable here — switching to Gemini voice recording…',
         )
         return
       }
@@ -651,11 +621,11 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       )
     } catch {
       recognitionRef.current = null
-      if (canRecordAudioFallback()) {
+      if (canRecordAudio()) {
         speechUnavailableRef.current = true
         setVoiceEngine('recorder')
         void startAudioFallback(
-          'Browser speech could not start — switching to microphone recording (gemini-3.5-transcribe)…',
+          'Browser speech could not start — switching to Gemini voice recording…',
         )
         return
       }

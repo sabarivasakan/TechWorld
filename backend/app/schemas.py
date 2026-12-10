@@ -437,9 +437,12 @@ class AdminImageUploadRequest(BaseModel):
     data_base64: str = Field(max_length=7_500_000)
 
 
-class AdminAudioTranscribeRequest(BaseModel):
+class AudioTranscribeRequest(BaseModel):
     mime_type: str = Field(default="audio/webm", max_length=80)
     data_base64: str = Field(max_length=4_500_000)
+
+
+AdminAudioTranscribeRequest = AudioTranscribeRequest
 
 
 # ---------------------------------------------------------------------------
