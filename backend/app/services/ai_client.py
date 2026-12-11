@@ -1101,6 +1101,8 @@ def transcribe_audio_with_gemini(
         return AiResult(ok=False, text="", mode="invalid_request", reason="Voice clip is too large (max 3 MB).")
 
     clean_mime = (mime_type or "audio/webm").split(";", 1)[0].strip().lower()
+    if clean_mime in ("video/webm", "video/mp4", "video/ogg"):
+        clean_mime = clean_mime.replace("video/", "audio/", 1)
     if not clean_mime.startswith("audio/"):
         return AiResult(ok=False, text="", mode="invalid_request", reason="Only audio MIME types are accepted.")
 
@@ -1121,14 +1123,16 @@ def transcribe_audio_with_gemini(
             "best-selling, visitors, customer attention, revenue, inventory, stock, catalogue, orders, INR, TW- orders, "
             "MacBook, Zenbook, ThinkPad, Nitro, XPS, RTX, SSD, OLED). "
             "Return only the exact spoken words with basic punctuation and no commentary. "
-            "If there is no intelligible speech, return an empty response."
+            "If the audio contains only silence, static, or no intelligible human speech, return an empty response "
+            "(never guess times like 00:00)."
         )
         if speaker_role == "admin"
         else (
             "Transcribe the spoken TechWorld customer query cleanly into plain text. "
             "Preserve hardware names and specs accurately (for example RTX, OLED, SSD, RAM, MacBook, Zenbook, ThinkPad, INR). "
             "Return only the exact spoken words with basic punctuation and no commentary. "
-            "If there is no intelligible speech, return an empty response."
+            "If the audio contains only silence, static, or no intelligible human speech, return an empty response "
+            "(never guess times like 00:00)."
         )
     )
 
@@ -1145,7 +1149,14 @@ def transcribe_audio_with_gemini(
         return AiResult(ok=False, text="", mode="unavailable", reason=type(exc).__name__)
 
     last_category = "unavailable"
+    saw_empty_response = False
     for model_id in candidates:
+        is_dedicated_transcribe = "transcribe" in model_id
+        # If the dedicated transcription model already returned silence on a tiny clip,
+        # skip multimodal chat fallbacks so pure silence does not hallucinate random text.
+        if saw_empty_response and not is_dedicated_transcribe and len(audio_bytes) < 4096:
+            break
+
         _QUOTA_TRACKER.record_attempt(model_id, approx_tokens=1200)
         try:
             response = client.models.generate_content(
@@ -1155,13 +1166,12 @@ def transcribe_audio_with_gemini(
             )
             text = _clean_transcript_text(_extract_visible_text(response))
             if not text:
-                return AiResult(
-                    ok=False,
-                    text="",
-                    mode="empty_response",
-                    reason="No clear speech was detected in the recording.",
-                    model_used=model_id,
-                )
+                saw_empty_response = True
+                last_category = "empty_response"
+                _log_router_event(model_id, "empty_response", f"transcribe-{speaker_role}")
+                if len(audio_bytes) < 1024:
+                    break
+                continue
             _log_router_event(model_id, "ok", f"transcribe-{speaker_role}")
             return AiResult(ok=True, text=text, mode="gemini", model_used=model_id)
         except Exception as exc:
@@ -1175,11 +1185,16 @@ def transcribe_audio_with_gemini(
                 continue
             return AiResult(ok=False, text="", mode=category, reason=category, model_used=model_id)
 
+    reason = (
+        "No clear speech was detected in the recording."
+        if last_category == "empty_response" or saw_empty_response
+        else last_category
+    )
     return AiResult(
         ok=False,
         text="",
-        mode=last_category,
-        reason=last_category,
+        mode="empty_response" if reason != last_category else last_category,
+        reason=reason,
         model_used=candidates[-1] if candidates else DEFAULT_TRANSCRIBE_MODEL,
     )
 

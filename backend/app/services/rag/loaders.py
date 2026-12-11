@@ -34,10 +34,6 @@ SEED_DATA = config.BACKEND_DIR / "app" / "seed_data.json"
 
 PROJECT_DOCS = (
     config.PROJECT_ROOT / "README.md",
-    config.PROJECT_ROOT / "TECHWORLD_PLAN.md",
-    config.PROJECT_ROOT / "TECHWORLD_BACKEND_PLAN.md",
-    config.PROJECT_ROOT / "TECHWORLD_UI_AUDIT.md",
-    config.PROJECT_ROOT / "TECHWORLD_WORKFLOW.md",
     config.BACKEND_DIR / "README.md",
 )
 

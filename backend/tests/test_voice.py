@@ -112,3 +112,48 @@ def test_customer_and_admin_transcribe_endpoints(monkeypatch, tmp_path):
             json={"mime_type": "audio/webm", "data_base64": sample_b64},
         )
         assert r_admin_unauth.status_code == 401
+
+
+def test_transcribe_normalizes_video_webm_and_fails_over_on_empty_response(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-for-unit")
+    monkeypatch.setenv(
+        "GEMINI_VOICE_MODELS",
+        "gemini-3.5-transcribe,gemini-transcribe-1,gemini-3.5-flash-lite",
+    )
+    ai_client._QUOTA_TRACKER._cooldown_until.clear()
+    seen_models: list[str] = []
+
+    class FakeModels:
+        def generate_content(self, *, model, contents, config):
+            seen_models.append(model)
+
+            class Part:
+                thought = False
+                text = "" if model == "gemini-3.5-transcribe" else "Check Acer Nitro V 15 stock."
+
+            class Content:
+                parts = [Part()]
+
+            class Cand:
+                content = Content()
+
+            class Resp:
+                candidates = [Cand()]
+
+            return Resp()
+
+    class FakeClient:
+        models = FakeModels()
+
+    monkeypatch.setattr(ai_client, "_new_client", lambda key, timeout_ms=20000: FakeClient())
+
+    res = ai_client.transcribe_audio_with_gemini(
+        b"x" * 5000,
+        "video/webm;codecs=opus",
+        speaker_role="admin",
+    )
+    assert res.ok is True
+    assert res.model_used == "gemini-transcribe-1"
+    assert res.text == "Check Acer Nitro V 15 stock."
+    assert seen_models == ["gemini-3.5-transcribe", "gemini-transcribe-1"]
+

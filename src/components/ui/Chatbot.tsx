@@ -21,9 +21,11 @@ import { getBrowserSessionId } from '../../lib/session'
 import {
   blobToBase64,
   canRecordAudio,
+  createSafeMediaRecorder,
   describeMicAccessError,
   formatRecordingDuration,
-  pickSupportedAudioMimeType,
+  normalizeAudioMimeType,
+  requestAudioStream,
 } from '../../lib/voiceRecorder'
 import { useAuth } from '../../store/AuthProvider'
 import { useStore } from '../../store/StoreProvider'
@@ -298,7 +300,7 @@ export function Chatbot() {
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
   const [lastFailedPrompt, setLastFailedPrompt] = useState('')
   const [pageContext, setPageContext] = useState<CustomerChatContextResponse | null>(null)
-  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'transcribing' | 'ready' | 'error'>('idle')
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'requesting' | 'listening' | 'transcribing' | 'ready' | 'error'>('idle')
   const [voiceMessage, setVoiceMessage] = useState<string | null>(null)
   const [recordingSec, setRecordingSec] = useState(0)
   const [micSupported] = useState(() => canRecordAudio())
@@ -610,6 +612,13 @@ export function Chatbot() {
     stopRecordingTimer()
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       recorderIntentRef.current = commit ? 'transcribe' : 'cancel'
+      try {
+        if (commit && recorderRef.current.state === 'recording') {
+          recorderRef.current.requestData()
+        }
+      } catch {
+        // Ignore if requestData is unsupported before stop
+      }
       recorderRef.current.stop()
       if (!commit) {
         setVoiceStatus('idle')
@@ -624,7 +633,7 @@ export function Chatbot() {
       stopVoiceCapture(true)
       return
     }
-    if (voiceStatus === 'transcribing' || sending || confirmingOrderId) return
+    if (voiceStatus === 'requesting' || voiceStatus === 'transcribing' || sending || confirmingOrderId) return
 
     if (!micSupported) {
       setVoiceStatus('error')
@@ -632,12 +641,12 @@ export function Chatbot() {
       return
     }
 
-    setVoiceStatus('idle')
+    setVoiceStatus('requesting')
     setVoiceMessage('Requesting microphone access…')
     setRecordingSec(0)
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await requestAudioStream()
       if (!mountedRef.current) {
         for (const track of stream.getTracks()) track.stop()
         return
@@ -647,8 +656,7 @@ export function Chatbot() {
       recorderChunksRef.current = []
       recorderIntentRef.current = 'transcribe'
 
-      const mimeType = pickSupportedAudioMimeType()
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      const recorder = createSafeMediaRecorder(stream)
       recorderRef.current = recorder
 
       recorder.ondataavailable = (ev) => {
@@ -669,6 +677,7 @@ export function Chatbot() {
 
       recorder.onstop = async () => {
         stopRecordingTimer()
+        const hadMutedTrack = stream.getAudioTracks().every((track) => track.muted)
         for (const track of stream.getTracks()) track.stop()
         mediaStreamRef.current = null
         recorderRef.current = null
@@ -683,10 +692,15 @@ export function Chatbot() {
           return
         }
 
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
-        if (audioBlob.size < 400) {
+        const safeMime = normalizeAudioMimeType(recorder.mimeType || chunks[0]?.type)
+        const audioBlob = new Blob(chunks, { type: safeMime })
+        if (audioBlob.size < 128) {
           setVoiceStatus('error')
-          setVoiceMessage('No clear audio captured. Speak into your mic and tap Stop to convert.')
+          setVoiceMessage(
+            hadMutedTrack || audioBlob.size === 0
+              ? 'Microphone appears muted or captured no audio. Unmute/allow mic and try again.'
+              : 'No clear audio captured. Speak into your mic and tap Stop to convert.',
+          )
           return
         }
 
@@ -701,7 +715,7 @@ export function Chatbot() {
               method: 'POST',
               baseUrl: chatApiBase,
               body: {
-                mime_type: audioBlob.type || 'audio/webm',
+                mime_type: safeMime,
                 data_base64: dataBase64,
               },
             },
@@ -728,16 +742,19 @@ export function Chatbot() {
         }
       }
 
-      recorder.start()
+      recorder.start(250)
       setVoiceStatus('listening')
       setVoiceMessage(null)
       const startedAt = Date.now()
       stopRecordingTimer()
       timerRef.current = window.setInterval(() => {
-        if (mountedRef.current) {
-          setRecordingSec(Math.floor((Date.now() - startedAt) / 1000))
+        if (!mountedRef.current) return
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000)
+        setRecordingSec(elapsed)
+        if (elapsed >= 45 && recorderRef.current?.state === 'recording') {
+          stopVoiceCapture(true)
         }
-      }, 500)
+      }, 400)
     } catch (err) {
       stopRecordingTimer()
       if (!mountedRef.current) return
@@ -758,6 +775,7 @@ export function Chatbot() {
   const contextLabel = pageContext?.page_label || activeProduct?.name || 'Storefront help'
   const isListening = voiceStatus === 'listening'
   const isTranscribing = voiceStatus === 'transcribing'
+  const isRequestingMic = voiceStatus === 'requesting'
 
   return (
     <div className="chatbot">
@@ -975,7 +993,7 @@ export function Chatbot() {
               type="button"
               className={`chatbot__mic${isListening ? ' is-listening' : ''}${!micSupported ? ' is-unsupported' : ''}`}
               onClick={() => void toggleVoiceMic()}
-              disabled={!micSupported || sending || isTranscribing || Boolean(confirmingOrderId)}
+              disabled={!micSupported || sending || isRequestingMic || isTranscribing || Boolean(confirmingOrderId)}
               aria-pressed={isListening}
               aria-label={
                 !micSupported

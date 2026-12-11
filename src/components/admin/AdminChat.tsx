@@ -25,8 +25,11 @@ import { assetUrl, formatPrice } from '../../lib/format'
 import {
   blobToBase64,
   canRecordAudio,
+  createSafeMediaRecorder,
   describeMicAccessError,
-  pickSupportedAudioMimeType,
+  formatRecordingDuration,
+  normalizeAudioMimeType,
+  requestAudioStream,
 } from '../../lib/voiceRecorder'
 import { useAdminAuth } from '../../store/AdminAuthProvider'
 import { useStore } from '../../store/StoreProvider'
@@ -44,7 +47,7 @@ type Message = {
   actionResolved?: 'confirmed' | 'cancelled' | null
 }
 
-type VoiceStatus = 'idle' | 'listening' | 'transcribing' | 'stopped' | 'error'
+type VoiceStatus = 'idle' | 'requesting' | 'listening' | 'transcribing' | 'stopped' | 'error'
 
 type BrowserSpeechResultItem = {
   transcript: string
@@ -305,6 +308,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>('idle')
   const [voiceMessage, setVoiceMessage] = useState<string | null>(null)
+  const [recordingSec, setRecordingSec] = useState(0)
   const [voiceEngine, setVoiceEngine] = useState<'speech' | 'recorder' | 'none'>('none')
 
   const panelRef = useRef<HTMLElement>(null)
@@ -321,10 +325,19 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
   const recorderRef = useRef<MediaRecorder | null>(null)
   const recorderChunksRef = useRef<Blob[]>([])
   const recorderIntentRef = useRef<'transcribe' | 'cancel'>('transcribe')
+  const recorderTimerRef = useRef<number | null>(null)
   const streamAbortRef = useRef<AbortController | null>(null)
   const mountedRef = useRef(true)
 
+  const stopRecordingTimer = useCallback(() => {
+    if (recorderTimerRef.current !== null) {
+      window.clearInterval(recorderTimerRef.current)
+      recorderTimerRef.current = null
+    }
+  }, [])
+
   const cleanupVoiceResources = useCallback(() => {
+    stopRecordingTimer()
     streamAbortRef.current?.abort()
     streamAbortRef.current = null
     speechIntentRef.current = 'cancel'
@@ -354,7 +367,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       }
       mediaStreamRef.current = null
     }
-  }, [])
+  }, [stopRecordingTimer])
 
   const handleClose = useCallback(() => {
     cleanupVoiceResources()
@@ -385,6 +398,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
   }, [messages, pending])
 
   function stopListening(commit: boolean) {
+    stopRecordingTimer()
     if (recognitionRef.current) {
       speechIntentRef.current = commit ? 'commit' : 'cancel'
       try {
@@ -403,10 +417,18 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       recorderIntentRef.current = commit ? 'transcribe' : 'cancel'
+      try {
+        if (commit && recorderRef.current.state === 'recording') {
+          recorderRef.current.requestData()
+        }
+      } catch {
+        // Ignore if requestData is unsupported before stop
+      }
       recorderRef.current.stop()
       if (!commit) {
         setVoiceStatus('stopped')
         setVoiceMessage('Voice recording cancelled.')
+        setRecordingSec(0)
       }
     }
   }
@@ -415,18 +437,23 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
     if (!token) return
     if (!canRecordAudio()) {
       setVoiceStatus('error')
-      setVoiceMessage('Voice input is not supported in this browser. Type your message below.')
+      setVoiceMessage(
+        typeof window !== 'undefined' && !window.isSecureContext
+          ? 'Microphone recording requires HTTPS or localhost. Open the HTTPS site or type below.'
+          : 'Voice input is not supported in this browser. Type your message below.',
+      )
       return
     }
 
     setError(null)
-    setVoiceStatus('idle')
+    setVoiceStatus('requesting')
+    setRecordingSec(0)
     setVoiceMessage(
-      fallbackReason || 'Requesting microphone access for Gemini transcription…',
+      fallbackReason || 'Opening microphone for Gemini transcription…',
     )
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await requestAudioStream()
       if (!mountedRef.current) {
         for (const t of stream.getTracks()) t.stop()
         return
@@ -436,8 +463,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       recorderChunksRef.current = []
       recorderIntentRef.current = 'transcribe'
 
-      const mimeType = pickSupportedAudioMimeType()
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      const recorder = createSafeMediaRecorder(stream)
       recorderRef.current = recorder
 
       recorder.ondataavailable = (ev) => {
@@ -447,6 +473,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       }
 
       recorder.onerror = () => {
+        stopRecordingTimer()
         for (const t of stream.getTracks()) t.stop()
         mediaStreamRef.current = null
         recorderRef.current = null
@@ -456,6 +483,8 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       }
 
       recorder.onstop = async () => {
+        stopRecordingTimer()
+        const hadMutedTrack = stream.getAudioTracks().every((t) => t.muted)
         for (const t of stream.getTracks()) t.stop()
         mediaStreamRef.current = null
         recorderRef.current = null
@@ -466,13 +495,19 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
         if (recorderIntentRef.current === 'cancel') {
           setVoiceStatus('stopped')
           setVoiceMessage('Voice recording cancelled.')
+          setRecordingSec(0)
           return
         }
 
-        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
-        if (blob.size < 400) {
-          setVoiceStatus('stopped')
-          setVoiceMessage('No clear speech captured. Tap Speak to try again or type below.')
+        const safeMime = normalizeAudioMimeType(recorder.mimeType || chunks[0]?.type)
+        const blob = new Blob(chunks, { type: safeMime })
+        if (blob.size < 128) {
+          setVoiceStatus('error')
+          setVoiceMessage(
+            hadMutedTrack || blob.size === 0
+              ? 'Microphone appears muted or captured 0 bytes. Allow/unmute your mic and try again.'
+              : 'Recording was too short or quiet. Tap Speak, speak clearly, then tap Stop.',
+          )
           return
         }
 
@@ -481,7 +516,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
         try {
           const b64 = await blobToBase64(blob)
-          const res = await transcribeAdminAudio(token, blob.type || 'audio/webm', b64)
+          const res = await transcribeAdminAudio(token, safeMime, b64)
           if (!mountedRef.current) return
           const spoken = res.text.trim()
           if (spoken) {
@@ -491,7 +526,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
             inputRef.current?.focus()
           } else {
             setVoiceStatus('stopped')
-            setVoiceMessage('No speech detected. Tap Speak to try again.')
+            setVoiceMessage('No clear speech detected. Tap Speak and speak closer to the mic.')
           }
         } catch (err) {
           if (!mountedRef.current) return
@@ -506,8 +541,19 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
       recorder.start(250)
       setVoiceStatus('listening')
-      setVoiceMessage('Listening… tap Stop when done to convert speech with Gemini voice AI.')
+      setVoiceMessage(null)
+      const startedAt = Date.now()
+      stopRecordingTimer()
+      recorderTimerRef.current = window.setInterval(() => {
+        if (!mountedRef.current) return
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000)
+        setRecordingSec(elapsed)
+        if (elapsed >= 45 && recorderRef.current?.state === 'recording') {
+          stopListening(true)
+        }
+      }, 400)
     } catch (err) {
+      stopRecordingTimer()
       if (!mountedRef.current) return
       setVoiceStatus('error')
       setVoiceMessage(describeMicAccessError(err))
@@ -519,7 +565,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
       stopListening(true)
       return
     }
-    if (voiceStatus === 'transcribing' || pending || confirmingId) return
+    if (voiceStatus === 'requesting' || voiceStatus === 'transcribing' || pending || confirmingId) return
 
     const Ctor = getSpeechRecognitionCtor()
     if (canRecordAudio() || !Ctor || speechUnavailableRef.current) {
@@ -832,10 +878,15 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (voiceStatus === 'listening') {
+      stopListening(true)
+      return
+    }
     void send(input)
   }
 
   const modeBadge = describeModeBadge(sourceTag)
+  const isRequestingMic = voiceStatus === 'requesting'
   const isListening = voiceStatus === 'listening'
   const isTranscribing = voiceStatus === 'transcribing'
 
@@ -1012,14 +1063,18 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
         </div>
 
         <footer className="admin-chat__composer">
-          {voiceMessage ? (
+          {isListening || voiceMessage ? (
             <div
               className={`admin-chat__voice-bar admin-chat__voice-bar--${voiceStatus}`}
               role="status"
               aria-live="polite"
             >
               <span className="admin-chat__voice-dot" aria-hidden="true" />
-              <span className="admin-chat__voice-text">{voiceMessage}</span>
+              <span className="admin-chat__voice-text">
+                {isListening
+                  ? `Recording ${formatRecordingDuration(recordingSec)} · Speak clearly, then tap Stop`
+                  : voiceMessage}
+              </span>
               {isListening ? (
                 <div className="admin-chat__voice-controls">
                   <button
@@ -1071,24 +1126,26 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
               type="button"
               className={`admin-chat__mic-btn${isListening ? ' is-listening' : ''}${voiceEngine === 'none' ? ' is-unsupported' : ''}`}
               onClick={startSpeechRecognition}
-              disabled={isTranscribing || pending || Boolean(confirmingId) || voiceEngine === 'none'}
+              disabled={
+                isRequestingMic || isTranscribing || pending || Boolean(confirmingId) || voiceEngine === 'none'
+              }
               aria-pressed={isListening}
               aria-label={
                 voiceEngine === 'none'
                   ? 'Voice dictation unsupported in this browser'
                   : isListening
-                    ? 'Stop voice dictation'
+                    ? 'Stop voice recording'
                     : 'Speak command to Riko'
               }
               title={
                 voiceEngine === 'none'
                   ? 'Voice dictation is not supported in this browser — type your message instead'
                   : isListening
-                    ? 'Stop listening and keep transcript'
+                    ? 'Stop recording and convert speech with Gemini'
                     : 'Speak a message into your microphone (typing optional)'
               }
             >
-              {isTranscribing ? (
+              {isRequestingMic || isTranscribing ? (
                 <LoaderCircle className="spin" size={18} aria-hidden="true" />
               ) : voiceEngine === 'none' ? (
                 <MicOff size={18} aria-hidden="true" />
@@ -1098,7 +1155,13 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
                 <Mic size={18} aria-hidden="true" />
               )}
               <span>
-                {isTranscribing ? 'Transcribing…' : isListening ? 'Stop' : 'Speak'}
+                {isRequestingMic
+                  ? 'Starting…'
+                  : isTranscribing
+                    ? 'Transcribing…'
+                    : isListening
+                      ? `Stop ${formatRecordingDuration(recordingSec)}`
+                      : 'Speak'}
               </span>
             </button>
 
@@ -1106,7 +1169,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
               type="button"
               className="admin-chat__attach-btn"
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploadingImage || pending || Boolean(confirmingId) || isListening}
+              disabled={uploadingImage || pending || Boolean(confirmingId) || isListening || isRequestingMic}
               title="Upload image manually for Riko"
               aria-label="Attach image manually to Riko"
             >
@@ -1124,10 +1187,12 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
               onChange={(event) => setInput(event.target.value)}
               placeholder={
                 isListening
-                  ? 'Listening… speak clearly'
-                  : attachedImage
-                    ? 'Tell Riko which product should use this image…'
-                    : 'Tap Speak or type stock, sales, or product draft URL…'
+                  ? 'Recording… speak clearly'
+                  : isTranscribing
+                    ? 'Converting speech to text…'
+                    : attachedImage
+                      ? 'Tell Riko which product should use this image…'
+                      : 'Tap Speak or type stock, sales, or product draft URL…'
               }
               aria-label="Message Riko (voice transcript or typed text)"
               maxLength={800}
@@ -1139,6 +1204,7 @@ export function AdminChat({ onClose }: { onClose: () => void }) {
                 pending ||
                 Boolean(confirmingId) ||
                 uploadingImage ||
+                isRequestingMic ||
                 isTranscribing ||
                 (!input.trim() && !attachedImage)
               }
